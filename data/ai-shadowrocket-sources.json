@@ -7,10 +7,10 @@
     "gemini_metacubex": 50,
     "gemini_v2fly": 50
   },
-  "build_inputs_sha256": "8b26869e6e10c68d6a8c3b89b8ed3c89f4783870b2b5b7a73ca674612c653180",
-  "legacy_state_sha256": "977a849fdac2ec654e95aab74be4dfeebbfbbc8e1ed38885538d7ff998c7188f",
+  "build_inputs_sha256": "3e408eab6c5fa13f9f8bcfbc64d13eebf9a70dad4f8f38fb876f86439437b97e",
+  "legacy_state_sha256": "2f89a8dd6870f0c9a5f2e5a097fcd7feed52dabcb8ea04426c167f550c07a991",
   "manual_ai_sha256": "cf235ecbf69984f2113c245f8ce137e679c3931fcae645bff620088836c9b60a",
-  "output_sha256": "db3364e00bfd0b366726a22b034ceda31f3445d1dd0badfacfe20887cc0da193",
+  "output_sha256": "9ddb069f97ad7b758995a6064843b459006106c83ac9bf0671545b2ebe40af07",
   "review_candidates": [
     {
       "reason": "可能用于 Anthropic 内部预览或测试（社区客户端记录出现 *.ant.dev），但现行官方 Claude Code 生产网络必需端点未列该后缀；不能把所有子域一概认作用户必需流量。保留观察，暂不进入 Claude 专用节点。",
