@@ -1,5 +1,9 @@
 {
-  "pending_new": [],
+  "pending_new": [
+    "DOMAIN,o207216.ingest.us.sentry.io",
+    "DOMAIN-SUFFIX,openaimerge.com",
+    "DOMAIN-SUFFIX,searchgpt.com"
+  ],
   "sent": {},
   "version": 1
 }

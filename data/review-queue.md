@@ -8,6 +8,8 @@
 | 规则 | 来源 | 状态 | 上次审核 | 下次复审 | 原因 / 已有覆盖 |
 |---|---|---|---|---|---|
 | DOMAIN,browser-intake-datadoghq.com | blackmatrix7, metacubex, v2fly | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | OpenAI 官方清单仅列 rum.browser-intake-datadoghq.com；裸域名未核实为 ChatGPT 必需目标，暂不扩大。 |
+| DOMAIN,o207216.ingest.sentry.io | metacubex, v2fly | 已由现有 OpenAI 规则覆盖 | — | — | DOMAIN,o207216.ingest.sentry.io |
+| DOMAIN,o207216.ingest.us.sentry.io | metacubex, v2fly | 待人工审核 | — | — | — |
 | DOMAIN,o33249.ingest.sentry.io | metacubex, v2fly | 已由现有 OpenAI 规则覆盖 | — | — | DOMAIN,o33249.ingest.sentry.io |
 | DOMAIN,o33249.ingest.us.sentry.io | metacubex, v2fly | 已由现有 OpenAI 规则覆盖 | — | — | DOMAIN,o33249.ingest.us.sentry.io |
 | DOMAIN,static.cloudflareinsights.com | blackmatrix7 | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | Cloudflare 通用网站分析主机；未列入 OpenAI 官方网络清单，未核实为专用依赖。 |
@@ -28,6 +30,8 @@
 | DOMAIN-SUFFIX,openai.org | metacubex, v2fly | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | 2026-11-24 复核：可获取的 OpenAI 官方网络指南仍未列此域，未取得所有权及生产连接必要性证据。名称相似不足以批准整个后缀；保留定期复审。 |
 | DOMAIN-SUFFIX,openaiapi-site.azureedge.net | acl4ssr, blackmatrix7 | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | 精确主机 openaiapi-site.azureedge.net 已有 DOMAIN 规则；全部子域尚无核实依据。 |
 | DOMAIN-SUFFIX,openaicom.imgix.net | blackmatrix7 | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | 精确主机 openaicom.imgix.net 已有 DOMAIN 规则；全部子域尚无核实依据。 |
+| DOMAIN-SUFFIX,openaimerge.com | metacubex, v2fly | 待人工审核 | — | — | — |
+| DOMAIN-SUFFIX,searchgpt.com | metacubex, v2fly | 待人工审核 | — | — | — |
 | DOMAIN-SUFFIX,segment.io | blackmatrix7 | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | Segment 为第三方共享分析平台；官方未要求该域全部子域的 OpenAI 分流。 |
 | DOMAIN-SUFFIX,sentry.io | acl4ssr, blackmatrix7 | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | Sentry 为共享错误监控平台；可获取的 OpenAI 指南列出两个特定 ingest 主机，Codex 官方源码另确认一个精确反馈主机，现有精确规则覆盖，不批准整个供应商后缀。 |
 | DOMAIN-SUFFIX,stripe.com | acl4ssr, blackmatrix7 | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | Stripe 是共享支付平台；官方列出的 js.stripe.com 已有精确规则，整域范围过宽。 |
@@ -40,6 +44,8 @@
 | 规则 | Shadowrocket | v2rayN |
 |---|---|---|
 | DOMAIN,browser-intake-datadoghq.com | 未由专用规则覆盖 | 客户端专属例外覆盖（不等于共用批准） |
+| DOMAIN,o207216.ingest.sentry.io | 共用规则覆盖 | 共用规则覆盖 |
+| DOMAIN,o207216.ingest.us.sentry.io | 未由专用规则覆盖 | 未由专用规则覆盖 |
 | DOMAIN,o33249.ingest.sentry.io | 共用规则覆盖 | 共用规则覆盖 |
 | DOMAIN,o33249.ingest.us.sentry.io | 共用规则覆盖 | 共用规则覆盖 |
 | DOMAIN,static.cloudflareinsights.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
@@ -60,6 +66,8 @@
 | DOMAIN-SUFFIX,openai.org | 未由专用规则覆盖 | 未由专用规则覆盖 |
 | DOMAIN-SUFFIX,openaiapi-site.azureedge.net | 未由专用规则覆盖 | 未由专用规则覆盖 |
 | DOMAIN-SUFFIX,openaicom.imgix.net | 未由专用规则覆盖 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,openaimerge.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,searchgpt.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
 | DOMAIN-SUFFIX,segment.io | 未由专用规则覆盖 | 未由专用规则覆盖 |
 | DOMAIN-SUFFIX,sentry.io | 未由专用规则覆盖 | 未由专用规则覆盖 |
 | DOMAIN-SUFFIX,stripe.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
