@@ -56,6 +56,7 @@ OPENAI_SPECIFIC_SUFFIXES = frozenset({
     "host.livekit.cloud", "turn.livekit.cloud",
     "openai.com.cdn.cloudflare.net",
     "openai.fm",  # Official OpenAI speech demo; includes www.openai.fm
+    "searchgpt.com",  # Reviewed 2026-12-05; Netify primary domain and redirect evidence.
 })
 OPENAI_SPECIFIC_HOSTS = frozenset({
     "openaiapi-site.azureedge.net",
@@ -92,6 +93,7 @@ OFFICIAL_CHATGPT_SHARED_RULES = frozenset({
     "DOMAIN,images.workoscdn.com",
     "DOMAIN,js.stripe.com",
     "DOMAIN,o207216.ingest.sentry.io",
+    "DOMAIN,o207216.ingest.us.sentry.io",  # Reviewed same-tenant regional endpoint; not directly listed by OpenAI.
     "DOMAIN,o33249.ingest.sentry.io",
     "DOMAIN,rum.browser-intake-datadoghq.com",
     "DOMAIN,setup.workos.com",
