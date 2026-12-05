@@ -17,6 +17,7 @@
         "DOMAIN-SUFFIX,oaiusercontent.com",
         "DOMAIN-SUFFIX,chat.com",
         "DOMAIN-SUFFIX,openai.com",
+        "DOMAIN-SUFFIX,searchgpt.com",
         "DOMAIN-SUFFIX,sora.com",
         "DOMAIN-SUFFIX,chatgpt.livekit.cloud",
         "DOMAIN-SUFFIX,host.livekit.cloud",
@@ -44,6 +45,7 @@
         "DOMAIN,openaicomproductionae4b.blob.core.windows.net",
         "DOMAIN,production-openaicom-storage.azureedge.net",
         "DOMAIN-SUFFIX,chatgpt.com",
+        "DOMAIN-SUFFIX,searchgpt.com",
         "DOMAIN-SUFFIX,chatgpt.site",
         "DOMAIN-WILDCARD,chatgpt-async-webps-prod-*.webpubsub.azure.com",
         "DOMAIN-SUFFIX,chatgpt.livekit.cloud",
@@ -64,6 +66,7 @@
         "DOMAIN,images.workoscdn.com",
         "DOMAIN,js.stripe.com",
         "DOMAIN,o207216.ingest.sentry.io",
+        "DOMAIN,o207216.ingest.us.sentry.io",
         "DOMAIN,o33249.ingest.sentry.io",
         "DOMAIN,o33249.ingest.us.sentry.io",
         "DOMAIN,rum.browser-intake-datadoghq.com",
@@ -157,10 +160,6 @@
           "blackmatrix7"
         ],
         "DOMAIN-SUFFIX,openaimerge.com": [
-          "metacubex",
-          "v2fly"
-        ],
-        "DOMAIN-SUFFIX,searchgpt.com": [
           "metacubex",
           "v2fly"
         ],
@@ -246,6 +245,7 @@
         "DOMAIN-SUFFIX,oaiusercontent.com",
         "DOMAIN-SUFFIX,chat.com",
         "DOMAIN-SUFFIX,openai.com",
+        "DOMAIN-SUFFIX,searchgpt.com",
         "DOMAIN-SUFFIX,sora.com",
         "DOMAIN-SUFFIX,chatgpt.livekit.cloud",
         "DOMAIN-SUFFIX,host.livekit.cloud",
@@ -272,6 +272,7 @@
         "DOMAIN,images.workoscdn.com",
         "DOMAIN,js.stripe.com",
         "DOMAIN,o207216.ingest.sentry.io",
+        "DOMAIN,o207216.ingest.us.sentry.io",
         "DOMAIN,o33249.ingest.sentry.io",
         "DOMAIN,o33249.ingest.us.sentry.io",
         "DOMAIN,rum.browser-intake-datadoghq.com",
@@ -365,10 +366,6 @@
           "blackmatrix7"
         ],
         "DOMAIN-SUFFIX,openaimerge.com": [
-          "metacubex",
-          "v2fly"
-        ],
-        "DOMAIN-SUFFIX,searchgpt.com": [
           "metacubex",
           "v2fly"
         ],

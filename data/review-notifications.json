@@ -1,16 +1,8 @@
 {
   "pending_new": [],
   "sent": {
-    "DOMAIN,o207216.ingest.us.sentry.io": {
-      "cycle": "89d708d2fe2ca65b68e016fbeb052515e15234a7693f2880ae72e6cfc0c3fa9c",
-      "notified_at": "2026-12-05"
-    },
     "DOMAIN-SUFFIX,openaimerge.com": {
       "cycle": "e2e33d5162edf31488df56251826bf8e2a4de4c7f13f20a070f32bbc50b2402d",
-      "notified_at": "2026-12-05"
-    },
-    "DOMAIN-SUFFIX,searchgpt.com": {
-      "cycle": "9a4b00c9dc9d213604c256495ca7ef2123897ef00fd3578c29a64522c8161b1f",
       "notified_at": "2026-12-05"
     }
   },

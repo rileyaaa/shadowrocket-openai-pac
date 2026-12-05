@@ -1,6 +1,6 @@
 {
   "review": {
-    "decisions_sha256": "bfe3a0cb9e4d02858c7fdb43ee236eaed8bb57144fe0ec26c3dc23d7cd4dda89",
+    "decisions_sha256": "f7e00b41ffd5dff5fce1b2dd10fd2d65db4878a75ec5343b48d1666456be3667",
     "excluded_auto_rules": [
       "DOMAIN,browser-intake-datadoghq.com",
       "DOMAIN,o207216.ingest.sentry.io",
@@ -26,7 +26,6 @@
       "DOMAIN-SUFFIX,openaiapi-site.azureedge.net",
       "DOMAIN-SUFFIX,openaicom.imgix.net",
       "DOMAIN-SUFFIX,openaimerge.com",
-      "DOMAIN-SUFFIX,searchgpt.com",
       "DOMAIN-SUFFIX,segment.io",
       "DOMAIN-SUFFIX,sentry.io",
       "DOMAIN-SUFFIX,stripe.com",
@@ -75,15 +74,15 @@
     }
   },
   "statistics": {
-    "auto_input_rules": 23,
-    "auto_total_ip_and_domain_rules": 616,
-    "automatic_openai_domains": 22,
-    "cross_layer_duplicate_rules_retained": 21,
+    "auto_input_rules": 24,
+    "auto_total_ip_and_domain_rules": 617,
+    "automatic_openai_domains": 23,
+    "cross_layer_duplicate_rules_retained": 22,
     "embedded_ruleset_rules": 2,
-    "excluded_shared_auto_domains": 28,
+    "excluded_shared_auto_domains": 27,
     "johnshall_lines": 86290,
-    "manual_backup_rules": 44,
-    "manual_openai_rules": 44,
+    "manual_backup_rules": 46,
+    "manual_openai_rules": 46,
     "mapped_proxy_to_johnshall_node": 30268,
     "retained_ad_rules": 55935,
     "suppressed_redundant_auto_rules": 1,
