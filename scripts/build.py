@@ -56,10 +56,6 @@ OPENAI_SPECIFIC_SUFFIXES = frozenset({
     "host.livekit.cloud", "turn.livekit.cloud",
     "openai.com.cdn.cloudflare.net",
     "openai.fm",  # Official OpenAI speech demo; includes www.openai.fm
-    # Reviewed 2026-12-05: Netify attributes this primary domain to ChatGPT;
-    # historical/current third-party reports describe redirect to chatgpt.com/search.
-    # https://www.netify.ai/resources/applications/chatgpt
-    "searchgpt.com",
 })
 OPENAI_SPECIFIC_HOSTS = frozenset({
     "openaiapi-site.azureedge.net",
@@ -106,14 +102,6 @@ OFFICIAL_CHATGPT_SHARED_RULES = frozenset({
 # https://github.com/openai/codex/blob/main/codex-rs/feedback/src/lib.rs
 OFFICIAL_CODEX_SHARED_RULES = frozenset({
     "DOMAIN,o33249.ingest.us.sentry.io",
-})
-# Reviewed regional equivalent, not an explicit OpenAI network-guide entry.
-# Sentry documents the organization ID in the DSN hostname; the OpenAI guide
-# lists o207216.ingest.sentry.io. Only the same tenant US ingest host is allowed.
-# https://www.sentry.help/en/articles/13964441-what-is-a-sentry-dsn
-# https://sentry.io/changelog/ingestion-ip-addresses-are-changing/
-REVIEWED_OPENAI_REGIONAL_RULES = frozenset({
-    "DOMAIN,o207216.ingest.us.sentry.io",
 })
 DOMAIN_CHARS = re.compile(r"^[a-z0-9_.*?-]+$")
 CONFIG = ROOT / "Shadowrocket_Johnshall_OpenAI.conf"
@@ -689,8 +677,7 @@ def parse_manual(path: Path) -> list[str]:
         normalized = domain_rule(parts[0], parts[1])
         if (not is_openai_specific_rule(normalized)
                 and normalized not in OFFICIAL_CHATGPT_SHARED_RULES
-                and normalized not in OFFICIAL_CODEX_SHARED_RULES
-                and normalized not in REVIEWED_OPENAI_REGIONAL_RULES):
+                and normalized not in OFFICIAL_CODEX_SHARED_RULES):
             raise ValueError(
                 "Manual rule is neither verified OpenAI-specific nor an "
                 "explicitly approved official OpenAI shared dependency: "

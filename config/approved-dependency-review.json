@@ -176,16 +176,6 @@
       "reviewed_at": "2026-11-24",
       "evidence": "data/bitbrowser_domains.txt ; https://ip-api.com/docs ; config/v2rayn/verified-processes.txt",
       "note": "八个明确用户指定域名仍按既有特批保留；IP 查询服务并非 BitBrowser 独占，不新增域名。缺少真实进程和普通应用出口日志，未验证是否可仅依赖专属进程匹配，下一次继续复核。"
-    },
-    {
-      "id": "openai-sentry-us-207216",
-      "scope": "openai",
-      "rules": [
-        "DOMAIN,o207216.ingest.us.sentry.io"
-      ],
-      "reviewed_at": "2026-12-05",
-      "evidence": "https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps ; https://www.sentry.help/en/articles/13964441-what-is-a-sentry-dsn ; https://sentry.io/changelog/ingestion-ip-addresses-are-changing/ ; https://github.com/v2fly/domain-list-community/pull/4358",
-      "note": "OpenAI 指南列出 o207216.ingest.sentry.io；Sentry 官方 DSN 文档确认 o 后为组织 ID，且官方公告确认 US 区域 ingest 域。按同一租户区域端点的间接证据批准精确主机，不声称 OpenAI 官方已直接列出新主机或已实测其流量。维持 sentry.io/ingest.us.sentry.io 等共享后缀拒绝，不扩大至其他租户。下次复审结合实际连接记录。"
     }
   ]
 }
