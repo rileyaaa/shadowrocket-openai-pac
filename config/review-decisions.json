@@ -102,6 +102,11 @@
       "rule": "DOMAIN,static.cloudflareinsights.com",
       "reason": "Cloudflare 通用网站分析主机；未列入 OpenAI 官方网络清单，未核实为专用依赖。",
       "reviewed_at": "2026-11-24"
+    },
+    {
+      "rule": "DOMAIN-SUFFIX,openaimerge.com",
+      "reason": "2026-12-05 审核：OpenAI 官方网络指南仅明确列出 cdn.openaimerge.com，已由独立手工 DOMAIN 规则覆盖；v2fly PR #4358 引用的指南未确认整个域及全部子域，未取得足够独立归属或业务依据，不扩大后缀。依据：https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps ; https://github.com/v2fly/domain-list-community/pull/4358",
+      "reviewed_at": "2026-12-05"
     }
   ]
 }

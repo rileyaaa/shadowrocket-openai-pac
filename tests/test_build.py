@@ -320,6 +320,32 @@ class BuildTest(unittest.TestCase):
                 self.assertNotIn(unrelated, manual)
                 self.assertNotIn(unrelated, build.OFFICIAL_CODEX_SHARED_RULES)
 
+    def test_review_20261205_openai_candidates(self):
+        search = "DOMAIN-SUFFIX,searchgpt.com"
+        regional = "DOMAIN,o207216.ingest.us.sentry.io"
+        cdn = "DOMAIN,cdn.openaimerge.com"
+        merge = "DOMAIN-SUFFIX,openaimerge.com"
+        manual = build.parse_manual(build.ROOT / "config/manual-openai.rules")
+        self.assertTrue(build.is_openai_specific_rule(search))
+        self.assertIn(search, manual)
+        self.assertIn(search, build.filter_auto_domains([search, regional, merge]))
+        self.assertIn(regional, build.REVIEWED_OPENAI_REGIONAL_RULES)
+        self.assertIn(regional, manual)
+        self.assertFalse(build.is_openai_specific_rule(regional))
+        self.assertNotIn(regional, build.filter_auto_domains([regional]))
+        self.assertIn(cdn, manual)
+        for forbidden in (merge, "DOMAIN-SUFFIX,sentry.io",
+                          "DOMAIN-SUFFIX,ingest.us.sentry.io",
+                          "DOMAIN-SUFFIX,o207216.ingest.us.sentry.io",
+                          "DOMAIN,o999999.ingest.us.sentry.io"):
+            with self.subTest(forbidden=forbidden):
+                self.assertFalse(build.is_openai_specific_rule(forbidden))
+                self.assertNotIn(forbidden, manual)
+                self.assertNotIn(forbidden, build.REVIEWED_OPENAI_REGIONAL_RULES)
+                self.assertFalse(build.domain_rule_covers(regional, forbidden))
+        self.assertFalse(build.domain_rule_covers(cdn, merge))
+        build.check_openai_rejections([search, regional, cdn], build.ROOT)
+
     def test_voice(self):
         doc = json.dumps({"prefixes": [
             {"ipv4Prefix": f"1.1.1.{i}/32"} for i in range(1, 6)

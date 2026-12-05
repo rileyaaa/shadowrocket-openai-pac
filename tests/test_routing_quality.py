@@ -117,6 +117,7 @@ class RoutingQualityTests(unittest.TestCase):
         for item in policy['groups']:
             tracked.setdefault(item['scope'],set()).update(item['rules'])
         self.assertTrue((build.OFFICIAL_CHATGPT_SHARED_RULES | build.OFFICIAL_CODEX_SHARED_RULES
+                         | build.REVIEWED_OPENAI_REGIONAL_RULES
                          | {'DOMAIN-SUFFIX,host.livekit.cloud','DOMAIN-SUFFIX,turn.livekit.cloud',
                             'DOMAIN-SUFFIX,openai.com.cdn.cloudflare.net'}) <= tracked['openai'])
         for service in ('gemini','claude'):
@@ -150,7 +151,8 @@ class RoutingQualityTests(unittest.TestCase):
             kind,host = value.split(':',1)
             rule = ('DOMAIN,' if kind=='full' else 'DOMAIN-SUFFIX,')+host
             if not (build.is_openai_specific_rule(rule) or rule in build.OFFICIAL_CHATGPT_SHARED_RULES
-                    or rule in build.OFFICIAL_CODEX_SHARED_RULES):
+                    or rule in build.OFFICIAL_CODEX_SHARED_RULES
+                    or rule in build.REVIEWED_OPENAI_REGIONAL_RULES):
                 self.assertIn(value,tracked['v2rayn_openai'])
 
     def test_due_calendar_and_delivery_cycle(self):
