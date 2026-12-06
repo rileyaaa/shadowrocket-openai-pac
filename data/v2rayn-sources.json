@@ -16,7 +16,7 @@
     "manual_openai": "eb79f1b71ca3d9eda483eac615bf7610d42d1ac802dd8057b19e588065f598f2",
     "verified_processes": "0c8e90d93dc0339dfe723ec971066236ba703a23b9532a5aa095ce08085c8413"
   },
-  "output_sha256": "8b6555b8f5a38386aae749e58276f5f6215f8f2c07338594e3ca09c52645466e",
+  "output_sha256": "0dc2fa26227a0846d2bd64c396c61c22d9d56dd8fb7b35dbdc1f9429bef59c4b",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
@@ -55,7 +55,7 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "3ff86b32d5d0dc1fea02edf45023643790fc59e72566324a0024ccb406b500cb",
+      "sha256": "1c45909f61235d68dabc952a1fa7d00f19b89cfe10cec0a6e3f450c72d570204",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -69,7 +69,7 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/openai"
     },
     "voice": {
-      "sha256": "b378eb590bb36d8ffa2dbdf057e8d6f803cb5e51abcbb19df026ab3deafe6f66",
+      "sha256": "be310fd0d82216f48c9a2b61b5cf339bd07b11c7cc0e95bf331ab71b14358135",
       "url": "https://openai.com/chatgpt-voice.json"
     }
   },
@@ -80,34 +80,34 @@
     "bitbrowser_domains": 11,
     "bitbrowser_effective_domains": 11,
     "bitbrowser_input_domains": 11,
-    "block_rules": 55935,
+    "block_rules": 56299,
     "claude_domains": 20,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
     "direct_rules": 6,
-    "domain_rules": 86229,
+    "domain_rules": 86593,
     "external_lists_embedded": 1,
     "gemini_domains": 61,
     "gemini_metacubex": 50,
     "gemini_v2fly": 50,
-    "ip_rules": 756,
-    "johnshall_block_rules": 55935,
-    "johnshall_lines": 86290,
+    "ip_rules": 765,
+    "johnshall_block_rules": 56299,
+    "johnshall_lines": 86654,
     "johnshall_proxy_rules": 30269,
-    "json_bytes": 2299845,
+    "json_bytes": 2310396,
     "manual_domains": 46,
     "official_bitbrowser_domains": 3,
     "openai_user_extras": 43,
     "process_rules": 1,
-    "proxy_rules": 31046,
+    "proxy_rules": 31055,
     "routing_objects": 134,
     "unparsed_community_rules_review_only": 3,
     "unsupported_rules": 0,
     "unverified_bitbrowser_domains": 0,
     "user_requested_bitbrowser_domains": 8,
-    "voice_ipv4_addresses": 594,
+    "voice_ipv4_addresses": 603,
     "voice_ipv6_addresses": 0,
-    "voice_prefixes": 594
+    "voice_prefixes": 603
   },
   "voice_rules": [
     "IP-CIDR,102.37.57.54/32",
@@ -144,6 +144,8 @@
     "IP-CIDR,134.138.49.233/32",
     "IP-CIDR,134.138.50.120/32",
     "IP-CIDR,134.138.50.121/32",
+    "IP-CIDR,134.138.50.163/32",
+    "IP-CIDR,134.138.50.173/32",
     "IP-CIDR,134.138.50.190/32",
     "IP-CIDR,134.138.50.236/32",
     "IP-CIDR,134.138.50.85/32",
@@ -172,8 +174,14 @@
     "IP-CIDR,158.158.7.114/32",
     "IP-CIDR,158.158.7.57/32",
     "IP-CIDR,158.158.72.151/32",
+    "IP-CIDR,158.158.72.175/32",
+    "IP-CIDR,158.158.72.202/32",
     "IP-CIDR,158.158.96.28/32",
     "IP-CIDR,158.158.98.53/32",
+    "IP-CIDR,172.128.34.220/32",
+    "IP-CIDR,172.128.34.221/32",
+    "IP-CIDR,172.128.34.224/32",
+    "IP-CIDR,172.128.34.225/32",
     "IP-CIDR,172.132.24.11/32",
     "IP-CIDR,172.166.108.88/32",
     "IP-CIDR,172.167.99.101/32",
@@ -579,6 +587,7 @@
     "IP-CIDR,52.180.153.90/32",
     "IP-CIDR,52.182.134.239/32",
     "IP-CIDR,52.187.232.160/32",
+    "IP-CIDR,52.188.105.61/32",
     "IP-CIDR,52.188.151.95/32",
     "IP-CIDR,52.188.65.158/32",
     "IP-CIDR,52.190.199.20/32",

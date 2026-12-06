@@ -1,5 +1,5 @@
 {
-  "checked_on": "2026-11-29",
+  "checked_on": "2026-12-06",
   "schema_version": 1,
   "sources": {
     "claude_code_network": {
@@ -32,6 +32,7 @@
         "www.claude.com"
       ],
       "other_hosts": [
+        "*.hcaptcha.com",
         "-review.googlesource.com",
         "android-chrome-192x192.png",
         "antalytics-loader.js",
@@ -56,6 +57,7 @@
         "anthropicserif-text-regularitalic-static.otf",
         "anthropicserif-text-semibold-static.otf",
         "anthropicserif-text-semibolditalic-static.otf",
+        "api.github.com",
         "apple-touch-icon.png",
         "browserconfig.xml",
         "button.css",
@@ -94,6 +96,7 @@
         "formulae.brew.sh",
         "github.com",
         "googlesource.com",
+        "hcaptcha.com",
         "light.svg",
         "llms.txt",
         "localstorage.getitem",
@@ -129,7 +132,7 @@
         "www.linkedin.com",
         "x.com"
       ],
-      "sha256": "c83be50e94c8705227a6daa82c6a2ad74d53330da6f009ee77025717612e111c",
+      "sha256": "2159c5f982dd49a9c89908dacd7f5664f6da8c8b756e9602beaa06803ba24bca",
       "uncovered_by_client": {
         "shadowrocket_ai": [
           "fonts.googleapis.com",

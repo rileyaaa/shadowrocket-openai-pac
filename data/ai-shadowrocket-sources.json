@@ -8,9 +8,9 @@
     "gemini_v2fly": 50
   },
   "build_inputs_sha256": "822d04b9fd772f446ce5a81d458b3c08a4233cb5fc7b1dbf9619d85c1422a928",
-  "legacy_state_sha256": "b6e3e8a0eb67a741f6332d2e7734782a299ce5469fab6b5188784a279cbbe55a",
+  "legacy_state_sha256": "7ed7c78313ff688357c43df0c55bdff550886333de1fba0621f325a1a0e73559",
   "manual_ai_sha256": "cf235ecbf69984f2113c245f8ce137e679c3931fcae645bff620088836c9b60a",
-  "output_sha256": "1acb83743843547fb03077c0f3d513f0a65bacaac69e4ec9d4de34c5ec244bdd",
+  "output_sha256": "72b4ad6a554ba80fb434dfbe5a559398ec39a79444f0e549ca64eac32c0e02d0",
   "review_candidates": [
     {
       "reason": "可能用于 Anthropic 内部预览或测试（社区客户端记录出现 *.ant.dev），但现行官方 Claude Code 生产网络必需端点未列该后缀；不能把所有子域一概认作用户必需流量。保留观察，暂不进入 Claude 专用节点。",
@@ -189,7 +189,7 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "3ff86b32d5d0dc1fea02edf45023643790fc59e72566324a0024ccb406b500cb",
+      "sha256": "1c45909f61235d68dabc952a1fa7d00f19b89cfe10cec0a6e3f450c72d570204",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -203,28 +203,28 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/openai"
     },
     "voice": {
-      "sha256": "b378eb590bb36d8ffa2dbdf057e8d6f803cb5e51abcbb19df026ab3deafe6f66",
+      "sha256": "be310fd0d82216f48c9a2b61b5cf339bd07b11c7cc0e95bf331ab71b14358135",
       "url": "https://openai.com/chatgpt-voice.json"
     }
   },
   "statistics": {
     "auto_input_rules": 24,
-    "auto_total_ip_and_domain_rules": 617,
+    "auto_total_ip_and_domain_rules": 626,
     "automatic_openai_domains": 23,
     "cross_layer_duplicate_rules_retained": 22,
     "embedded_ruleset_rules": 2,
     "excluded_shared_auto_domains": 27,
-    "johnshall_lines": 86290,
+    "johnshall_lines": 86654,
     "manual_backup_rules": 46,
     "manual_openai_rules": 46,
     "mapped_proxy_to_johnshall_node": 30268,
-    "retained_ad_rules": 55935,
+    "retained_ad_rules": 56299,
     "suppressed_redundant_auto_rules": 1,
     "suppressed_redundant_manual_rules": 0,
     "unparsed_upstream_rules": 3,
-    "voice_ipv4_addresses": 594,
+    "voice_ipv4_addresses": 603,
     "voice_ipv6_addresses": 0,
-    "voice_prefixes": 594
+    "voice_prefixes": 603
   },
-  "voice_auto_sha256": "8424f6fc033cad75d384dad51143a6a6cc40d99ff39fa4465c3c1ec35f8b30d4"
+  "voice_auto_sha256": "ca806df24250061141b45d8fc392995ead07b6efd3c3ae1e4e6063a7409f310c"
 }

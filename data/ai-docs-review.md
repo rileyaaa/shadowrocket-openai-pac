@@ -238,3 +238,18 @@
   - fonts.googleapis.com
   - mintlify.b-cdn.net
   - storage.googleapis.com
+
+## 2026-12-06 — 官方文件變更
+
+### claude — claude_code_network
+- 未分类主机新增（仅观察）：`*.hcaptcha.com`
+- 未分类主机新增（仅观察）：`api.github.com`
+- 未分类主机新增（仅观察）：`hcaptcha.com`
+- shadowrocket_ai：3 项未由当前审核规则完整覆盖，仅供人工确认
+  - fonts.googleapis.com
+  - mintlify.b-cdn.net
+  - storage.googleapis.com
+- v2rayn：3 项未由当前审核规则完整覆盖，仅供人工确认
+  - fonts.googleapis.com
+  - mintlify.b-cdn.net
+  - storage.googleapis.com
