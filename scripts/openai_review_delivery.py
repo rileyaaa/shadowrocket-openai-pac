@@ -1,6 +1,7 @@
 """Merge OpenAI review observations without widening either client's policy."""
 from __future__ import annotations
 import json
+from operator import eq
 from pathlib import Path
 import build as legacy
 import review_queue
@@ -66,8 +67,10 @@ def merge(snapshots, reports, root=ROOT, *, on=None):
         ) or (not current and any(covers(updated[c]['common_rules'], rule) for c in fresh)):
             covered.append(rule)
     previous = sorted({rule for row in snapshots.values() for rule in row['excluded']})
+    # 'covered' holds candidate verdicts, not policy rules. A verdict on a
+    # parent from one client must not cover another client's pending child.
     review, delivery = review_queue.evaluate(excluded, previous, covered,
-                    legacy.domain_rule_covers, root, on, repeat_pending=True)
+                    eq, root, on, repeat_pending=True)
     deployment = []
     for item in review['entries']:
         rule = item['rule']

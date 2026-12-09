@@ -18,6 +18,7 @@ import time
 import urllib.request
 from urllib.parse import quote
 import review_queue
+from upstream_integrity import open_https
 from review_queue import domain_rule_covers
 import v2rayn_core as johnshall_semantics
 
@@ -172,7 +173,7 @@ def fetch(url: str, minimum: int = 50, *, user_agent: str = "shadowrocket-openai
     )
     for attempt in range(2):  # initial request + exactly one retry
         try:
-            with urllib.request.urlopen(request, timeout=75) as response:
+            with open_https(request, timeout=75) as response:
                 if response.status != 200 or response.headers.get('Content-Range'):
                     raise ValueError(f"Unexpected partial/non-200 response for {url}: {response.status}")
                 declared = response.headers.get("Content-Length")

@@ -193,6 +193,23 @@ class ReleaseEndToEndTests(unittest.TestCase):
     def receipts(self,path,ok=True):
         return self.command(sys.executable,'-B','scripts/persist_receipts.py','--status-file',str(path),ok=ok)
 
+    def test_shadow_snapshot_must_match_upstream_even_if_in_report_manifest(self):
+        import hashlib
+        path = self.build_pair('snapshot-source-binding')
+        shadow_report = Path(self.read_json(path)['reports']['shadowrocket_ai'])
+        report = self.read_json(shadow_report)
+        name = 'rules/johnshall-apple-news.list'
+        snapshot = self.work / name
+        body = snapshot.read_bytes() + b'\n# unrelated bytes\n'
+        snapshot.write_bytes(body)
+        report['artifact_sha256'][name] = hashlib.sha256(body).hexdigest()
+        self.write_json(shadow_report, report)
+
+        status = self.publish(path)
+        self.assertNotEqual(status['shadowrocket_ai']['exit_code'], 0)
+        self.assertEqual(status['v2rayn']['exit_code'], 0)
+        self.assertNotIn(name, status['publish']['changed_files'])
+
     def test_missing_review_data_warns_without_discarding_verified_subscriptions(self):
         path = self.build_pair('missing-review-data')
         pending = self.read_json(path)

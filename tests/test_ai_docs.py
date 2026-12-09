@@ -48,12 +48,12 @@ class OfficialDocsAuditTests(unittest.TestCase):
                 ({'Content-Length':'2400'}, b'x'*1200),
                 ({'Content-Length':'invalid'}, b'x'*1200),
                 ({'Content-Length':'1200'}, b'\xff'*1200)]:
-            with self.subTest(headers=headers), patch.object(doc,'urlopen',return_value=Response(headers,body)):
+            with self.subTest(headers=headers), patch.object(doc,'open_https',return_value=Response(headers,body)):
                 with self.assertRaises(ValueError):
                     doc.fetch_doc('https://example.invalid/doc')
-        with patch.object(doc,'urlopen',return_value=Response({'Content-Length':'1200'})):
+        with patch.object(doc,'open_https',return_value=Response({'Content-Length':'1200'})):
             self.assertEqual(doc.fetch_doc('https://example.invalid/doc'), 'x'*1200)
-        with patch.object(doc,'urlopen',return_value=Response({})):
+        with patch.object(doc,'open_https',return_value=Response({})):
             self.assertEqual(doc.fetch_doc('https://example.invalid/doc'), 'x'*1200)
 
     def test_weekly_failure_catches_up_on_monday(self):

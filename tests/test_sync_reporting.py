@@ -197,7 +197,7 @@ class SyncReportTests(unittest.TestCase):
                 return b"valid source content"
         import urllib.error
         with patch(
-            "build.urllib.request.urlopen",
+            "build.open_https",
             side_effect=[urllib.error.URLError("temporary outage"), GoodResponse()],
         ) as urlopen, patch("build.time.sleep") as sleep:
             self.assertEqual(build.fetch("https://upstream.example/source", minimum=5), b"valid source content")
@@ -207,7 +207,7 @@ class SyncReportTests(unittest.TestCase):
     def test_upstream_download_second_failure_is_fatal(self):
         import urllib.error
         with patch(
-            "build.urllib.request.urlopen",
+            "build.open_https",
             side_effect=urllib.error.URLError("unavailable"),
         ) as urlopen, patch("build.time.sleep") as sleep:
             with self.assertRaises(urllib.error.URLError):
@@ -225,7 +225,7 @@ class SyncReportTests(unittest.TestCase):
                 return False
             def read(self, size):
                 return b"x"
-        with patch("build.urllib.request.urlopen", return_value=TooShort()) as urlopen, patch("build.time.sleep") as sleep:
+        with patch("build.open_https", return_value=TooShort()) as urlopen, patch("build.time.sleep") as sleep:
             with self.assertRaisesRegex(ValueError, "Truncated or oversized"):
                 build.fetch("https://upstream.example/source", minimum=5)
         self.assertEqual(urlopen.call_count, 2)

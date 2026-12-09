@@ -16,7 +16,8 @@ import os
 from pathlib import Path
 import re
 import sys
-from urllib.request import Request, urlopen
+from urllib.request import Request
+from upstream_integrity import open_https
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,7 +80,7 @@ def extract_hosts(content: str, service: str) -> list[str]:
 def fetch_doc(url: str) -> str:
     request = Request(url, headers={'User-Agent': 'Mozilla/5.0 (compatible; AI domain change audit)',
                                      'Accept-Encoding': 'identity'})
-    with urlopen(request, timeout=22) as response:
+    with open_https(request, timeout=22) as response:
         if response.status != 200 or response.headers.get('Content-Range'):
             raise ValueError(f'Official page returned partial/non-200 HTTP {response.status}')
         declared = response.headers.get('Content-Length')

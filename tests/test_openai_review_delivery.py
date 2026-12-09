@@ -73,6 +73,20 @@ class OpenAIReviewDeliveryTests(unittest.TestCase):
                 self.assertEqual(result['counts']['pending'], 1)
                 self.assertIn('客户端专属例外覆盖', result['entries'][0]['client_coverage']['v2rayn'])
 
+    def test_parent_covered_in_one_client_does_not_hide_other_clients_candidate(self):
+        parent, child = 'DOMAIN-SUFFIX,example.test', 'DOMAIN,api.example.test'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            review.write_json(root / 'config/review-decisions.json', review.default_policy())
+            with patch.object(delivery.legacy, 'parse_manual', return_value=[]):
+                _, result, _ = delivery.merge({}, {
+                    'shadowrocket_ai': observation(parent, [parent]),
+                    'v2rayn': observation(child),
+                }, root)
+            statuses = {row['rule']: row['status'] for row in result['entries']}
+            self.assertEqual(statuses, {parent: 'covered', child: 'pending'})
+            self.assertEqual([row['rule'] for row in result['new_candidates']], [child])
+
     def test_approved_but_stale_client_not_pending(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

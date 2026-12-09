@@ -84,6 +84,16 @@ def validate_release(client: str, status: dict, root: Path = ROOT) -> dict:
                           ('legacy_state_sha256', 'data/sources.json')):
             if state.get(key) != manifest[name]:
                 raise ValueError('Auxiliary state digest mismatch: ' + name)
+        # The manifest binds staged bytes, but is itself generated from those
+        # same files. Independently bind the raw ruleset to both source records.
+        from build import RULESET_SOURCES
+        legacy_state = json.loads((root / 'data/sources.json').read_text(encoding='utf-8'))
+        for key, (_, name) in RULESET_SOURCES.items():
+            for metadata in (state, legacy_state):
+                sources = metadata.get('sources') if isinstance(metadata, dict) else None
+                record = sources.get(key) if isinstance(sources, dict) else None
+                if not isinstance(record, dict) or record.get('sha256') != manifest[name]:
+                    raise ValueError('Ruleset/source digest mismatch: ' + name)
     from route_semantics import verify_release_routes
     verify_release_routes(client, root, state, report)
     return report

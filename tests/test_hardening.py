@@ -32,7 +32,7 @@ def http_response(body, headers):
 class DownloadCompletenessTests(unittest.TestCase):
     def test_shared_transport_preserves_independent_requests_and_client_identity(self):
         bodies = [b'a' * 100, b'b' * 100]
-        with patch("build.urllib.request.urlopen", side_effect=[
+        with patch("build.open_https", side_effect=[
                 http_response(body, b"Content-Length: 100\r\n") for body in bodies]) as opened:
             self.assertEqual(build.fetch("https://upstream.example/file"), bodies[0])
             self.assertEqual(build_v2rayn.download("https://upstream.example/file"), bodies[1])
@@ -40,8 +40,26 @@ class DownloadCompletenessTests(unittest.TestCase):
         self.assertEqual([call.args[0].get_header("User-agent") for call in opened.call_args_list],
                          ["shadowrocket-openai-pac/1.0", "v2rayn-johnshall-openai/1.0"])
 
+    def test_https_redirects_only_at_every_hop(self):
+        from urllib.request import Request
+        from upstream_integrity import HTTPSOnlyRedirect, open_https
+        h = HTTPSOnlyRedirect()
+        req = Request('https://source.example/list')
+        for url in ('https://mirror.example/list', 'https://cdn.example/list'):
+            req = h.redirect_request(req, None, 302, '', {}, url)
+            self.assertEqual(req.full_url, url)
+        with self.assertRaisesRegex(ValueError, 'HTTPS'):
+            h.redirect_request(req, None, 302, '', {}, 'http://source.example/list')
+        with patch('upstream_integrity.build_opener') as opener:
+            with self.assertRaisesRegex(ValueError, 'HTTPS'):
+                open_https(Request('http://source.example/list'), timeout=1)
+            opener.assert_not_called()
+            open_https(req, timeout=5)
+            self.assertIsInstance(opener.call_args.args[0], HTTPSOnlyRedirect)
+            opener.return_value.open.assert_called_once_with(req, timeout=5)
+
     def test_both_clients_reject_plain_http_before_request(self):
-        with patch("build.urllib.request.urlopen") as opened:
+        with patch("build.open_https") as opened:
             for fetch in (build.fetch, build_v2rayn.download):
                 with self.subTest(fetch=fetch.__name__), self.assertRaisesRegex(ValueError, "HTTPS"):
                     fetch("http://upstream.example/file")
@@ -49,7 +67,7 @@ class DownloadCompletenessTests(unittest.TestCase):
 
     def test_short_content_length_retries_and_fails(self):
         # This is a real HTTPResponse: read(amt) alone does NOT raise here.
-        with patch("build.urllib.request.urlopen", side_effect=lambda *a, **kw:
+        with patch("build.open_https", side_effect=lambda *a, **kw:
                    http_response(b"x" * 100, b"Content-Length: 1000\r\n")) as download, \
                 patch("build.time.sleep"):
             with self.assertRaisesRegex(ValueError, "Truncated response"):
@@ -62,7 +80,7 @@ class DownloadCompletenessTests(unittest.TestCase):
             (b"64\r\n" + b"x" * 100 + b"\r\n0\r\n\r\n", b"Transfer-Encoding: chunked\r\n"),
             (b"x" * 100, b""),
         ):
-            with self.subTest(headers=headers), patch("build.urllib.request.urlopen",
+            with self.subTest(headers=headers), patch("build.open_https",
                     return_value=http_response(body, headers)):
                 self.assertEqual(build.fetch("https://upstream.example/file"), b"x" * 100)
 
@@ -76,14 +94,14 @@ class DownloadCompletenessTests(unittest.TestCase):
                 return False
             def read(self, size):
                 return b'x' * 100
-        with patch('build.urllib.request.urlopen', return_value=Partial()) as fetch, \
+        with patch('build.open_https', return_value=Partial()) as fetch, \
                 patch('build.time.sleep'):
             with self.assertRaisesRegex(ValueError, 'partial/non-200'):
                 build.fetch('https://upstream.example/file')
         self.assertEqual(fetch.call_count, 2)
 
     def test_truncated_chunked_response_retries_and_fails(self):
-        with patch("build.urllib.request.urlopen", side_effect=lambda *a, **kw:
+        with patch("build.open_https", side_effect=lambda *a, **kw:
                    http_response(b"64\r\n" + b"x" * 80, b"Transfer-Encoding: chunked\r\n")) as download, \
                 patch("build.time.sleep"):
             with self.assertRaises(http.client.IncompleteRead):

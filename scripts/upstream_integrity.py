@@ -1,5 +1,22 @@
-"""Per-source size guards shared by both independently fetched subscriptions."""
+"""Transport and size guards for independently fetched upstream inputs."""
 from __future__ import annotations
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, build_opener
+
+
+class HTTPSOnlyRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # urllib passes the absolute redirect destination here, before sending.
+        if urlsplit(newurl).scheme != 'https':
+            raise ValueError('Only HTTPS upstream redirects permitted')
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def open_https(request, *, timeout):
+    if request.type != 'https':
+        raise ValueError('Only secure HTTPS upstream URLs permitted')
+    return build_opener(HTTPSOnlyRedirect()).open(request, timeout=timeout)
+
 
 def record_counts(records, domain_lists, rulesets, ruleset_sources):
     for key, rows in domain_lists.items():
