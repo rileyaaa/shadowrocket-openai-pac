@@ -7,7 +7,7 @@
     "gemini_metacubex": 50,
     "gemini_v2fly": 50
   },
-  "build_inputs_sha256": "c0887848ae8f25a147f79cf0c0fd8bf358cd3a25075b6aef730bd0b97398fd2e",
+  "build_inputs_sha256": "b4140a89223a5642823884172df0482a7e5d2072fc992be4c79402180f3c017b",
   "inputs_sha256": {
     "ai_review_decisions": "b10e7e2d88509a7a2ce65e51b8b41db714c6f36c4bbcfe922a76a84b8f1d0a68",
     "bitbrowser": "2bd9ce38ec3bffbb047332b75ea75bbd09eb857937268ffaa3da2243d19caa29",
@@ -16,7 +16,7 @@
     "manual_openai": "eb79f1b71ca3d9eda483eac615bf7610d42d1ac802dd8057b19e588065f598f2",
     "verified_processes": "0c8e90d93dc0339dfe723ec971066236ba703a23b9532a5aa095ce08085c8413"
   },
-  "output_sha256": "f7f353a4fc761d2b6259ff24ad86bedef18a252eb72a2543e93c6e75ec37e9ad",
+  "output_sha256": "814d4ce0c3b09425fefbd0c507109dca5a3df930376efb66e2b831283a1be8f8",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
@@ -55,7 +55,7 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "d758cd82be3f9df731ed760ff15529b7f7ebab6c5350ca953abcb129fb751189",
+      "sha256": "44d16f4c47b372731849713169692d598edcc155bc1706dbe28578b2c9dcdf2d",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -80,21 +80,21 @@
     "bitbrowser_domains": 11,
     "bitbrowser_effective_domains": 11,
     "bitbrowser_input_domains": 11,
-    "block_rules": 56991,
+    "block_rules": 57361,
     "claude_domains": 20,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
     "direct_rules": 6,
-    "domain_rules": 87285,
+    "domain_rules": 87655,
     "external_lists_embedded": 1,
     "gemini_domains": 61,
     "gemini_metacubex": 50,
     "gemini_v2fly": 50,
     "ip_rules": 1011,
-    "johnshall_block_rules": 56991,
-    "johnshall_lines": 87346,
+    "johnshall_block_rules": 57361,
+    "johnshall_lines": 87716,
     "johnshall_proxy_rules": 30269,
-    "json_bytes": 2334773,
+    "json_bytes": 2345214,
     "manual_domains": 46,
     "official_bitbrowser_domains": 3,
     "openai_user_extras": 43,

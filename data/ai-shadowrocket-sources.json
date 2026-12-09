@@ -7,10 +7,10 @@
     "gemini_metacubex": 50,
     "gemini_v2fly": 50
   },
-  "build_inputs_sha256": "ede849270a51410cd2c0a144c08f0f9a07d103c25fe1b9a187668a3c721e59de",
-  "legacy_state_sha256": "7f8da85cbc5689cb5167c8c611b8b6a6f73a898e1545dde097dad4df78cac7f1",
+  "build_inputs_sha256": "525475cb54457a8bb2f9816405801b94e20f101c130881c50411ff459b8fc2ee",
+  "legacy_state_sha256": "ce5c392260dd7ec0b6013792beffb546b2be604ff2234c40a523a6bf0e115b2c",
   "manual_ai_sha256": "cf235ecbf69984f2113c245f8ce137e679c3931fcae645bff620088836c9b60a",
-  "output_sha256": "6d1a4a45dd99be175bbc3db18ca11dfc2956a5d3624b092f4a03dac9839c73f4",
+  "output_sha256": "0d8d843ce806ea05eced4a303a3c8679580c33cfd1e6e71c4c3e5e84ab660218",
   "review_candidates": [
     {
       "reason": "可能用于 Anthropic 内部预览或测试（社区客户端记录出现 *.ant.dev），但现行官方 Claude Code 生产网络必需端点未列该后缀；不能把所有子域一概认作用户必需流量。保留观察，暂不进入 Claude 专用节点。",
@@ -189,7 +189,7 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "d758cd82be3f9df731ed760ff15529b7f7ebab6c5350ca953abcb129fb751189",
+      "sha256": "44d16f4c47b372731849713169692d598edcc155bc1706dbe28578b2c9dcdf2d",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -214,11 +214,11 @@
     "cross_layer_duplicate_rules_retained": 22,
     "embedded_ruleset_rules": 2,
     "excluded_shared_auto_domains": 27,
-    "johnshall_lines": 87346,
+    "johnshall_lines": 87716,
     "manual_backup_rules": 46,
     "manual_openai_rules": 46,
     "mapped_proxy_to_johnshall_node": 30268,
-    "retained_ad_rules": 56991,
+    "retained_ad_rules": 57361,
     "suppressed_redundant_auto_rules": 1,
     "suppressed_redundant_manual_rules": 0,
     "unparsed_upstream_rules": 3,
