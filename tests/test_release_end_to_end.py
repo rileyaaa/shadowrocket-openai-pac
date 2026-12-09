@@ -27,7 +27,7 @@ import notify_combined
 class Response:
     def __enter__(self): return self
     def __exit__(self, *args): return False
-    def read(self): return json.dumps({"ok": os.environ.get("FIXTURE_TELEGRAM_FAIL") != "1"}).encode()
+    def read(self, size=-1): return json.dumps({"ok": os.environ.get("FIXTURE_TELEGRAM_FAIL") != "1"}).encode()
 def send_fixture(request, timeout=20):
     payload = json.loads(request.data.decode())
     if payload["chat_id"] != "fixture": raise AssertionError("Unexpected chat")
@@ -223,6 +223,29 @@ class ReleaseEndToEndTests(unittest.TestCase):
         check = self.command(sys.executable, '-B', 'scripts/publish_dual.py',
                              '--status-file', str(path), '--check', ok=False)
         self.assertEqual(check.returncode, 1)
+
+    def test_publisher_checks_rejections_independently_of_attested_inputs(self):
+        # Simulate reports with a matching fingerprint produced by a faulty
+        # builder. Publisher semantics must still enforce the current ledger.
+        import route_semantics
+        path = self.build_pair('publisher-deny')
+        reports = self.read_json(path)['reports']
+        for client, report_path in reports.items():
+            report = self.read_json(Path(report_path))
+            fixture = {'rule': report['openai_observation']['common_rules'][0],
+                       'reason':'fixture rejection', 'reviewed_at':'2026-10-01'}
+            policy = build.review_queue.default_policy()
+            policy['rejected_rules'] = [fixture]
+            self.write_json(self.work/'config/review-decisions.json', policy)
+            with self.assertRaisesRegex(ValueError, 'approved/rejected rule conflict'):
+                route_semantics.reviewed_domain_sets(client, self.work, report)
+            self.write_json(self.work/'config/review-decisions.json', build.review_queue.default_policy())
+            policy['rejected_rules'] = [{'service':'gemini',
+                'rule':report['ai_approved_rules']['gemini'][0], 'reason':'fixture rejection',
+                'reviewed_at':'2026-10-01'}]
+            self.write_json(self.work/'config/ai-review-decisions.json', policy)
+            with self.assertRaisesRegex(ValueError, 'approved/rejected rule conflict'):
+                route_semantics.reviewed_domain_sets(client, self.work, report)
 
     def test_build_publish_notify_replay_partial_and_concurrent_receipt(self):
         first=self.build_pair('first',docs=True)

@@ -26,6 +26,14 @@ class RoutingConflictTests(unittest.TestCase):
         self.assertFalse(rc.domain_overlap('full:api.example.com', 'full:other.example.com'))
         self.assertFalse(rc.domain_overlap('full:api.example.com', 'geosite:ads'))
 
+    def test_keywords_with_witnesses_even_when_root_does_not_match(self):
+        for a,b in [('keyword:ads','domain:example.test'),('keyword:ads','keyword:ads'),
+                    ('keyword:one','keyword:two'),('keyword:.ads.','domain:example.test')]:
+            self.assertTrue(rc.domain_overlap(a,b))
+            self.assertTrue(rc.domain_overlap(b,a))
+        self.assertFalse(rc.domain_overlap('keyword:ads','full:example.test'))
+        self.assertFalse(rc.domain_overlap('keyword:x!x','domain:example.test'))
+
     def test_index_preserves_original_conflict_pairs_and_order(self):
         domains = ['domain:example.com', 'full:api.example.com',
                    'domain:deep.api.example.com', 'full:example.com',

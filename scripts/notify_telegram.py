@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime
 import json
+import http.client
 import os
 from pathlib import Path
 import time
@@ -102,6 +103,10 @@ def format_report(report: dict, event: str, repo: str, run_url: str,
     return message
 
 
+class DeliveryUnknown(RuntimeError):
+    """The POST might have reached Telegram; never retry or acknowledge it."""
+
+
 def send(bot_token: str, chat_id: str, text: str) -> None:
     data = json.dumps({"chat_id": chat_id, "text": text,
                        "disable_web_page_preview": True}, ensure_ascii=False).encode("utf-8")
@@ -110,25 +115,49 @@ def send(bot_token: str, chat_id: str, text: str) -> None:
         data=data, headers={"Content-Type": "application/json"}, method="POST"
     )
     # The bot token is part of the URL; never log request or exception URLs.
+    deadline = time.monotonic() + 60
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=20) as response:
+            with urllib.request.urlopen(req, timeout=min(20, max(1, deadline - time.monotonic()))) as response:
                 # A malformed or merely truthy value is not proof of delivery.
                 # Do not expose a response or request URL containing secrets.
                 try:
-                    reply = json.loads(response.read().decode("utf-8"))
+                    body = response.read(65_537)
+                    if len(body) > 65_536:
+                        raise DeliveryUnknown("Telegram response exceeds size limit")
+                    reply = json.loads(body.decode("utf-8"))
                 except (ValueError, UnicodeError):
-                    raise RuntimeError("Invalid Telegram API response") from None
-                if not isinstance(reply, dict) or reply.get("ok") is not True:
-                    raise RuntimeError("Telegram API returned no success")
+                    raise DeliveryUnknown("Invalid Telegram API response") from None
+                if not isinstance(reply, dict) or type(reply.get("ok")) is not bool:
+                    raise DeliveryUnknown("Unconfirmed Telegram API response")
+                if not reply["ok"]:
+                    raise RuntimeError("Telegram API rejected message")
                 return
         except urllib.error.HTTPError as exc:
-            if attempt == 2 or exc.code not in (429, 500, 502, 503, 504):
-                raise RuntimeError(f"Telegram HTTP {exc.code}") from None
-        except (urllib.error.URLError, TimeoutError):
-            if attempt == 2:
-                raise RuntimeError("Telegram connection failed after retries") from None
-        time.sleep(2 ** attempt)
+            try:
+                if exc.code >= 500:
+                    raise DeliveryUnknown("Telegram server returned no delivery confirmation") from None
+                if exc.code != 429:
+                    raise RuntimeError(f"Telegram HTTP {exc.code}; delivery not confirmed") from None
+                # Only an explicit rate-limit rejection is safe to repeat.
+                wait = 2 ** attempt
+                if exc.headers and (seconds := exc.headers.get("Retry-After", "")).isdigit():
+                    wait = max(wait, int(seconds))
+                try:
+                    error = json.loads(exc.read(8192))
+                    seconds = error["parameters"]["retry_after"]
+                    if type(seconds) is int:
+                        wait = max(wait, seconds)
+                except (ValueError, KeyError, TypeError, OSError, http.client.HTTPException):
+                    pass
+            finally:
+                exc.close()
+            if attempt == 2 or wait + 1 > deadline - time.monotonic():
+                raise RuntimeError("Telegram rate limit exceeds remaining retry budget") from None
+            time.sleep(wait)
+        except (OSError, http.client.HTTPException):
+            # A POST can reach Telegram even when its response is lost.
+            raise DeliveryUnknown("Telegram delivery unknown; not resending this run") from None
 
 
 def main() -> int:
@@ -167,6 +196,9 @@ def main() -> int:
         return 1
     try:
         send(token, chat_id, message)
+    except DeliveryUnknown:
+        print("::warning::Telegram delivery unknown; no resend or receipt in this run.")
+        return 1
     except (RuntimeError, ValueError):
         print("::warning::Telegram message not sent; check Secret, chat ID, and /start.")
         return 1

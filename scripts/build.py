@@ -226,7 +226,7 @@ def parse_domain_list(source: str, fmt: str, *, unparsed: list[str] | None = Non
                 rules.append(domain_rule("DOMAIN", line))
         elif fmt == "typed":
             parts = line.split(",")
-            if len(parts) >= 2 and parts[0].strip().upper() in RULE_TYPES:
+            if len(parts) == 2 and parts[0].strip().upper() in RULE_TYPES:
                 rules.append(domain_rule(parts[0], parts[1]))
             elif unparsed is not None:
                 # Broad IP/ASN entries and new syntax are review-only.
@@ -334,7 +334,7 @@ def check_openai_rejections(rules: list[str], root: Path | None = None) -> None:
     approved hostname. Client-specific v2rayN exceptions remain independent.
     """
     root = root if root is not None else ROOT
-    policy, _ = review_queue.load_policy(root / 'config/review-decisions.json', review_queue.today())
+    policy = review_queue.read_policy(root / 'config/review-decisions.json', review_queue.today())
     for item in policy['rejected_rules']:
         raw = item['rule']
         allowed = covering_approval_for_rejection(raw, rules)

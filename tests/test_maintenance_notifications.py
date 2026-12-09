@@ -138,7 +138,7 @@ class MaintenanceNotificationTests(unittest.TestCase):
         self.assertLess(len(msg),1000)
 
     def test_dependency_group_classification(self):
-        self.assertEqual(test_groups.group_for('test_v2rayn.SafetyTests.test_no_change_no_commit'), 'shared')
+        self.assertEqual(test_groups.group_for('test_shared_publication.SafetyTests.test_no_change_no_commit'), 'shared')
         self.assertEqual(test_groups.group_for('test_release_remediation.PublishedBaselineTests.test_shadow_v2_auxiliary_tamper_is_detected'), 'shadowrocket')
         self.assertEqual(test_groups.group_for('test_release_remediation.PublishedBaselineTests.test_v2_missing_fields'), 'v2rayn')
         self.assertEqual(test_groups.group_for('test_ai_docs.OfficialDocsAuditTests.test_bad_docs_never_publish'), 'docs')

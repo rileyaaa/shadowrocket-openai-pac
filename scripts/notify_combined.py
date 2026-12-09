@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """One Telegram update for both builders, preserving original review receipts.
 
-Use the unchanged notify_telegram.send retry implementation and the unchanged
-review_queue.acknowledge only after Telegram confirmed acceptance.
+Acknowledge reminders only after Telegram confirms acceptance.
 """
 from __future__ import annotations
 
@@ -80,8 +79,8 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
         if compact:
             name = 'Shadowrocket' if key == 'shadowrocket_ai' else 'v2rayN'
             uncertain = publication.get('state') == 'pushed_unverified'
-            if uncertain or (released and not success):
-                result = '⚠️ 已推送，待核对'
+            if released and (uncertain or not success):
+                result = '⚠️ 推送结果待核对'
             elif not success:
                 result = ('❌ 构建失败，保留旧版' if build.get('exit_code') != 0
                           else '⚠️ 构建报告不可用')
@@ -123,15 +122,15 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
             lines.append('原因：' + error[-350:])
             if released and published:
                 lines.append('发布：⚠️ GitHub 已确认推送此配置，但构建报告缺失；必须核对内容')
-            elif released or publication.get('state') == 'pushed_unverified':
-                lines.append('发布：⚠️ 推送已返回成功，远端结果待确认')
+            elif released:
+                lines.append('发布：⚠️ 推送结果待核对')
             elif build.get('exit_code') != 0:
                 lines.append('配置：本次构建失败，保留上一次已发布版本')
             else:
                 lines.append('配置：本次没有确认的订阅变更，需检查构建报告')
             continue
-        if publication.get('state') == 'pushed_unverified':
-            lines.append('发布：⚠️ 推送已返回成功，远端版本尚待确认')
+        if released and publication.get('state') == 'pushed_unverified':
+            lines.append('发布：⚠️ 推送结果待核对')
         elif not published:
             lines.append('发布：❌ 未确认 GitHub 发布（本地构建成功）')
         else:
@@ -417,6 +416,9 @@ def main() -> int:
         return 1
     try:
         original.send(token, chat_id, message)
+    except original.DeliveryUnknown:
+        print('::error::Telegram delivery unknown; not resending this run; receipts unchanged')
+        return 1
     except (OSError, RuntimeError, ValueError) as exc:
         print(f'::error::Telegram delivery failed: {type(exc).__name__}; receipts unchanged')
         return 1
@@ -468,7 +470,7 @@ def main() -> int:
     # Stage only receipts explicitly acknowledged in this run.
     if args.status_file.is_file():
         status['receipt_files'] = receipt_files
-        args.status_file.write_text(json.dumps(status, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        review_queue.write_json(args.status_file, status)
     return 0
 
 

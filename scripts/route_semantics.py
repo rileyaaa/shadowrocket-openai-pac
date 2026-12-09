@@ -139,6 +139,7 @@ def reviewed_domain_sets(client, root, report):
         if not all(any(legacy.domain_rule_covers(active, rule) for active in openai)
                    for rule in manual):
             raise ValueError('Missing reviewed OpenAI manual coverage')
+    legacy.check_openai_rejections(sorted(openai), root)
     supplemental = ai_services.load_manual((root / 'config/ai-services.rules').read_text(encoding='utf-8'))
     approved = {}
     for service in ('gemini', 'claude'):
@@ -152,6 +153,9 @@ def reviewed_domain_sets(client, root, report):
         if not set(supplemental[service]) <= rules:
             raise ValueError('Missing reviewed manual ' + service + ' coverage')
         approved[service] = rules
+    policy = json.loads((root / 'config/ai-review-decisions.json').read_text(encoding='utf-8-sig'))
+    ai_services.evaluate_review_policy([], policy)
+    ai_services.check_rejection_conflicts(approved, policy)
     if client == 'shadowrocket_ai':
         return openai | approved['gemini'] | approved['claude']
     def converted(rules):

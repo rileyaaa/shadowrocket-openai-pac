@@ -398,26 +398,22 @@ class PipelineHardeningTests(unittest.TestCase):
         self.run_build()
         self.assertEqual(json.loads((self.root / "report.json").read_text())["new_excluded_candidates"], [])
 
-    def test_bad_review_config_warns_without_freezing_route_updates(self):
+    def test_bad_review_config_keeps_previous_valid_subscription(self):
         self.run_build()
         (self.root / "config/review-decisions.json").write_text("invalid JSON")
         self.sources[self.apple_url] = self.sources[self.apple_url].replace(b"news-client-search", b"news-new-search")
-        self.run_build()
-        report = json.loads((self.root / "report.json").read_text())
-        self.assertTrue(report["config_changed"])
-        self.assertTrue(report["review_warnings"])
-        self.assertIn("DOMAIN,news-new-search.apple.com,General Test", build.CONFIG.read_text())
+        before = self.published_files()
+        with self.assertRaises(ValueError):
+            self.run_build()
+        self.assertEqual(self.published_files(), before)
 
-    def test_missing_review_config_warns_without_interrupting_sync(self):
+    def test_missing_review_config_keeps_previous_valid_subscription(self):
         self.run_build()
-        before = build.CONFIG.read_bytes()
         (self.root / "config/review-decisions.json").unlink()
-        self.run_build()
-        report = json.loads((self.root / "report.json").read_text())
-        self.assertTrue(report["review_warnings"])
-        self.assertTrue(report["review_decisions_changed"])
-        self.assertFalse(report["config_changed"])
-        self.assertEqual(build.CONFIG.read_bytes(), before)
+        before = self.published_files()
+        with self.assertRaises(FileNotFoundError):
+            self.run_build()
+        self.assertEqual(self.published_files(), before)
 
     def test_manual_rejection_changes_report_but_not_routing(self):
         self.run_build()

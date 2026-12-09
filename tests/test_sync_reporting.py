@@ -236,7 +236,7 @@ class SyncReportTests(unittest.TestCase):
             def __init__(self, body): self.body = body
             def __enter__(self): return self
             def __exit__(self, *args): return False
-            def read(self): return self.body
+            def read(self, size=-1): return self.body
         for body in (b'[]', b'null', b'{"ok":"false"}', b'{"ok":1}',
                      b'{"ok":false}', b'not json', b'\xff'):
             with self.subTest(body=body), patch("notify_telegram.urllib.request.urlopen",
@@ -250,7 +250,7 @@ class SyncReportTests(unittest.TestCase):
                 return self
             def __exit__(self, *args):
                 return False
-            def read(self):
+            def read(self, size=-1):
                 return b'{"ok": true}'
         with patch("notify_telegram.urllib.request.urlopen", return_value=Fake()) as urlopen:
             notify_telegram.send("example-test-token", "1234", "Hello")

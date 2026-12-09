@@ -55,7 +55,7 @@ class ReviewedSnapshotTests(unittest.TestCase):
         ai = json.loads((ROOT / 'config/ai-review-decisions.json').read_text(encoding='utf-8'))
         on = review_queue.today()
         # A malformed optional OpenAI rejection ledger must still warn and
-        # degrade to pending review without freezing the route builders.
+        # degrade to pending review for reminders (publication validates strictly).
         policy, warnings = review_queue.load_policy(ROOT / 'config/review-decisions.json', on)
         review_queue.validate_policy(policy, on)
         if not warnings:

@@ -15,16 +15,17 @@ SHADOW_BUILD_TESTS = {
     'test_exact_node_name_and_dns_escaping', 'test_settings_fail_closed',
     'test_build_uses_nodes_directly_no_groups', 'test_shadow_final_validation',
 }
-SHARED_V2_PREFIXES = ('test_publish', 'test_publisher', 'test_telegram',
-                      'test_single_telegram', 'test_both_success',
-                      'test_no_change', 'test_git_push', 'test_only_two', 'test_atomic')
+# Mixed modules (e.g. test_build/test_hardening) must stay fail-closed:
+# if imports fail, they cannot attest to their shared contracts.
+IMPORT_OWNERS = {'test_ai_docs': 'docs', 'test_ai_shadowrocket': 'shadowrocket',
+                 'test_routing_conflicts': 'v2rayn', 'test_v2rayn': 'v2rayn'}
+
 
 def group_for(test_id: str) -> str:
     parts = test_id.split('.')
     module, name = parts[0], parts[-1]
-    if module == 'unittest':
-        # Failed imports must never be silently omitted.
-        return 'shared'
+    if '_FailedTest' in parts:
+        return IMPORT_OWNERS.get(name, 'shared')
     # The transport is shared but each client still makes its own requests.
     # A regression in its contract affects both builds.
     if module == 'test_hardening' and 'DownloadCompletenessTests' in parts:
@@ -44,7 +45,7 @@ def group_for(test_id: str) -> str:
     if module == 'test_routing_conflicts':
         return 'v2rayn'
     if module == 'test_v2rayn':
-        return 'shared' if name.startswith(SHARED_V2_PREFIXES) else 'v2rayn'
+        return 'v2rayn'
     if module == 'test_release_remediation':
         if name.startswith('test_shadow'):
             return 'shadowrocket'

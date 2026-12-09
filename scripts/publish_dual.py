@@ -18,15 +18,23 @@ AI_REVIEW_FILES = ('data/ai-review-queue.md', 'data/ai-review-notifications.json
 DOC_FILES = ('data/ai-official-docs.json', 'data/ai-docs-review.md')
 
 
+class GitTimeout(RuntimeError):
+    pass
+
+
 def git(*args: str) -> subprocess.CompletedProcess:
-    result = subprocess.run(['git', *args], text=True, capture_output=True)
+    try:
+        result = subprocess.run(['git', *args], text=True, capture_output=True,
+                                timeout=60, env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
+    except subprocess.TimeoutExpired:
+        raise GitTimeout(f'git {args[0]} exceeded its time limit') from None
     if result.returncode:
         raise RuntimeError(f'git {args[0]} failed: {result.stderr.strip()[-500:]}')
     return result
 
 
 def write(path: Path, status: dict) -> None:
-    path.write_text(json.dumps(status, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    review_queue.write_json(path, status)
 
 
 def remote_head() -> str:
@@ -34,6 +42,31 @@ def remote_head() -> str:
     if not rows:
         raise RuntimeError('Remote main not found')
     return rows[0]
+
+
+def verify_remote_ancestor(commit: str, remote: str) -> None:
+    """Confirm a known successful push even when main subsequently fast-forwards."""
+    if remote == commit:
+        return
+    verified = False
+    for depth in (128, 512):
+        git('fetch', '--no-tags', f'--depth={depth}',
+            'origin', 'refs/heads/main')
+        fetched = git('rev-parse', 'FETCH_HEAD').stdout.strip()
+        if fetched != remote:
+            remote = remote_head()
+            continue
+        ancestor = subprocess.run(
+            ['git', 'merge-base', '--is-ancestor', commit, 'FETCH_HEAD'],
+            capture_output=True, text=True, timeout=15)
+        if ancestor.returncode == 0:
+            verified = True
+            break
+        if ancestor.returncode not in (1,):
+            raise RuntimeError('Cannot check fetched Git ancestry: ' +
+                               ancestor.stderr.strip()[-200:])
+    if not verified:
+        raise RuntimeError('Published commit not verified as ancestor of remote main')
 
 
 def publish(path: Path) -> None:
@@ -145,6 +178,11 @@ def publish(path: Path) -> None:
         commit = git('rev-parse', 'HEAD').stdout.strip()
         try:
             git('push', 'origin', 'HEAD:main')
+        except GitTimeout:
+            status['publish'] = {'success': False, 'state': 'pushed_unverified',
+                                 'commit': commit, 'changed_files': changed_files,
+                                 'error': 'Push timed out; remote delivery is unknown. Not repeating this run.'}
+            return
         except RuntimeError as exc:
             # Retry only a clearly rejected non-fast-forward, not an
             # uncertain push that may already have reached the server.
@@ -155,7 +193,7 @@ def publish(path: Path) -> None:
             raise
         try:
             remote = remote_head()
-        except (RuntimeError, OSError, IndexError) as exc:
+        except (RuntimeError, OSError, IndexError, subprocess.TimeoutExpired) as exc:
             status['publish'] = {'success': False, 'state': 'pushed_unverified',
                                  'commit': commit, 'changed_files': changed_files,
                                  'error': 'Push succeeded but remote head could not be read: ' + str(exc)}
@@ -165,26 +203,8 @@ def publish(path: Path) -> None:
             # our successful push. The new SHA is usually NOT locally present
             # in actions/checkout's shallow clone, so fetch before merge-base.
             try:
-                verified = False
-                for depth in (128, 512):
-                    git('fetch', '--no-tags', f'--depth={depth}',
-                        'origin', 'refs/heads/main')
-                    fetched = git('rev-parse', 'FETCH_HEAD').stdout.strip()
-                    if fetched != remote:
-                        remote = remote_head()
-                        continue
-                    ancestor = subprocess.run(
-                        ['git', 'merge-base', '--is-ancestor', commit, 'FETCH_HEAD'],
-                        capture_output=True, text=True)
-                    if ancestor.returncode == 0:
-                        verified = True
-                        break
-                    if ancestor.returncode not in (1,):
-                        raise RuntimeError('Cannot check fetched Git ancestry: ' +
-                                           ancestor.stderr.strip()[-200:])
-                if not verified:
-                    raise RuntimeError('Published commit not verified as ancestor of remote main')
-            except (RuntimeError, OSError, IndexError) as exc:
+                verify_remote_ancestor(commit, remote)
+            except (RuntimeError, OSError, IndexError, subprocess.TimeoutExpired) as exc:
                 # Push returned success. Do not misreport it as a failed push.
                 status['publish'] = {'success': False,
                                      'state': 'pushed_unverified',
@@ -196,7 +216,7 @@ def publish(path: Path) -> None:
         status['publish'] = {'success': True, 'state': 'published',
                              'commit': commit, 'changed_files': changed_files}
         print(f'Published commit {commit}: {changed_files}')
-    except (RuntimeError, OSError, IndexError) as exc:
+    except (RuntimeError, OSError, IndexError, subprocess.TimeoutExpired) as exc:
         status['publish'] = {'success': False, 'state': 'failed',
                              'error': str(exc)}
         print(f'::error::Publication failed: {exc}')

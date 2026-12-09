@@ -105,11 +105,17 @@ def validate_policy(data: dict, on: date) -> dict:
     return data
 
 
+def read_policy(path: Path, on: date) -> dict:
+    """Publication must not silently replace missing decisions with an empty list."""
+    return validate_policy(json.loads(path.read_text(encoding="utf-8")), on)
+
+
 def load_policy(path: Path, on: date) -> tuple[dict, list[str]]:
+    """Advisory only: keep candidates visible when reminders cannot be classified."""
     try:
-        return validate_policy(json.loads(path.read_text(encoding="utf-8")), on), []
+        return read_policy(path, on), []
     except (OSError, ValueError, TypeError) as exc:
-        return default_policy(), [f"人工审核配置无效，暂停拒绝记录的免提醒功能；正常分流同步继续。原因：{type(exc).__name__}"]
+        return default_policy(), [f"人工审核配置无效，暂停拒绝记录的免提醒功能；订阅须保留上次有效版本。原因：{type(exc).__name__}"]
 
 
 def load_delivery(path: Path, on: date) -> dict:

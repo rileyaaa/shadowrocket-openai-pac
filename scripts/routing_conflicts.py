@@ -15,6 +15,19 @@ def split_domain(value):
 def is_child(host, suffix):
     return host == suffix or host.endswith('.' + suffix)
 
+def dns_witness(host):
+    """Only infer an intersection when a concrete hostname can realize it."""
+    return (0 < len(host) <= 253
+            and all(re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', label, re.I)
+                    for label in host.split('.')))
+
+
+def keyword_witness(keyword, suffix):
+    # Root plus a descendant whose left labels contain the literal keyword.
+    return any(dns_witness(host) and keyword in host
+               for host in (suffix, f'x{keyword}x.{suffix}', f'{keyword}.{suffix}'))
+
+
 def domain_overlap(a, b):
     ak, av = split_domain(a)
     bk, bv = split_domain(b)
@@ -26,8 +39,13 @@ def domain_overlap(a, b):
         return is_child(bv, av)
     if ak == bk == 'domain':
         return is_child(av, bv) or is_child(bv, av)
-    # Keyword matching can prove overlap by matching the concrete hostname;
-    # suffix-vs-keyword may also intersect on other descendants.
+    if ak == bk == 'keyword':
+        return any(dns_witness(host) and av in host and bv in host
+                   for host in (av, bv, f'{av}.{bv}', f'x{av}x.x{bv}x'))
+    if ak == 'keyword' and bk == 'domain':
+        return keyword_witness(av, bv)
+    if bk == 'keyword' and ak == 'domain':
+        return keyword_witness(bv, av)
     if bk == 'keyword' and ak in ('full', 'domain'):
         return bv in av
     if ak == 'keyword' and bk in ('full', 'domain'):

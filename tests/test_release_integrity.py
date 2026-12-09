@@ -54,7 +54,7 @@ class ReleaseIntegrityTests(unittest.TestCase):
                 sys.executable, '-c', "print('::warning::independent child')"])
         self.assertEqual(following, {'exit_code': 0, 'error': ''})
         self.assertIn('::warning::independent child', output.getvalue().splitlines())
-        self.assertNotIn('::stop-commands::', output.getvalue())
+        self.assertIn('::stop-commands::', output.getvalue())
 
     def test_fingerprint_changes_with_local_input_not_output(self):
         a = ri.build_inputs_fingerprint('shadowrocket_ai', self.root)

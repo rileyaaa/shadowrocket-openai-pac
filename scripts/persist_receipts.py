@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 import sys
-from publish_dual import git, remote_head
+from publish_dual import git, remote_head, verify_remote_ancestor
 
 ALLOWED = {'data/review-notifications.json', 'data/ai-review-notifications.json',
            'data/routing-conflicts.json', 'data/approved-dependency-notifications.json'}
@@ -43,8 +43,7 @@ def persist(status_path):
     git('commit', '-m', 'chore: record delivered review reminders')
     commit = git('rev-parse', 'HEAD').stdout.strip()
     git('push', 'origin', 'HEAD:main')
-    if remote_head() != commit:
-        raise RuntimeError('Receipt push succeeded but remote head changed; verify next sync')
+    verify_remote_ancestor(commit, remote_head())
     print('Published verified review receipt commit ' + commit)
 
 
