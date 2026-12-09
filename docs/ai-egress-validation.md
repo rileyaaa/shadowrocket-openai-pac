@@ -1,20 +1,20 @@
 # AI 出口与防直连验收清单（操作指南，不是第三份订阅）
 
-此文档用于验证 **OpenAI / ChatGPT / Codex / Voice、Claude / Claude Code 和 Google AI** 的实际出站情况。仓库只维护 `Shadowrocket_Johnshall_AI.conf` 和 `v2rayN_Johnshall_AI.json` 两个客户端订阅；本指南不会修改用户设备的防火墙、网络代理或账号信息。
+此文档用于验证 **OpenAI / ChatGPT / Codex / Voice、Claude / Claude Code 和 Google AI** 的实际出站情况。仓库只维护 [Shadowrocket 配置](../Shadowrocket_Johnshall_AI.conf) 和 [v2rayN 路由](../v2rayN_Johnshall_AI.json) 两个客户端订阅；本指南不会修改用户设备的防火墙、网络代理或账号信息。
 
 ## 审查原则
 
 - **OpenAI / Claude**：核心账号、API、登录、模型、文件、WebSocket 与经核实的官方辅助依赖应由 AI 出口承载。共享供应商域名只按必要的精确主机或有明确官方依据的范围纳入，不以整家 CDN / 云平台 / ASN 兜底。
 - **Google AI**：只明确选入 Gemini、AI Studio、Code Assist、NotebookLM、Flow、Jules、Opal、Antigravity 等 Google AI 产品及其专用后端；Google 通用登录、字体、图片、Play、Gmail、Drive、YouTube、Google Maps 继续按照原 Johnshall 分流。官方防火墙允许清单不等于独占 AI 域名清单。
-- **不改 Johnshall 最终策略**：目前两个客户端订阅最后仍是 `FINAL,direct`，因此「未知服务域名也绝不直连」不是订阅具备的能力。账号安全、地区合规与真实出口隐私是不同概念。
+- **不改 Johnshall 最终策略**：Shadowrocket 末尾为 `FINAL,direct`，v2rayN 最后一条路由同样为 `direct`，因此「未知服务域名也绝不直连」不是订阅具备的能力。账号安全、地区合规与真实出口隐私是不同概念。
 
 ## 静态核对（仓库内的自动化测试）
 
-- Claude Code 新增的官方可选错误上报主机为 **精确** `browser-intake-us5-datadoghq.com`，不得放宽为 `datadoghq.com` 整站。
-- Shadowrocket 构建后应有 `DOMAIN,browser-intake-us5-datadoghq.com,Hinet🇹🇼台湾,force-remote-dns`。
-- v2rayN 应有 `full:browser-intake-us5-datadoghq.com`、`outboundTag=proxy`，但不写死台湾 AI 节点节点。
-- 原有 OpenAI Voice 官方目的 IP、ChatGPT / Codex 域名和 Google AI 边界不因本次变更而移除。
-- `BitBrowser.exe` 进程规则与现有 11 条比特浏览器域名保持不变。
+- Claude Code 的既有可选错误上报主机使用 **精确** `browser-intake-us5-datadoghq.com`，不得放宽为 `datadoghq.com` 整站。
+- Shadowrocket 中该主机应命中 [节点设置](../config/user-settings.json) 的 `openai_node_name` 并使用 `force-remote-dns`；当前配置的节点为 `Hinet🇹🇼台湾`。
+- v2rayN 应有 `full:browser-intake-us5-datadoghq.com`、`outboundTag=proxy`，但不绑定具体节点。
+- 核对 OpenAI Voice 官方目的 IP、ChatGPT / Codex 域名和 Google AI 边界仍与对应已审核规则一致。
+- v2rayN 的 `BitBrowser.exe` 专属进程和实际发布的域名数量以 [生成状态](../data/v2rayn-sources.json) 的 `bitbrowser_effective_domains` 为准。
 
 ## iPhone / Shadowrocket 实际验收
 
@@ -22,7 +22,7 @@
 2. 在连接日志中逐一核对 `chatgpt.com`、`api.openai.com`、`files.oaiusercontent.com`、`claude.ai`、`api.anthropic.com`、`platform.claude.com`、`gemini.google.com` 是否命中 **台湾 AI 节点**。可选遥测域名没有实际请求时不必人为触发。
 3. 核对普通 `mail.google.com`、`drive.google.com` 等未进入 *AI 专用层*；它们是否走新加坡或直连由 Johnshall 自身决定。
 4. 检查实际连接记录中的 DNS、IPv4/IPv6、UDP、WebSocket 路径及真实节点出口。对 Voice 的 UDP 3478 使用官方目的 IP 规则核查，不使用全网 UDP 3478 通配规则。
-5. **故障验收**：在可控条件下使台湾 AI 节点节点不可达，但保持客户端运行。测试关键 AI 请求是否失败，并从连接日志或网络抓包确定没有通过手机本机出口成功连接。随后恢复节点。仅看到 VPN 图标或「自动重连」不足以证明 Kill Switch；如果 iOS 上无法确认断线阻断，不能把当前分流配置视为零泄漏方案。
+5. **故障验收**：在可控条件下使台湾 AI 节点不可达，但保持客户端运行。测试关键 AI 请求是否失败，并从连接日志或网络抓包确定没有通过手机本机出口成功连接。随后恢复节点。仅看到 VPN 图标或「自动重连」不足以证明 Kill Switch；如果 iOS 上无法确认断线阻断，不能把当前分流配置视为零泄漏方案。
 
 ## Windows / v2rayN 实际验收
 

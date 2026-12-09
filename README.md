@@ -1,6 +1,6 @@
 # Shadowrocket + v2rayN · OpenAI / Gemini / Claude 双订阅自动维护
 
-> **2026-10-15 稳定性回退**：撤回依赖官方帮助中心网页的新增自动审批功能，恢复到 `216c431` 的同步与待审核流程。构建不再请求该网页，也不再因其 Cloudflare 验证冻结自动域名更新。官方 Voice、四份社区规则、Johnshall 和 Apple News 继续按原有七来源流程同步；白名单外的新候选仍报告后审核，不直接加入规则。Voice 范围保护、下载完整性、未知格式待审和 Apple News 内嵌校验这四项修复全部保留，节点、手工兜底及每日 11:00 排程保持原样。官方网页仅作为人工查证资料。
+> **历史记录：2026-10-15 稳定性回退**：撤回依赖官方帮助中心网页的新增自动审批功能，恢复到 `216c431` 的同步与待审核流程。构建不再请求该网页，也不再因其 Cloudflare 验证冻结自动域名更新。官方 Voice、四份社区规则、Johnshall 和 Apple News 继续按原有七来源流程同步；白名单外的新候选仍报告后审核，不直接加入规则。Voice 范围保护、下载完整性、未知格式待审和 Apple News 内嵌校验这四项修复全部保留，节点、手工兜底及每日 11:00 排程保持原样。官方网页仅作为人工查证资料。
 
 ## 最高维护原则（2026-11-24 更新）：精准分流、业务完整、最小副作用
 
@@ -16,7 +16,7 @@
 
 ## 当前仅维护两份客户端订阅（2026-11-23 起）
 
-每天台北时间 **11:00**，一个 GitHub Actions 工作流独立生成、验证并按需一次推送以下两份文件：
+维护分支是 `main`。唯一的 [GitHub Actions 工作流](.github/workflows/sync-upstream.yml) 计划在每天台北时间 **11:00（03:00 UTC）** 运行，独立生成、验证以下两份文件，并将有变化的有效产物合并为一次推送。11:00 是计划时间，不保证 GitHub 当时启动。
 
 | 客户端 | 唯一正式订阅 | 路由方式 |
 |---|---|---|
@@ -37,7 +37,7 @@ https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_J
 
 **旧版已停用并删除**：原先单独 OpenAI 的小火箭配置和旧文件名的 v2rayN JSON 均不再更新。客户端必须换到以上地址；单纯刷新旧地址不能自动跳转。
 
-`scripts/build.py` 与 `scripts/notify_telegram.py` 保留为验证过的解析/发送基础库，但每日工作流不再运行旧订阅生成入口。OpenAI Voice 覆盖保护与来源 SHA-256 继续保留独立基线；社区候选审核、半年复审及 Telegram 提醒回执合并两个客户端的有效报告；`rules/openai-auto.list`、`data/sources.json`、`data/review-queue.md` 为基线和审计资料，**不是第三份客户端订阅**。
+工作流从 `scripts/run_dual.py` 进入，分别运行 `scripts/build_ai_shadowrocket.py` 和 `scripts/build_v2rayn.py`；`scripts/build.py` 与 `scripts/notify_telegram.py` 是共用库，不运行旧的单订阅入口。OpenAI Voice 覆盖保护与来源 SHA-256 继续保留独立基线；社区候选审核、半年复审及 Telegram 提醒回执合并两个客户端的有效报告；`rules/openai-auto.list`、`data/sources.json`、`data/review-queue.md` 为基线和审计资料，**不是第三份客户端订阅**。
 
 ## 原 OpenAI 分流设计与历史决策
 
@@ -51,7 +51,7 @@ https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_J
 
 两个字段表示**分流用途**，不是国家：`openai_node_name` 是 OpenAI 专用出口，`johnshall_proxy_node_name` 是 Johnshall 原 `Proxy` 出口。目前的台湾 AI 节点和新加坡是已设置的两个节点；未来换节点，只需更新这两个值。修改 JSON 后会自动重建配置，**无需额外策略组**。
 
-## 只有两份 OpenAI 路由规则源
+## OpenAI 自动层与手工兜底层（原设计，沿用至今）
 
 | 顺序 | 唯一来源 | 维护方式和内容 |
 |---|---|---|
@@ -76,7 +76,7 @@ https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_J
 
 官方 ChatGPT 指南明确列出的共享依赖已经作为白名单例外强制走 OpenAI 专用节点，不再要求其是 OpenAI 独占域名。其他社区新增但未获官方确认的第三方主机仍需人工审核；单靠域名分流无法区分同一共享域名上的 ChatGPT 请求与其他应用请求。
 
-自动源使用安全的专属域名筛选；对于 `IP-ASN,20473` 或其他社区发布的宽泛服务商 IP / ASN 不强制日本，以免截走无关流量。官方 Voice JSON 只包含语音目的 IP，不能当作整个 OpenAI 的全量 IP 库。**因此不能保证“100% 所有 OpenAI 依赖都只走日本，同时所有非 OpenAI 流量绝不改变”**：共享第三方主机无法用纯域名分流同时满足这两个要求。
+自动源使用专属域名筛选；对于 `IP-ASN,20473` 或其他社区发布的宽泛服务商 IP / ASN，不强制使用 AI 专用节点，以免截走无关流量。官方 Voice JSON 只包含语音目的 IP，不能当作整个 OpenAI 的全量 IP 库。共享第三方主机无法用纯域名分流同时保证所有 OpenAI 依赖进入专用层、所有非 OpenAI 流量不受影响。
 
 ## 加密 DNS
 
@@ -91,27 +91,25 @@ https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_J
 
 ## 每日同步与测试
 
-Johnshall 上游约在每天 **07:04 台北时间**发布；截至 2026-10-12 核查，规律性自动来源中较晚完成的是 MetaCubeX，近几次约在 **09:09～10:27** 完成，最近观察到的最晚一次为 **2026-10-06 10:26:49（台北时间）**。因此本仓库 [GitHub Actions](.github/workflows/sync-upstream.yml) 改为每天 **11:00 台北时间（03:00 UTC）** 合并，比该次最晚完成时间晚约 **33 分钟**。该时间为固定计划，并非根据上游完成事件动态触发；若上游或 GitHub Actions 延迟更久，可能无法在当天获取最新版本，但下一次运行仍会重新获取。修改节点备注、手工规则或生成脚本也会触发构建；手机端需刷新配置订阅。
+Johnshall 上游约在每天 **07:04 台北时间**发布；截至 2026-10-12 核查，规律性自动来源中较晚完成的是 MetaCubeX，近几次约在 **09:09～10:27** 完成，最近观察到的最晚一次为 **2026-10-06 10:26:49（台北时间）**。因此本仓库 [GitHub Actions](.github/workflows/sync-upstream.yml) 改为每天 **11:00 台北时间（03:00 UTC）** 合并，比该次最晚完成时间晚约 **33 分钟**。该时间为固定计划，并非根据上游完成事件动态触发；若上游或 GitHub Actions 延迟更久，可能无法在当天获取最新版本，但下一次运行仍会重新获取。也可在 Actions 手动触发；推送到 `main` 且改动 `scripts/**`、`config/**`、`tests/**`、`data/bitbrowser_domains.txt` 或该工作流文件才匹配推送触发路径。只改 README 或 `docs/` 不触发发布。客户端需依自身设置重新导入或刷新订阅。
 
 ```bash
 python -m unittest discover -s tests -v
-python scripts/build_ai_shadowrocket.py
-python scripts/build_v2rayn.py
 ```
 
-构建失败时不会提交不完整结果；成功时提交更新的完整 `.conf`、自动列表、数据源校验信息和审核清单。原 Johnshall 的 URL Rewrite、MITM 和广告规则保留。**不要直接编辑生成的 `.conf` 和自动 `.list`**，否则下次同步会覆盖。
+若要手动重建，请在独立工作副本用 Python 3.12 运行 `python scripts/build_ai_shadowrocket.py` 或 `python scripts/build_v2rayn.py`：这两个命令默认访问上游，通过校验后会更新工作副本里的产物，不会自行推送。正式发布仍以工作流为准；一端失败时保留该端上一版，另一端通过独立校验后仍可发布。Shadowrocket 保留 Johnshall 的 URL Rewrite 和 MITM；v2rayN JSON 只转换支持的路由。**不要直接编辑生成的 `.conf`、JSON 或自动 `.list`**，否则下次同步会覆盖。
 
-## GitHub Actions 成功后 Telegram 推送
+## GitHub Actions 的 Telegram 报告
 
 **Telegram 没有单独的每日定时任务**：同一 GitHub Actions 每天计划在台北时间 11:00 检查上游。只要通知密钥可用，构建成功、部分成功或失败都会尝试发送**一条包含实际状态**的报告；无变化也会报告。Telegram 发送成功不等于两份订阅均成功更新。构建失败时只发布通过校验的客户端结果，失败的一端保留上一版。
 
-报告记录：触发来源、变化的上游、规则数量与变化量、新增和删除的自动规则示例及 Actions 运行链接。相同摘要也写入 Actions Summary。
+Telegram 平时只报总体状态、两端实际发布结果及 Actions 链接；有变化、异常或到期提醒才补充细节。完整统计与审核明细见 Actions Summary。
 
 在仓库 Settings → Secrets and variables → Actions → New repository secret 创建两条密钥：`TELEGRAM_BOT_TOKEN`（BotFather Token）以及 `TELEGRAM_CHAT_ID`（个人 Telegram Chat ID）。两者均由 GitHub Secrets 注入，不再在当前工作流里写明文 Chat ID。先向自己的机器人发送 /start，确保它可以发消息。即使是私有仓库也不要直接把 Token 或 Chat ID 写入源码。若旧 Token 曾在聊天中暴露，建议撤销旧 Token 并更换为新 Token。
 
 **准备公开仓库时特别注意：旧提交的 Git 历史中已经出现过 Chat ID。改成 Secret 仅保护之后的提交，并不能删除历史记录。若要求 Chat ID 连历史也不可见，应使用经过清理的新公开仓库，保留现有仓库私有；不要误以为改变 Secret 就能抹除旧历史。**
 
-未设置 Secret 时，构建与已完成的发布不受影响，但 Telegram 通知步骤会标记失败（非静默跳过），Actions 总体状态可能显示失败。Telegram 发送暂时失败最多重试 3 次；发送异常不撤回已经发布成功的配置。
+未设置 Secret 时，构建与已完成的发布不受影响，但 Telegram 通知步骤会标记失败（非静默跳过），Actions 总体状态可能显示失败。Telegram 只有在明确收到 HTTP 429 限流拒绝时，才按服务端等待时间和剩余预算重试，最多尝试 3 次（含首次）。发送结果未知时，本轮不重送、不写送达回执；通知异常不撤回已发布配置。
 
 ## 发布状态与有效覆盖校验
 
@@ -148,7 +146,7 @@ python scripts/build_v2rayn.py
 
 继续使用现有人工审核：固定允许规则照常更新，白名单之外的候选不自动放行。无需 AI API，也不抓取带 Cloudflare 验证的帮助中心网页。完整来源记录仍保留在 `data/sources.json` 的 `review.excluded_auto_rules`；[人工审核清单](data/review-queue.md) 展示每条候选的来源、状态、上次审核和下次复审日期。
 
-[config/review-decisions.json](config/review-decisions.json) 是人工不通过记录表，只影响提醒，不是第三份分流规则或额外 IP 可信清单。新建时为空，旧排除项不冒充人工已审核结果。字段如下：
+[config/review-decisions.json](config/review-decisions.json) 是 OpenAI 人工不通过记录表，影响审核提醒和发布准入，不是第三份分流规则或额外 IP 可信清单。共同发布门禁同时检查这份记录与 [Gemini / Claude 拒绝政策](config/ai-review-decisions.json)；政策缺失、损坏或与应受限制的已批准匹配范围冲突时，拒绝受影响的产物，不把坏政策当成空配置。旧排除项不冒充人工已审核结果。字段如下：
 
 | 字段 | 含义 |
 |---|---|
@@ -199,7 +197,7 @@ python scripts/review_queue.py --rule 'DOMAIN-SUFFIX,algolia.net' --reason '仍�
 - **OpenAI 专用层的 IP 只采用官方 `https://openai.com/chatgpt-voice.json` 的语音目的地址。** 社区 IP/ASN 只保留来源记录，不进入人工域名复审提醒或任何新增 OpenAI IP 列表。官方数据仍执行格式、范围和覆盖变化检查；它是 Voice 目的 IP 来源，不代替其他 OpenAI 业务的域名规则，也不改变 Johnshall 原有 IP 规则。
 - 未识别的 `regexp:`、`include:`、`keyword:` 等非 IP 规则继续进入人工审核，不静默丢弃。拒绝政策缺失或损坏时，两份订阅都保留上一版；仅通知回执损坏时，重启提醒周期，不阻塞正常更新。上游内容本身的完整性与范围校验仍照常阻止异常发布。
 
-没有新增定时任务，继续随每天 11:00、手动和配置修改触发的 GitHub Actions 成功运行后推送。
+没有单独的 Telegram 定时任务；报告随同一工作流的定时、手动或匹配路径的推送运行发送，内容反映本次构建与发布实际状态。
 
 ## 2026-10-15 审查修复与发布保护
 
@@ -242,7 +240,7 @@ https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-
 
 ## v2rayN · Johnshall + OpenAI + BitBrowser
 
-本节为**独立新增**的 Windows v2rayN 路由订阅；不改动原 Shadowrocket 双节点、构建脚本和订阅。
+本节说明现行 Windows v2rayN 路由订阅。它和 Shadowrocket 使用独立的客户端产物，但在同一个工作流内维护。
 
 ### v2rayN 路由订阅
 
@@ -254,10 +252,10 @@ https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_J
 
 ### 独立构建和每日维护
 
-- 原 `scripts/build.py` 和 `scripts/notify_telegram.py` 保持不变，作为解析及发送基础函数库；**不再执行旧配置生成入口**。OpenAI Voice 基线由 Shadowrocket 建置器维护；OpenAI 审核候选与提醒回执由两个通过校验的客户端报告合并维护。
+- `scripts/build.py` 和 `scripts/notify_telegram.py` 提供共用的解析及发送函数；**不再执行旧配置生成入口**。OpenAI Voice 基线由 Shadowrocket 建置器维护；OpenAI 审核候选与提醒回执由两个通过校验的客户端报告合并维护。
 - 新 `scripts/build_v2rayn.py` 独立下载 Johnshall、四份 OpenAI 社区域名源、官方 ChatGPT Voice IP 与 Apple News 内嵌规则集，**不读取已生成 `.conf` 来转换**；读取原项目审核通过的 `config/manual-openai.rules` 与仅用于 v2rayN 的用户显式例外；转换可识别的完整 Johnshall 分流，不以少量 `geosite:cn` 取代源规则。
-- 每天台北时间 **11:00（UTC 03:00）** 使用**同一个** `.github/workflows/sync-upstream.yml` 调度两份独立客户端订阅，分别验证，成功的产物合并为**一次 Git 推送**；未改变时不提交。单个构建失败不发布其失败产物，也不阻止另一套成功产物发布。各构建的状态由独立状态文件记录，失败不会伪装成功。
-- `scripts/notify_combined.py` 统一复用**未修改**的旧 Telegram API 发送函数和人工审核送达确认逻辑，向原 `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID` 发送**一条综合报告**；只有成功发送后才更新审核提醒送达记录，并由工作流单独持久化。Git 推送失败与 Telegram 失败在报告/Actions 状态中独立体现，后者不会撤销已发布文件。
+- 每天台北时间 **11:00（UTC 03:00）** 使用**同一个** `.github/workflows/sync-upstream.yml` 调度两份独立客户端订阅，分别验证，有变化且通过校验的产物合并为**一次 Git 推送**；订阅未改变时不提交订阅文件，送达回执可另行提交。单个构建失败不发布其失败产物，也不阻止另一套成功产物发布。各构建的状态由独立状态文件记录，失败不会伪装成功。
+- `scripts/notify_combined.py` 复用当前 Telegram 发送函数，使用 `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID` 发送**一条综合报告**；只有确认送达且满足审核回执条件，才由工作流单独保存送达记录。Git 推送失败与 Telegram 失败在报告/Actions 状态中独立体现，后者不会撤销已发布文件。
 - v2rayN 建置仅写自己的 `data/v2rayn-sources.json`；Shadowrocket AI 建置继续维护 `data/sources.json`、`rules/openai-auto.list` 等 OpenAI 审核和 Voice 基线。下载、规模、来源结构、Voice CIDR、广告数量、转换成功率与独立基线全部校验后才以原子方式更新 JSON。
 
 手动独立运行：
@@ -269,7 +267,7 @@ python -m unittest discover -s tests -p 'test_v2rayn.py' -v
 
 ### 规则优先级与语义差异
 
-1. 回环 / 私网地址直连；2. Johnshall 原广告、追踪、恶意域名拦截；3. 专用 BitBrowser 进程；4. 用户指定的 BitBrowser 服务与 IP 检测域名；5. 官方 Voice 目的 IP、已审核 OpenAI 和 v2rayN 显式用户例外；6. Johnshall 原始可转换规则，按原顺序首次匹配；7. 最终 direct。
+1. 回环 / 私网地址直连；2. Johnshall 原广告、追踪、恶意域名拦截；3. 专用 BitBrowser 进程；4. 已批准的 BitBrowser 服务与 IP 检测域名；5. 官方 Voice 目的 IP，再按 OpenAI（含 v2rayN 专属例外）、Gemini、Claude 排列；6. Johnshall 原始可转换规则，按原顺序首次匹配；7. 最终 direct。
 
 原 `REJECT` / `REJECT-DROP` / `REJECT-NO-DROP` 在 v2rayN 中只能统一表示 `block`，不能复制 Shadowrocket 各种拒绝时的网络行为；原 `no-resolve` 不是通用 Xray 规则字段，DNS 解析策略还需要客户端设置配合。Johnshall **URL Rewrite、MITM 不是路由规则，不会在 v2rayN 自动实现**；这些功能仍以原 Shadowrocket 为准。广告拦截被显式提至进程强制代理之前，故该处相对于 Johnshall 原始跨动作优先级属于有意调整。`DOMAIN-WILDCARD` 使用锚定正则映射，必须对实际目标版本测试。发布前另行扫描已审核 AI/BitBrowser 域名和 Voice IP 与前置拦截规则的可证明交集，仅在报告中提示，不改变用户既定优先级；不透明 geosite/geoip 和任意正则的完整交集仍需实机验证。任何未知 / 不支持的 Johnshall 类型及未审核外部 RULE-SET 都会**阻止 v2rayN 发布**，并保留旧版；不悄悄丢弃。
 
@@ -288,9 +286,9 @@ python -m unittest discover -s tests -p 'test_v2rayn.py' -v
 
 ---
 
-## Gemini + Claude 每日自动维护（新增）
+## Gemini + Claude 每日自动维护
 
-现只保留一份 Shadowrocket AI 订阅，覆盖 OpenAI、Gemini、Claude，三者使用 `config/user-settings.json` 中的 `openai_node_name`（当前 `Hinet🇹🇼台湾`）；Johnshall 普通 Proxy 仍使用 `johnshall_proxy_node_name`（当前 `Altare🇸🇬新加坡`）。旧 `scripts/build.py` 的共用函数不变，但不再执行其旧订阅发布入口。
+现只保留一份 Shadowrocket AI 订阅，覆盖 OpenAI、Gemini、Claude，三者使用 `config/user-settings.json` 中的 `openai_node_name`（当前 `Hinet🇹🇼台湾`）；Johnshall 普通 Proxy 仍使用 `johnshall_proxy_node_name`（当前 `Altare🇸🇬新加坡`）。`scripts/build.py` 仍作为共用库，不再执行其旧订阅发布入口。
 
 **Shadowrocket 全 AI 配置：**
 
@@ -319,7 +317,7 @@ Gemini 社区参考：v2fly `data/google-deepmind` 与 MetaCubeX `geo/geosite/go
 
 `config/ai-services.rules` 只补充经过审查的独立 AI 主机。2026-11-23 起，Gemini 删除会被 Gmail / Google Play / 其他 Google 服务 / 普通网站共用的登录、字体、图片、通用 API/CDN 精确主机；将 `jnn-pa.googleapis.com`、`waa-pa.clients6.google.com` 以及已知被普通 Google Search 使用的 Geller/Proactive 后端交还 Johnshall 原有规则。官方「防火墙允许清单」不是「Gemini 专属流量清单」，Google 共享连接继续按 Johnshall 原始规则处理，即使 Gemini 页面本身走台湾 AI 节点，登录或静态资源也可能走不同出口。主要 Gemini、AI Studio、Code Assist API 仍由经过筛选的上游规则覆盖，实际覆盖情况要用客户端连接日志复核。Claude Code 的精确主机规则保持不变。新增不明域名仍只进入 `data/ai-review-queue.md` 待审，不自动代理。
 
-GitHub Actions 分别记录两套真实构建状态、独立安全发布、失败保留上一版有效配置、无变化不生成 Commit，并最终通过 **一个 Telegram Bot 消息**汇总成功/失败/域名统计。原有人工拒绝与到期复审、Telegram 已送达状态仍按原机制运作。
+GitHub Actions 分别记录两端构建与发布状态；失败的一端保留有效旧版，有变化且通过校验的产物才提交。订阅无变化时不提交订阅文件，但审核快照或已送达回执仍可能单独更新。最终以一则 Telegram 报告汇总实际状态，完整记录见 Actions Summary。
 
 ### AI 专用域名与防直连审查（2026-11-23）
 
@@ -331,7 +329,7 @@ Claude Code 官方网络清单中的可选错误报告精确主机 `browser-inta
 
 ### 官方文件每周复审（不阻塞每日生成）
 
-每天同一个 Actions 的 `scripts/run_dual.py` 还会调用 `scripts/audit_ai_docs.py`；仅在**台湾时间周日的定时运行**检查 Google Gemini App 防火墙与 Anthropic Claude Code 的官方网络文档。提取并比较相关主机集合，同时单独记录未分类的可见主机（可能包含导航或正文误报，只供人工观察），变化时写入 `data/ai-docs-review.md`，但**绝不会直接把网页上新出现的主机自动加入代理**。如果官方网页暂时不可访问或被安全验证阻断，保留旧快照，Telegram 会记录警告，不影响任何一套已经验证成功的规则。未修改原有唯一的每天 11:00 调度。非周日的普通推送不会发起官方网页请求。
+同一个工作流的 `scripts/run_dual.py` 还会调用 `scripts/audit_ai_docs.py`。每个台北时间周日开始的新周期，首次到期的**定时**运行检查 Google Gemini App 防火墙与 Anthropic Claude Code 官方网络文档；周日错过或失败时，下一次符合条件的定时运行补查。提取并比较相关主机集合，同时单独记录未分类的可见主机（可能包含导航或正文误报，只供人工观察），变化时写入 `data/ai-docs-review.md`，但**绝不会直接把网页上新出现的主机自动加入代理**。如果官方网页暂时不可访问或被安全验证阻断，保留旧快照，Telegram 会记录警告，不影响任何一套已经验证成功的规则。这不是新的排程；普通推送与手动触发不会抓取这些官方网页。
 
 ### Gemini / Claude 人工拒绝及六个月复审
 
