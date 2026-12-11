@@ -69,13 +69,13 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/openai"
     },
     "voice": {
-      "sha256": "dd3248ce625cb90bfac948baa91b53c078f74142e14aa13695177f2ba2e36f1d",
+      "sha256": "dc02a63459b8ecec042ce70e90a2470424103901cdae97b73cd2ec35e55dddcf",
       "url": "https://openai.com/chatgpt-voice.json"
     }
   },
   "statistics": {
     "auto_input_rules": 24,
-    "auto_total_ip_and_domain_rules": 894,
+    "auto_total_ip_and_domain_rules": 882,
     "automatic_openai_domains": 23,
     "cross_layer_duplicate_rules_retained": 22,
     "embedded_ruleset_rules": 2,
@@ -88,8 +88,8 @@
     "suppressed_redundant_auto_rules": 1,
     "suppressed_redundant_manual_rules": 0,
     "unparsed_upstream_rules": 3,
-    "voice_ipv4_addresses": 871,
+    "voice_ipv4_addresses": 859,
     "voice_ipv6_addresses": 0,
-    "voice_prefixes": 871
+    "voice_prefixes": 859
   }
 }

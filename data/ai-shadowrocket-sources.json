@@ -8,9 +8,9 @@
     "gemini_v2fly": 50
   },
   "build_inputs_sha256": "0590a0a54ed86330dea538229af3d8aead9f96532f01f0e09a78b8442c7a5ffa",
-  "legacy_state_sha256": "98776b460af89bff5e8800856a3e879e655cd0e095d21e3f43b029a51129b044",
+  "legacy_state_sha256": "f539c2e1f6003ff5ad5f4f3f0724357ae619a654ae641d6669cb61a8c47d9394",
   "manual_ai_sha256": "cf235ecbf69984f2113c245f8ce137e679c3931fcae645bff620088836c9b60a",
-  "output_sha256": "12c953e1a753fe7c6c4afc3c76480e020c2613cac975403f7902574587593854",
+  "output_sha256": "5b2d99a9941caa88ddd8b31cc71baef5d10f581dfc2c3edf4ccac4848a83f29b",
   "review_candidates": [
     {
       "reason": "可能用于 Anthropic 内部预览或测试（社区客户端记录出现 *.ant.dev），但现行官方 Claude Code 生产网络必需端点未列该后缀；不能把所有子域一概认作用户必需流量。保留观察，暂不进入 Claude 专用节点。",
@@ -203,13 +203,13 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/openai"
     },
     "voice": {
-      "sha256": "dd3248ce625cb90bfac948baa91b53c078f74142e14aa13695177f2ba2e36f1d",
+      "sha256": "dc02a63459b8ecec042ce70e90a2470424103901cdae97b73cd2ec35e55dddcf",
       "url": "https://openai.com/chatgpt-voice.json"
     }
   },
   "statistics": {
     "auto_input_rules": 24,
-    "auto_total_ip_and_domain_rules": 894,
+    "auto_total_ip_and_domain_rules": 882,
     "automatic_openai_domains": 23,
     "cross_layer_duplicate_rules_retained": 22,
     "embedded_ruleset_rules": 2,
@@ -222,9 +222,9 @@
     "suppressed_redundant_auto_rules": 1,
     "suppressed_redundant_manual_rules": 0,
     "unparsed_upstream_rules": 3,
-    "voice_ipv4_addresses": 871,
+    "voice_ipv4_addresses": 859,
     "voice_ipv6_addresses": 0,
-    "voice_prefixes": 871
+    "voice_prefixes": 859
   },
-  "voice_auto_sha256": "da412c00d1b2abce3d53f41e5ddf6bed1f1030a516c5acd8cc3e29f596de8d51"
+  "voice_auto_sha256": "7673be0eda85fb8831e242d5a50ca2036278921ff878345010d75790488960c7"
 }
