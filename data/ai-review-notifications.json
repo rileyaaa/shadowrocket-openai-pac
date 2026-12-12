@@ -1,5 +1,34 @@
 {
-  "sent": {},
+  "sent": {
+    "gemini|DOMAIN,aicode.clients.google.com": {
+      "cycle": "73e08120bb140135c1e1d19d953ee994c9e7bfdc7146c35b099328bc70cd8af8",
+      "notified_at": "2026-12-13"
+    },
+    "gemini|DOMAIN,aicode.clients6.google.com": {
+      "cycle": "95098bba197dd44c01df99f21f42bb75efe0a48e29331bb2ecaa90f2df2fff2e",
+      "notified_at": "2026-12-13"
+    },
+    "gemini|DOMAIN,alkalicore-pa.clients.google.com": {
+      "cycle": "8683bf20a0ffd5c215a0319915ac0e235c4627f7c3a7030620a40fe3510a2ace",
+      "notified_at": "2026-12-13"
+    },
+    "gemini|DOMAIN,alkalimakersuite-pa.clients.google.com": {
+      "cycle": "e6641f34acbe47b053e211c65282697595c0fc18575c31a2969d508e72623b61",
+      "notified_at": "2026-12-13"
+    },
+    "gemini|DOMAIN,antigravity.static.usercontent.goog": {
+      "cycle": "31db1a8dc5fad09775a10a73072fa201a115c1a5ac1c0d3d21bd3ef3cdb664e7",
+      "notified_at": "2026-12-13"
+    },
+    "gemini|DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com": {
+      "cycle": "4c7dcb3a016c66d1a63d3b58ba5b0dc52f88fc8759d495332957dca41c8efa65",
+      "notified_at": "2026-12-13"
+    },
+    "gemini|DOMAIN-SUFFIX,antigravity.google.com": {
+      "cycle": "d258ef1c51444e561cb768b0f9e044b5ad970e1eaa36da49b110962300964df5",
+      "notified_at": "2026-12-13"
+    }
+  },
   "snapshots": {
     "shadowrocket_ai": [
       {
