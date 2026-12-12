@@ -1,5 +1,5 @@
 {
-  "checked_on": "2026-12-06",
+  "checked_on": "2026-12-13",
   "schema_version": 1,
   "sources": {
     "claude_code_network": {
@@ -63,8 +63,10 @@
         "button.css",
         "caret-down.svg",
         "cdn.jsdelivr.net",
+        "cdn.plot.ly",
         "cdn.tailwindcss.com",
         "cdnjs.cloudflare.com",
+        "challenges.cloudflare.com",
         "check.svg",
         "claude-code.mintlify.site",
         "code.jquery.com",
@@ -85,6 +87,7 @@
         "d.classlist.remove",
         "d.setattribute",
         "dark.svg",
+        "developers.cloudflare.com",
         "docs.github.com",
         "docs.json",
         "document.documentelement",
@@ -113,6 +116,7 @@
         "raw.githubusercontent.com",
         "registry.npmjs.org",
         "root.dark",
+        "sandboxing-anchor-redirect.js",
         "schema.org",
         "settings-anchor-redirect.js",
         "settings.json",
@@ -129,10 +133,13 @@
         "u0026.underline",
         "unpkg.com",
         "vnd.amazon.eventstream",
+        "vs-code-anchor-redirect.js",
+        "vs-code-prompt-box.png",
+        "vs-code-window-parts.png",
         "www.linkedin.com",
         "x.com"
       ],
-      "sha256": "2159c5f982dd49a9c89908dacd7f5664f6da8c8b756e9602beaa06803ba24bca",
+      "sha256": "623c5a940dacbb6c5a079ce0547f854e44c2aa6cbca180a12d6b0f58bbc2f5cc",
       "uncovered_by_client": {
         "shadowrocket_ai": [
           "fonts.googleapis.com",

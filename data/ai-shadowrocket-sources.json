@@ -4,13 +4,13 @@
     "claude_metacubex": 21,
     "claude_v2fly": 21,
     "gemini_domains": 61,
-    "gemini_metacubex": 50,
-    "gemini_v2fly": 50
+    "gemini_metacubex": 57,
+    "gemini_v2fly": 57
   },
   "build_inputs_sha256": "0590a0a54ed86330dea538229af3d8aead9f96532f01f0e09a78b8442c7a5ffa",
-  "legacy_state_sha256": "f539c2e1f6003ff5ad5f4f3f0724357ae619a654ae641d6669cb61a8c47d9394",
+  "legacy_state_sha256": "495d18ee8bf99c144b6b38e144b29761fd35b292da7eaf4d61fbb840d7b72dd0",
   "manual_ai_sha256": "cf235ecbf69984f2113c245f8ce137e679c3931fcae645bff620088836c9b60a",
-  "output_sha256": "5b2d99a9941caa88ddd8b31cc71baef5d10f581dfc2c3edf4ccac4848a83f29b",
+  "output_sha256": "c9ef663752218583c19632df7a056858e4f29c6234c21120d4272225059d7817",
   "review_candidates": [
     {
       "reason": "可能用于 Anthropic 内部预览或测试（社区客户端记录出现 *.ant.dev），但现行官方 Claude Code 生产网络必需端点未列该后缀；不能把所有子域一概认作用户必需流量。保留观察，暂不进入 Claude 专用节点。",
@@ -109,6 +109,90 @@
       "status": "cooling"
     },
     {
+      "reason": "Unverified shared host or unapproved domain; not automatically routed",
+      "review_due_on": null,
+      "reviewed_at": null,
+      "rule": "DOMAIN,aicode.clients.google.com",
+      "service": "gemini",
+      "sources": [
+        "gemini_metacubex",
+        "gemini_v2fly"
+      ],
+      "status": "pending"
+    },
+    {
+      "reason": "Unverified shared host or unapproved domain; not automatically routed",
+      "review_due_on": null,
+      "reviewed_at": null,
+      "rule": "DOMAIN,aicode.clients6.google.com",
+      "service": "gemini",
+      "sources": [
+        "gemini_metacubex",
+        "gemini_v2fly"
+      ],
+      "status": "pending"
+    },
+    {
+      "reason": "Unverified shared host or unapproved domain; not automatically routed",
+      "review_due_on": null,
+      "reviewed_at": null,
+      "rule": "DOMAIN,alkalicore-pa.clients.google.com",
+      "service": "gemini",
+      "sources": [
+        "gemini_metacubex",
+        "gemini_v2fly"
+      ],
+      "status": "pending"
+    },
+    {
+      "reason": "Unverified shared host or unapproved domain; not automatically routed",
+      "review_due_on": null,
+      "reviewed_at": null,
+      "rule": "DOMAIN,alkalimakersuite-pa.clients.google.com",
+      "service": "gemini",
+      "sources": [
+        "gemini_metacubex",
+        "gemini_v2fly"
+      ],
+      "status": "pending"
+    },
+    {
+      "reason": "Unverified shared host or unapproved domain; not automatically routed",
+      "review_due_on": null,
+      "reviewed_at": null,
+      "rule": "DOMAIN,antigravity.static.usercontent.goog",
+      "service": "gemini",
+      "sources": [
+        "gemini_metacubex",
+        "gemini_v2fly"
+      ],
+      "status": "pending"
+    },
+    {
+      "reason": "Unverified shared host or unapproved domain; not automatically routed",
+      "review_due_on": null,
+      "reviewed_at": null,
+      "rule": "DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com",
+      "service": "gemini",
+      "sources": [
+        "gemini_metacubex",
+        "gemini_v2fly"
+      ],
+      "status": "pending"
+    },
+    {
+      "reason": "Unverified shared host or unapproved domain; not automatically routed",
+      "review_due_on": null,
+      "reviewed_at": null,
+      "rule": "DOMAIN-SUFFIX,antigravity.google.com",
+      "service": "gemini",
+      "sources": [
+        "gemini_metacubex",
+        "gemini_v2fly"
+      ],
+      "status": "pending"
+    },
+    {
       "reason": "Gemini 防火墙说明允许访问的共享 Google 基础设施不等于 AI 专属代理范围；当前没有证明 Geller 后端为 Gemini 独占的新增证据。保留 Johnshall 原路由并六个月复审。",
       "review_due_on": "2027-05-24",
       "reviewed_at": "2026-11-24",
@@ -148,7 +232,7 @@
   "review_counts": {
     "cooling": 11,
     "due": 0,
-    "pending": 0
+    "pending": 7
   },
   "review_decisions_sha256": "b10e7e2d88509a7a2ce65e51b8b41db714c6f36c4bbcfe922a76a84b8f1d0a68",
   "schema_version": 2,
@@ -179,17 +263,17 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/anthropic"
     },
     "gemini_metacubex": {
-      "rule_count": 50,
-      "sha256": "1026b66232b74937770793fb1f6b8079740334dde473b9c3d31af15fc020921c",
+      "rule_count": 57,
+      "sha256": "ecc6be2c78662fbd789d8c1bd0847db549dd011b7f30985e68702c0fd4c825dc",
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.list"
     },
     "gemini_v2fly": {
-      "rule_count": 50,
-      "sha256": "fa60e3f80e1487e38c04c92973102ff481c961e620b9bb11fb8585451f5ff2db",
+      "rule_count": 57,
+      "sha256": "4c52d6f9620d3deb9504434a03bb7ef75ecd50af073872abc948b648b5ac8d4e",
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "2c4848bcd1f11de719ab1b75e2130f0ab511a695dedfb822046d293dea3d026b",
+      "sha256": "badb3d3a1a1f4e093b1d806813f0eb24af586d10bd4245d2bf78971804d4430a",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -214,11 +298,11 @@
     "cross_layer_duplicate_rules_retained": 22,
     "embedded_ruleset_rules": 2,
     "excluded_shared_auto_domains": 27,
-    "johnshall_lines": 88459,
+    "johnshall_lines": 88838,
     "manual_backup_rules": 46,
     "manual_openai_rules": 46,
-    "mapped_proxy_to_johnshall_node": 30268,
-    "retained_ad_rules": 58104,
+    "mapped_proxy_to_johnshall_node": 30270,
+    "retained_ad_rules": 58481,
     "suppressed_redundant_auto_rules": 1,
     "suppressed_redundant_manual_rules": 0,
     "unparsed_upstream_rules": 3,
