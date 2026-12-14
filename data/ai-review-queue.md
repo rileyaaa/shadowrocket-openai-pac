@@ -19,6 +19,7 @@
 | gemini | `DOMAIN,antigravity.static.usercontent.goog` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
 | gemini | `DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
 | gemini | `DOMAIN-SUFFIX,antigravity.google.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
+| gemini | `DOMAIN-SUFFIX,g.ai` | gemini_v2fly | 待审核 | — | — |
 | gemini | `DOMAIN-SUFFIX,geller-pa.googleapis.com` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-11-24 | 2027-05-24 |
 | gemini | `DOMAIN-SUFFIX,gemma.ai` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-11-24 | 2027-05-24 |
 | gemini | `DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-11-24 | 2027-05-24 |
