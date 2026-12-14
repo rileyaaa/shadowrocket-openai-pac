@@ -27,6 +27,10 @@
     "gemini|DOMAIN-SUFFIX,antigravity.google.com": {
       "cycle": "d258ef1c51444e561cb768b0f9e044b5ad970e1eaa36da49b110962300964df5",
       "notified_at": "2026-12-13"
+    },
+    "gemini|DOMAIN-SUFFIX,g.ai": {
+      "cycle": "393fa4e61f9db24d5ccdcac01dac343a0a81c0154432a1341c1824fc14820866",
+      "notified_at": "2026-12-15"
     }
   },
   "snapshots": {
