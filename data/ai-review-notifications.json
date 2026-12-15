@@ -159,6 +159,7 @@
         "rule": "DOMAIN-SUFFIX,g.ai",
         "service": "gemini",
         "sources": [
+          "gemini_metacubex",
           "gemini_v2fly"
         ]
       },
@@ -312,6 +313,7 @@
         "rule": "DOMAIN-SUFFIX,g.ai",
         "service": "gemini",
         "sources": [
+          "gemini_metacubex",
           "gemini_v2fly"
         ]
       },
