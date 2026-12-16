@@ -1,8 +1,10 @@
 {
-  "pending_new": [
-    "DOMAIN-SUFFIX,openaifoundation.org"
-  ],
+  "pending_new": [],
   "sent": {
+    "DOMAIN-SUFFIX,openaifoundation.org": {
+      "cycle": "9192e4a5e786398ac13313c14caa09cbdcd82cd95e630da48ee9c714923349bc",
+      "notified_at": "2026-12-16"
+    },
     "DOMAIN-SUFFIX,openaimerge.com": {
       "cycle": "e2e33d5162edf31488df56251826bf8e2a4de4c7f13f20a070f32bbc50b2402d",
       "notified_at": "2026-12-05"
