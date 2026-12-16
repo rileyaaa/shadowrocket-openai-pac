@@ -30,6 +30,7 @@
 | DOMAIN-SUFFIX,openai.org | metacubex, v2fly | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | 2026-11-24 复核：可获取的 OpenAI 官方网络指南仍未列此域，未取得所有权及生产连接必要性证据。名称相似不足以批准整个后缀；保留定期复审。 |
 | DOMAIN-SUFFIX,openaiapi-site.azureedge.net | acl4ssr, blackmatrix7 | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | 精确主机 openaiapi-site.azureedge.net 已有 DOMAIN 规则；全部子域尚无核实依据。 |
 | DOMAIN-SUFFIX,openaicom.imgix.net | blackmatrix7 | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | 精确主机 openaicom.imgix.net 已有 DOMAIN 规则；全部子域尚无核实依据。 |
+| DOMAIN-SUFFIX,openaifoundation.org | metacubex, v2fly | 待人工审核 | — | — | — |
 | DOMAIN-SUFFIX,openaimerge.com | metacubex, v2fly | 人工不通过，暂不提醒 | 2026-12-05 | 2027-06-05 | 2026-12-05 审核：OpenAI 官方网络指南仅列 cdn.openaimerge.com，现有精确规则已覆盖；v2fly PR #4358 未提供整个后缀的独立归属或业务依据，暂不扩大。依据：https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps ; https://github.com/v2fly/domain-list-community/pull/4358 |
 | DOMAIN-SUFFIX,segment.io | blackmatrix7 | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | Segment 为第三方共享分析平台；官方未要求该域全部子域的 OpenAI 分流。 |
 | DOMAIN-SUFFIX,sentry.io | acl4ssr, blackmatrix7 | 人工不通过，暂不提醒 | 2026-11-24 | 2027-05-24 | Sentry 为共享错误监控平台；可获取的 OpenAI 指南列出两个特定 ingest 主机，Codex 官方源码另确认一个精确反馈主机，现有精确规则覆盖，不批准整个供应商后缀。 |
@@ -65,6 +66,7 @@
 | DOMAIN-SUFFIX,openai.org | 未由专用规则覆盖 | 未由专用规则覆盖 |
 | DOMAIN-SUFFIX,openaiapi-site.azureedge.net | 未由专用规则覆盖 | 未由专用规则覆盖 |
 | DOMAIN-SUFFIX,openaicom.imgix.net | 未由专用规则覆盖 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,openaifoundation.org | 未由专用规则覆盖 | 未由专用规则覆盖 |
 | DOMAIN-SUFFIX,openaimerge.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
 | DOMAIN-SUFFIX,segment.io | 未由专用规则覆盖 | 未由专用规则覆盖 |
 | DOMAIN-SUFFIX,sentry.io | 未由专用规则覆盖 | 未由专用规则覆盖 |

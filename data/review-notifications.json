@@ -1,5 +1,7 @@
 {
-  "pending_new": [],
+  "pending_new": [
+    "DOMAIN-SUFFIX,openaifoundation.org"
+  ],
   "sent": {
     "DOMAIN-SUFFIX,openaimerge.com": {
       "cycle": "e2e33d5162edf31488df56251826bf8e2a4de4c7f13f20a070f32bbc50b2402d",

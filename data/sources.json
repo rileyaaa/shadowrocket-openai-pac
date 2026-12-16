@@ -25,6 +25,7 @@
       "DOMAIN-SUFFIX,openai.org",
       "DOMAIN-SUFFIX,openaiapi-site.azureedge.net",
       "DOMAIN-SUFFIX,openaicom.imgix.net",
+      "DOMAIN-SUFFIX,openaifoundation.org",
       "DOMAIN-SUFFIX,openaimerge.com",
       "DOMAIN-SUFFIX,segment.io",
       "DOMAIN-SUFFIX,sentry.io",
@@ -55,17 +56,17 @@
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/OpenAI/OpenAI.list"
     },
     "johnshall": {
-      "sha256": "97d478a705b93b38ef572449ad86c7caf6ce4afaeaf7c3efc3149d1a62b9155e",
+      "sha256": "c32816d73dc8f9423b1a361e3f899c41bb3f3a91ea6e4b4519fc7ec0403fb281",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
-      "rule_count": 28,
-      "sha256": "cefe16fb572e8f7f7c494f941f9aac2ba10488ff298a63ecdfcc8d1be63b0399",
+      "rule_count": 29,
+      "sha256": "7fe182c9abc1bdc1e6214ae92a2c333aedf8053ef73c2962504a2e4b36404066",
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list"
     },
     "v2fly": {
-      "rule_count": 29,
-      "sha256": "438ee0344c3fd05bd6a519495fbf4842b6421ce9b3a55ae06a5d312cb894baba",
+      "rule_count": 30,
+      "sha256": "9854a28b246aa62bf7afe361c17da1e35cea832728920090551edf3a132791b0",
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/openai"
     },
     "voice": {
@@ -79,12 +80,12 @@
     "automatic_openai_domains": 23,
     "cross_layer_duplicate_rules_retained": 22,
     "embedded_ruleset_rules": 2,
-    "excluded_shared_auto_domains": 27,
-    "johnshall_lines": 87265,
+    "excluded_shared_auto_domains": 28,
+    "johnshall_lines": 87620,
     "manual_backup_rules": 46,
     "manual_openai_rules": 46,
     "mapped_proxy_to_johnshall_node": 30270,
-    "retained_ad_rules": 56908,
+    "retained_ad_rules": 57263,
     "suppressed_redundant_auto_rules": 1,
     "suppressed_redundant_manual_rules": 0,
     "unparsed_upstream_rules": 3,

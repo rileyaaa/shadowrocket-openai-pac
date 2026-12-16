@@ -16,7 +16,7 @@
     "manual_openai": "eb79f1b71ca3d9eda483eac615bf7610d42d1ac802dd8057b19e588065f598f2",
     "verified_processes": "0c8e90d93dc0339dfe723ec971066236ba703a23b9532a5aa095ce08085c8413"
   },
-  "output_sha256": "236556db71a578d53a3c9d3b8b93fab525db2e7de06afa9b64959de8d85874ae",
+  "output_sha256": "23f12925c22418dd0a0b33b0b3289e6fe61d45fe5fe82d30d018498459762015",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
@@ -55,17 +55,17 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "97d478a705b93b38ef572449ad86c7caf6ce4afaeaf7c3efc3149d1a62b9155e",
+      "sha256": "c32816d73dc8f9423b1a361e3f899c41bb3f3a91ea6e4b4519fc7ec0403fb281",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
-      "rule_count": 28,
-      "sha256": "cefe16fb572e8f7f7c494f941f9aac2ba10488ff298a63ecdfcc8d1be63b0399",
+      "rule_count": 29,
+      "sha256": "7fe182c9abc1bdc1e6214ae92a2c333aedf8053ef73c2962504a2e4b36404066",
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list"
     },
     "v2fly": {
-      "rule_count": 29,
-      "sha256": "438ee0344c3fd05bd6a519495fbf4842b6421ce9b3a55ae06a5d312cb894baba",
+      "rule_count": 30,
+      "sha256": "9854a28b246aa62bf7afe361c17da1e35cea832728920090551edf3a132791b0",
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/openai"
     },
     "voice": {
@@ -80,21 +80,21 @@
     "bitbrowser_domains": 11,
     "bitbrowser_effective_domains": 11,
     "bitbrowser_input_domains": 11,
-    "block_rules": 56908,
+    "block_rules": 57263,
     "claude_domains": 20,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
     "direct_rules": 6,
-    "domain_rules": 87204,
+    "domain_rules": 87559,
     "external_lists_embedded": 1,
     "gemini_domains": 61,
     "gemini_metacubex": 58,
     "gemini_v2fly": 58,
     "ip_rules": 1021,
-    "johnshall_block_rules": 56908,
-    "johnshall_lines": 87265,
+    "johnshall_block_rules": 57263,
+    "johnshall_lines": 87620,
     "johnshall_proxy_rules": 30271,
-    "json_bytes": 2329438,
+    "json_bytes": 2339634,
     "manual_domains": 46,
     "official_bitbrowser_domains": 3,
     "openai_user_extras": 43,
