@@ -1,5 +1,5 @@
 {
-  "checked_on": "2026-12-13",
+  "checked_on": "2026-12-20",
   "schema_version": 1,
   "sources": {
     "claude_code_network": {
@@ -69,6 +69,7 @@
         "challenges.cloudflare.com",
         "check.svg",
         "claude-code.mintlify.site",
+        "claude.dev",
         "code.jquery.com",
         "components.code",
         "components.li",
@@ -87,6 +88,7 @@
         "d.classlist.remove",
         "d.setattribute",
         "dark.svg",
+        "desktop-anchor-redirect.js",
         "developers.cloudflare.com",
         "docs.github.com",
         "docs.json",
@@ -97,6 +99,7 @@
         "favicon.ico",
         "fonts.gstatic.com",
         "formulae.brew.sh",
+        "git.example.com",
         "github.com",
         "googlesource.com",
         "hcaptcha.com",
@@ -104,6 +107,7 @@
         "llms.txt",
         "localstorage.getitem",
         "magnifying-glass.svg",
+        "main.log",
         "mintcdn.com",
         "mintlify.com",
         "nav-tab-click.js",
@@ -139,7 +143,7 @@
         "www.linkedin.com",
         "x.com"
       ],
-      "sha256": "623c5a940dacbb6c5a079ce0547f854e44c2aa6cbca180a12d6b0f58bbc2f5cc",
+      "sha256": "efe90ce8e62ec2d824f53b2a1de0a3e6145cce2427d5045d811671efd4ea9e0c",
       "uncovered_by_client": {
         "shadowrocket_ai": [
           "fonts.googleapis.com",

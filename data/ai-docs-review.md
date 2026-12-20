@@ -272,3 +272,19 @@
   - fonts.googleapis.com
   - mintlify.b-cdn.net
   - storage.googleapis.com
+
+## 2026-12-20 — 官方文件變更
+
+### claude — claude_code_network
+- 未分类主机新增（仅观察）：`claude.dev`
+- 未分类主机新增（仅观察）：`desktop-anchor-redirect.js`
+- 未分类主机新增（仅观察）：`git.example.com`
+- 未分类主机新增（仅观察）：`main.log`
+- shadowrocket_ai：3 项未由当前审核规则完整覆盖，仅供人工确认
+  - fonts.googleapis.com
+  - mintlify.b-cdn.net
+  - storage.googleapis.com
+- v2rayn：3 项未由当前审核规则完整覆盖，仅供人工确认
+  - fonts.googleapis.com
+  - mintlify.b-cdn.net
+  - storage.googleapis.com
