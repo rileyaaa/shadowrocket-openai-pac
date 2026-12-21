@@ -56,7 +56,7 @@
       "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/OpenAI/OpenAI.list"
     },
     "johnshall": {
-      "sha256": "ee8f81cfffebbcf20653426ea89890521dc1fb9864a85590b4221de98d4ca200",
+      "sha256": "e6a9750272d90f3c7258db467665439e3c3a6891872699bd10d6e61fb88749af",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -81,11 +81,11 @@
     "cross_layer_duplicate_rules_retained": 22,
     "embedded_ruleset_rules": 2,
     "excluded_shared_auto_domains": 28,
-    "johnshall_lines": 89058,
+    "johnshall_lines": 89423,
     "manual_backup_rules": 46,
     "manual_openai_rules": 46,
     "mapped_proxy_to_johnshall_node": 30273,
-    "retained_ad_rules": 58698,
+    "retained_ad_rules": 59063,
     "suppressed_redundant_auto_rules": 1,
     "suppressed_redundant_manual_rules": 0,
     "unparsed_upstream_rules": 3,

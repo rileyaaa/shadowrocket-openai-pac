@@ -16,7 +16,7 @@
     "manual_openai": "eb79f1b71ca3d9eda483eac615bf7610d42d1ac802dd8057b19e588065f598f2",
     "verified_processes": "0c8e90d93dc0339dfe723ec971066236ba703a23b9532a5aa095ce08085c8413"
   },
-  "output_sha256": "d2454c0f4b5466c0ca10bb821dc239d31ce5fef6d9c7126d47c74ee347b5a3ac",
+  "output_sha256": "ab2d99229267a228d65ea0c66ce86182832f36a8b77b015005233b0f81665968",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
@@ -55,7 +55,7 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "ee8f81cfffebbcf20653426ea89890521dc1fb9864a85590b4221de98d4ca200",
+      "sha256": "e6a9750272d90f3c7258db467665439e3c3a6891872699bd10d6e61fb88749af",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -80,27 +80,27 @@
     "bitbrowser_domains": 11,
     "bitbrowser_effective_domains": 11,
     "bitbrowser_input_domains": 11,
-    "block_rules": 58698,
+    "block_rules": 59063,
     "claude_domains": 20,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
     "direct_rules": 6,
-    "domain_rules": 88997,
+    "domain_rules": 89362,
     "external_lists_embedded": 1,
     "gemini_domains": 61,
     "gemini_metacubex": 58,
     "gemini_v2fly": 58,
     "ip_rules": 1021,
-    "johnshall_block_rules": 58698,
-    "johnshall_lines": 89058,
+    "johnshall_block_rules": 59063,
+    "johnshall_lines": 89423,
     "johnshall_proxy_rules": 30274,
-    "json_bytes": 2380802,
+    "json_bytes": 2391142,
     "manual_domains": 46,
     "official_bitbrowser_domains": 3,
     "openai_user_extras": 43,
     "process_rules": 1,
     "proxy_rules": 31316,
-    "routing_objects": 137,
+    "routing_objects": 136,
     "unparsed_community_rules_review_only": 3,
     "unsupported_rules": 0,
     "unverified_bitbrowser_domains": 0,
