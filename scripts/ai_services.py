@@ -56,7 +56,15 @@ APPROVED_HOSTS = {
       robinfrontend-pa.googleapis.com aisandbox-pa.googleapis.com
       aicode.googleapis.com aida.googleapis.com
       generativelanguage.googleapis.com
-      labstailwind.pa.googleapis.com'''.split()),
+      labstailwind.pa.googleapis.com
+      aicode.clients.google.com
+      aicode.clients6.google.com
+      alkalicore-pa.clients.google.com
+      alkalimakersuite-pa.clients.google.com
+      alkalimakersuiteapplets.pa.clients.google.com
+      alkalimakersuiteapplets.pa.clients6.google.com
+      antigravity.static.usercontent.goog
+      webchannel-alkalimakersuite-pa.clients.google.com'''.split()),
     'claude': frozenset('''servd-anthropic-website.b-cdn.net
       http-intake.logs.us5.datadoghq.com o1158394.ingest.us.sentry.io'''.split()),
 }

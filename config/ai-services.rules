@@ -34,6 +34,12 @@ GEMINI,DOMAIN,cloudaicompanion.googleapis.com
 GEMINI,DOMAIN-SUFFIX,notebooklm.google.com
 # Shared Google login/Cloud APIs continue to follow the baseline geographic routes.
 # Reference: https://cloud.google.com/gemini/docs/codeassist/set-up-gemini
+# 2026-12-25: verified redirects and published Studio bootstrap configuration.
+# Only these exact hosts are pinned. Keep their parent suffix decisions separate.
+GEMINI,DOMAIN,ai.dev
+GEMINI,DOMAIN,alkalimakersuiteapplets.pa.clients6.google.com
+CLAUDE,DOMAIN,claudeacademy.com
+CLAUDE,DOMAIN,www.claudeacademy.com
 # Claude Code network requirements; core anthropic.com/claude.ai covered by suffix.
 # Exact optional error reporting: never route the generic datadoghq.com suffix.
 # https://code.claude.com/docs/en/network-config

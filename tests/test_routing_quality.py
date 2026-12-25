@@ -153,6 +153,23 @@ class RoutingQualityTests(unittest.TestCase):
                     or rule in build.OFFICIAL_CODEX_SHARED_RULES):
                 self.assertIn(value,tracked['v2rayn_openai'])
 
+    def test_product_and_browser_reviews_include_current_permissions(self):
+        ledger = json.loads((ROOT / dep.POLICY).read_text(encoding='utf-8'))
+        tracked = {}
+        for group in ledger['groups']:
+            tracked.setdefault(group['scope'], set()).update(group['rules'])
+        for service in ('gemini', 'claude'):
+            self.assertTrue({'DOMAIN-SUFFIX,' + h for h in ai.APPROVED_SUFFIXES[service]}
+                            <= tracked[service])
+            self.assertTrue(set(ai.load_manual(ai.MANUAL.read_text())[service]) <= tracked[service])
+        self.assertTrue(set(build.parse_manual(ROOT / 'config/manual-openai.rules')) <= tracked['openai'])
+        from v2rayn_core import load_bitbrowser_domains, load_processes
+        for host, confidence, _ in load_bitbrowser_domains((ROOT / 'data/bitbrowser_domains.txt').read_text()):
+            if confidence in ('user', 'official'):
+                self.assertIn(host, tracked['bitbrowser'])
+        processes = load_processes((ROOT / 'config/v2rayn/verified-processes.txt').read_text())
+        self.assertTrue(set(processes) <= tracked['bitbrowser'])
+
     def test_due_calendar_and_delivery_cycle(self):
         row = {'id':'shared-test','scope':'openai','rules':['DOMAIN,shared.example'],
                'reviewed_at':'2026-01-31','evidence':'fixture','note':'fixture'}

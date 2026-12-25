@@ -19,11 +19,17 @@ CORE_HOSTS = ('chatgpt.com', 'api.openai.com', 'auth.openai.com',
               'aistudio.google.com', 'ai.studio', 'cloudaicompanion.googleapis.com',
               'notebooklm.google.com', 'antigravity.google.com',
               'claude.ai', 'api.anthropic.com', 'platform.claude.com',
-              'downloads.claude.ai', 'bridge.claudeusercontent.com')
+              'downloads.claude.ai', 'bridge.claudeusercontent.com',
+              'ai.dev', 'alkalimakersuiteapplets.pa.clients6.google.com',
+              'claudeacademy.com', 'www.claudeacademy.com')
 # Common non-target DNS witnesses: both real business endpoints and synthetic
 # sibling/label-boundary cases. These must never hit an AI/BitBrowser domain
 # overlay, even if Johnshall would independently choose the same proxy tag.
 PROTECTED_HOSTS = (
+    'other.ai.dev', 'other.claudeacademy.com', 'other.antigravity.google.com',
+    'g.ai', 'openaifoundation.org', 'cloudconsole-pa.clients6.google.com',
+    'people-pa.clients6.google.com', 'other.static.usercontent.goog',
+    'other.aicode.clients.google.com', 'other.alkalimakersuiteapplets.pa.clients6.google.com',
     'google.com', 'googleapis.com', 'gstatic.com', 'googleusercontent.com',
     'www.googleapis.com', 'apis.google.com', 'content-autofill.googleapis.com',
     'maps.gstatic.com', 'optimizationguide-pa.googleapis.com', 'www.gstatic.com',

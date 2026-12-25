@@ -1,6 +1,23 @@
 # 2026-12-25 分流与广告核查
 
-## 结论
+## 第二轮 · 2026-12-25 正式复审
+
+本节更新同日早先的只读核查。下方 395 个样本和 790 次转发是变更前的历史结果。新一轮验证使用四份序列化产物和本地回归，没有重跑 Windows TUN 或真实登录。
+
+### 实际变化
+
+- 对照 [v2fly #4444](https://github.com/v2fly/domain-list-community/pull/4444)、[#4536](https://github.com/v2fly/domain-list-community/pull/4536)、[#4542](https://github.com/v2fly/domain-list-community/pull/4542)及 MetaCubeX。后者可核对格式和内容，两份清单可能同源。旧版命中普通代理的 9 个 Google 产品主机改入 AI 层。v2rayN 单节点继续使用活动节点。
+- [ai.dev](https://ai.dev/) 跳转 Google AI Studio，[公开页面](https://aistudio.google.com/)包含 alkalimakersuiteapplets.pa.clients6.google.com。两者保留精确兜底。其余七项依据上游产品归类、成对接口和既有同产品审批，只允许当前清单提供的精确主机。包括 aicode 的 clients 与 clients6、alkalicore-pa、alkalimakersuite-pa、webchannel-alkalimakersuite-pa 及 Applets 的 clients 接口，以及 antigravity.static.usercontent.goog。后七项没有逐项取得官方必需性证明。详见[复审登记](../config/approved-dependency-review.json)。
+- [Claude Academy 根站](https://claudeacademy.com/) 与 [www 入口](https://www.claudeacademy.com/) 均返回 301 至 [官方学院](https://academy.claude.com/)。此前目标已覆盖，最初跳转会直连。本轮只批准这两个入口，继续拒绝整个后缀。
+- 四份订阅均只增加 11 个精确主机。对比旧产物，移除新增条目后小火箭逐字节相同，三个 v2rayN 数组逐字段相同。未改普通分流、广告、Voice、BitBrowser 或原用户例外。上游通用关键词和网段观察项留给 Johnshall 维护。
+
+### 审核及风险
+
+- 新的 14 条待审中，8 个精确服务主机获批。其余 6 项不授予请求的完整范围。ai.dev 与 antigravity.google.com 仅保留精确入口，g.ai 跳转 Google 搜索，Geller 和 Proactive 后台继续按普通规则处理。[OpenAI Foundation](https://openaifoundation.org/) 为基金会站点，无依据提升整域。社区两个 IP 和一个 ASN 仍只留档。
+- 原 32 条拒绝记录均按原申请范围重新核对，更新后共 38 条，其中两条历史后缀在上游已改为精确主机，保留两种粒度的决定。现有批准与新增项共登记 18 组，包含第一方、用户例外及 BitBrowser 进程。半年复审日为 2027-06-25。失效或到期不会自动放行。两笔历史单次异常授权只复查校验条件，保留原始日期说明、摘要和数量，不续批其他快照。
+- 官方清单核对涵盖 [OpenAI](https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps)、[Gemini](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings)、[Claude](https://code.claude.com/docs/en/network-config)及 [BitBrowser](https://www.bitbrowser.cn/blog/_gftz_btllqyhqzy__)。未增加通用验证码、CDN、npm 和遥测范围。hCaptcha 在第 4 版仍可直连，验证码服务可能看到本地出口。保留用户特批的 Statsig 等共享范围，普通应用也可能命中。r.openai.com 维持两端既有优先级，不扩大拦截或放行。
+
+## 第一轮 · 第四版发布时的核查
 
 保留前三份订阅的匹配范围。第四份只移除 BitBrowser 专属进程覆盖，解决在该进程中普通网页也固定走台湾的问题。继续拦截原广告列表，不因某个主机带有统计或追踪用途就扩大封锁。审核结果不改变历史复审日期。
 

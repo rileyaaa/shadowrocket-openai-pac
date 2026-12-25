@@ -1,6 +1,13 @@
 # Gemini / Claude 官方網路文件變更待審
 
-此處保留歷次尚未清理的觀察紀錄；任何候選都不會自動加入代理。
+## 2026-12-25 — 复审完成
+
+截至 12 月 20 日的三批变更和首次基线已复核。保留原始观察及官方快照供后续差异检查。参见[本轮审核结论](../docs/routing-audit-2026-12-25.md)。
+
+- 12 月 6 日新增的 hCaptcha 用于登录验证，属于跨站共享服务，保留原路由，仍有直接连接第三方的风险。api.github.com 为通用代码服务，不提升到 AI。
+- 12 月 13 日 Cloudflare 验证主机已获精确覆盖。Plotly 属共享库，开发文档、脚本和图片名不授权。未增加共享 CDN 规则。
+- 12 月 20 日 claude.dev 已覆盖，示例主机、脚本与日志文件名不纳入分流。三批共同提及的 Google Fonts、Google Storage 和 Mintlify 仍是多业务依赖。
+- Gemini 既有普通登录、搜索、地图、字体、分析和广告保持原策略。新审批的专用入口详见复审登记，不按防火墙允许清单扩大至共享父域。
 
 ## 2026-11-24 — 首次基线（已审核）
 
@@ -239,7 +246,7 @@
   - mintlify.b-cdn.net
   - storage.googleapis.com
 
-## 2026-12-06 — 官方文件變更
+## 2026-12-06 — 官方文件變更（已审核）
 
 ### claude — claude_code_network
 - 未分类主机新增（仅观察）：`*.hcaptcha.com`
@@ -254,7 +261,7 @@
   - mintlify.b-cdn.net
   - storage.googleapis.com
 
-## 2026-12-13 — 官方文件變更
+## 2026-12-13 — 官方文件變更（已审核）
 
 ### claude — claude_code_network
 - 未分类主机新增（仅观察）：`cdn.plot.ly`
@@ -273,7 +280,7 @@
   - mintlify.b-cdn.net
   - storage.googleapis.com
 
-## 2026-12-20 — 官方文件變更
+## 2026-12-20 — 官方文件變更（已审核）
 
 ### claude — claude_code_network
 - 未分类主机新增（仅观察）：`claude.dev`

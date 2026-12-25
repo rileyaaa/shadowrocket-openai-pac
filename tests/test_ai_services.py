@@ -11,6 +11,34 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import ai_services as ai
 
 class AIInputTests(unittest.TestCase):
+    def test_reviewed_google_client_hosts_never_inherit_suffix_scope(self):
+        for host in ('aicode.clients.google.com', 'aicode.clients6.google.com',
+                     'alkalicore-pa.clients.google.com', 'alkalimakersuite-pa.clients.google.com',
+                     'alkalimakersuiteapplets.pa.clients.google.com',
+                     'alkalimakersuiteapplets.pa.clients6.google.com',
+                     'webchannel-alkalimakersuite-pa.clients.google.com',
+                     'antigravity.static.usercontent.goog'):
+            with self.subTest(host=host):
+                self.assertTrue(ai.is_approved('gemini', 'DOMAIN', host))
+                self.assertEqual(ai.normalize_approved('gemini', 'DOMAIN-SUFFIX', host),
+                                 ('DOMAIN', host))
+                self.assertFalse(ai.is_approved('gemini', 'DOMAIN', 'child.' + host))
+
+    def test_exact_redirects_coexist_with_denied_parent_scopes(self):
+        manual = ai.load_manual(ai.MANUAL.read_text(encoding='utf-8'))
+        rules = {key: set(rows) for key, rows in manual.items()}
+        policy = json.loads(ai.REVIEW_POLICY.read_text(encoding='utf-8'))
+        denied = {(item['service'], item['rule']) for item in policy['rejected_rules']}
+        ai.check_rejection_conflicts(rules, policy)
+        for service, host in [('gemini', 'ai.dev'), ('gemini', 'antigravity.google.com'),
+                              ('claude', 'claudeacademy.com')]:
+            self.assertIn('DOMAIN,' + host, rules[service])
+            suffix = 'DOMAIN-SUFFIX,' + host
+            self.assertIn((service, suffix), denied)
+            with self.assertRaisesRegex(ValueError, 'approved/rejected rule conflict'):
+                ai.check_rejection_conflicts({**rules, service: rules[service] | {suffix}}, policy)
+        self.assertIn('DOMAIN,www.claudeacademy.com', rules['claude'])
+
     def test_sources_are_four_live_raw_lists_not_include_alias(self):
         self.assertEqual(set(ai.SOURCES), {'gemini_v2fly','gemini_metacubex','claude_v2fly','claude_metacubex'})
         self.assertTrue(all(url.startswith('https://raw.githubusercontent.com/') for _, _, url in ai.SOURCES.values()))
