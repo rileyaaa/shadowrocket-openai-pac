@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 
-from release_integrity import SHADOW_AI_FILES, V2_FILES, validate_release
+from release_integrity import RELEASE_FILES, SHADOW_AI_FILES, V2_FILES, validate_release
 import ai_review_delivery
 import openai_review_delivery
 import routing_conflicts
@@ -81,13 +81,16 @@ def publish(path: Path) -> None:
             return
         files = []
         ok = {key: (status.get(key, {}).get('exit_code') == 0)
-              for key in ('shadowrocket_ai', 'v2rayn')}
+              for key in RELEASE_FILES}
         verified_reports = {}
-        for key, owned in (('shadowrocket_ai', SHADOW_AI_FILES), ('v2rayn', V2_FILES)):
+        for key, owned in RELEASE_FILES.items():
             if not ok[key]:
                 continue
             try:
-                verified_reports[key] = validate_release(key, status)
+                report = validate_release(key, status)
+                # One v2rayN observation for both renderings and all receipts.
+                if key != 'v2rayn_dual':
+                    verified_reports[key] = report
             except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                 status[key] = {'exit_code': 1, 'error': 'Release verification failed: ' + str(exc)}
                 ok[key] = False
@@ -174,7 +177,7 @@ def publish(path: Path) -> None:
             return
         git('config', 'user.name', 'github-actions[bot]')
         git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com')
-        git('commit', '-m', 'chore: sync two verified AI subscriptions')
+        git('commit', '-m', 'chore: sync verified AI subscriptions')
         commit = git('rev-parse', 'HEAD').stdout.strip()
         try:
             git('push', 'origin', 'HEAD:main')
@@ -229,7 +232,9 @@ def check(path: Path) -> int:
         print('::error::No build status was produced.')
         return 1
     status = json.loads(path.read_text(encoding='utf-8'))
-    failed = [key for key in ('shadowrocket_ai', 'v2rayn')
+    # Legacy two-client summaries predate the dual report. Current runs always declare it.
+    clients = RELEASE_FILES if 'v2rayn_dual' in status or 'reports' in status else ('shadowrocket_ai', 'v2rayn')
+    failed = [key for key in clients
               if status.get(key, {}).get('exit_code') != 0]
     if not status.get('publish', {}).get('success'):
         failed.append('publish')
@@ -242,7 +247,7 @@ def check(path: Path) -> int:
     if failed:
         print(f'::error::Failed tasks: {", ".join(failed)}')
         return 1
-    print('Both AI subscriptions validated; publication successful or unchanged.')
+    print('All declared AI subscriptions validated; publication successful or unchanged.')
     return 0
 
 

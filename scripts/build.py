@@ -137,6 +137,10 @@ RESERVED_POLICIES = {
 def load_settings(path: Path = SETTINGS_PATH) -> dict[str, str]:
     """Fail safely when the two exact node names are absent or ambiguous."""
     data = json.loads(path.read_text(encoding="utf-8-sig"))
+    if isinstance(data, dict):
+        # Project only the Shadowrocket settings. Dual validation is isolated.
+        for key in ("v2rayn_ai_node_name", "v2rayn_proxy_node_name"):
+            data.pop(key, None)
     if not isinstance(data, dict) or set(data) != SETTING_KEYS:
         raise ValueError(f"Expected exactly these settings: {sorted(SETTING_KEYS)}")
     for key, value in data.items():

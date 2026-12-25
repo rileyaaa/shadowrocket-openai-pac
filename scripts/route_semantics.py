@@ -340,3 +340,21 @@ def verify_release_routes(client, root, state, report):
         processes = load_processes((root / 'config/v2rayn/verified-processes.txt').read_text(encoding='utf-8'))
         verify_v2(json.loads((root / 'v2rayN_Johnshall_AI.json').read_text(encoding='utf-8')),
                   state['voice_rules'], processes, expected_domains=expected)
+
+
+def verify_dual(single, dual, names):
+    """Compare every field against the verified source, including order and enabled."""
+    if not isinstance(dual, list) or len(single) != len(dual):
+        raise ValueError('Dual routing object count mismatch')
+    ai, ordinary = names
+    seen = set()
+    for index, (source, actual) in enumerate(zip(single, dual)):
+        tag = source['outboundTag']
+        if tag == 'proxy':
+            tag = ordinary if source['remarks'] == 'Johnshall original order / proxy' else ai
+            seen.add(tag)
+        if (not isinstance(actual, dict) or actual.get('enabled') is not True
+                or actual != {**source, 'outboundTag': tag}):
+            raise ValueError(f'Dual route mismatch at index {index}')
+    if seen != {ai, ordinary}:
+        raise ValueError('Dual routing requires both fixed exits')

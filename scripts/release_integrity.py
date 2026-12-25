@@ -11,7 +11,8 @@ SHADOW_AI_FILES = ('Shadowrocket_Johnshall_AI.conf',
                    'rules/johnshall-apple-news.list', 'rules/openai-auto.list',
                    'data/sources.json')
 V2_FILES = ('v2rayN_Johnshall_AI.json', 'data/v2rayn-sources.json')
-RELEASE_FILES = {'shadowrocket_ai': SHADOW_AI_FILES, 'v2rayn': V2_FILES}
+DUAL_FILES = ('v2rayN_Johnshall_AI_Dual.json',)
+RELEASE_FILES = {'shadowrocket_ai': SHADOW_AI_FILES, 'v2rayn': V2_FILES, 'v2rayn_dual': DUAL_FILES}
 COMMON_INPUTS = ('scripts/build.py', 'scripts/v2rayn_core.py',
                  'scripts/ai_services.py', 'scripts/release_integrity.py',
                  'scripts/upstream_integrity.py', 'scripts/route_semantics.py',
@@ -19,6 +20,7 @@ COMMON_INPUTS = ('scripts/build.py', 'scripts/v2rayn_core.py',
                  'config/manual-openai.rules', 'config/ai-services.rules',
                  'config/ai-review-decisions.json')
 CLIENT_INPUTS = {
+    'v2rayn_dual': ('scripts/build_v2rayn_dual.py', 'config/user-settings.json'),
     'shadowrocket_ai': ('scripts/build_ai_shadowrocket.py', 'scripts/build_v2rayn.py',
                         'config/user-settings.json',
                         'config/reviewed-johnshall-ad-decrease.json',
@@ -63,6 +65,20 @@ def validate_release(client: str, status: dict, root: Path = ROOT) -> dict:
             raise ValueError('Invalid artifact digest: ' + name)
         if digest(root / name) != manifest[name]:
             raise ValueError('Artifact digest mismatch: ' + name)
+    if client == 'v2rayn_dual':
+        from build_v2rayn_dual import node_names
+        from route_semantics import verify_dual
+        if status.get('v2rayn', {}).get('exit_code') != 0:
+            raise ValueError('Shared v2rayN build failed')
+        source = validate_release('v2rayn', status, root)
+        output = root / expected[0]
+        if (report.get('source_manifest') != source['artifact_sha256']
+                or report.get('build_inputs_sha256') != build_inputs_fingerprint(client, root)
+                or report['statistics'] != {**source['statistics'], 'json_bytes': output.stat().st_size}):
+            raise ValueError('Dual report does not match validated source or settings')
+        verify_dual(json.loads((root / V2_FILES[0]).read_bytes()),
+                    json.loads(output.read_bytes()), node_names(root))
+        return report
     output, state_path = expected[:2]
     state = json.loads((root / state_path).read_text(encoding='utf-8'))
     if not isinstance(state, dict) or state.get('schema_version') != 2:

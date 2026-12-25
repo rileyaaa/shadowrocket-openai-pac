@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import unittest
 
-GROUPS = ('shared', 'shadowrocket', 'v2rayn', 'docs')
+GROUPS = ('shared', 'shadowrocket', 'v2rayn', 'v2rayn_dual', 'docs')
 SHADOW_MODULES = {'test_hardening', 'test_sync_reporting', 'test_ai_shadowrocket'}
 # The legacy build module contains both shared parsers and Shadowrocket-only
 # rendering. Keep client-specific rendering tests isolated.
@@ -17,7 +17,7 @@ SHADOW_BUILD_TESTS = {
 }
 # Mixed modules (e.g. test_build/test_hardening) must stay fail-closed:
 # if imports fail, they cannot attest to their shared contracts.
-IMPORT_OWNERS = {'test_ai_docs': 'docs', 'test_ai_shadowrocket': 'shadowrocket',
+IMPORT_OWNERS = {'test_v2rayn_dual': 'v2rayn_dual', 'test_ai_docs': 'docs', 'test_ai_shadowrocket': 'shadowrocket',
                  'test_routing_conflicts': 'v2rayn', 'test_v2rayn': 'v2rayn'}
 
 
@@ -44,6 +44,8 @@ def group_for(test_id: str) -> str:
         return 'docs'
     if module == 'test_routing_conflicts':
         return 'v2rayn'
+    if module == 'test_v2rayn_dual':
+        return 'v2rayn_dual'
     if module == 'test_v2rayn':
         return 'v2rayn'
     if module == 'test_release_remediation':

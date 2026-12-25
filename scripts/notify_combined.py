@@ -18,7 +18,7 @@ import ai_review_delivery
 import openai_review_delivery
 import routing_conflicts
 import approved_dependency_review
-from release_integrity import valid_build_report
+from release_integrity import RELEASE_FILES, valid_build_report
 
 
 def read_json(path: str | None) -> dict | None:
@@ -44,6 +44,12 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
         changed_files = []
     valid = {'shadowrocket_ai': builds['shadowrocket_ai'] and valid_build_report(shadow_ai),
              'v2rayn': builds['v2rayn'] and valid_build_report(v2)}
+    # Old saved reports describe only two subscriptions.
+    has_dual = 'v2rayn_dual' in status or 'v2rayn_dual' in status.get('reports', {})
+    if has_dual:
+        dual = read_json(status.get('reports', {}).get('v2rayn_dual'))
+        valid['v2rayn_dual'] = (status.get('v2rayn_dual', {}).get('exit_code') == 0
+                                and valid_build_report(dual))
     review_errors = any(status.get(k) for k in ('openai_review_error', 'ai_review_error', 'routing_review_error'))
     docs_error = status.get('official_docs', {}).get('exit_code', 0) != 0
     complete = all(valid.values()) and published and not review_errors
@@ -70,14 +76,19 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
         lines.append('')
     sections = [('shadowrocket_ai', '🚀 Shadowrocket 小火箭（OpenAI + Gemini + Claude）', shadow_ai),
                 ('v2rayn', '💻 v2rayN（OpenAI + Gemini + Claude）', v2)]
+    client_names = {'shadowrocket_ai': 'Shadowrocket', 'v2rayn': 'v2rayN', 'v2rayn_dual': 'v2rayN 双节点'}
+    if has_dual:
+        client_names['v2rayn'] = 'v2rayN 单节点'
+        sections[1] = ('v2rayn', '💻 v2rayN 单节点', v2)
+        sections.append(('v2rayn_dual', '💻 v2rayN 双节点', dual))
+    results = []
     for key, title, report in sections:
         build = status.get(key, {})
         success = valid[key]
-        output = {'shadowrocket_ai': 'Shadowrocket_Johnshall_AI.conf',
-                  'v2rayn': 'v2rayN_Johnshall_AI.json'}[key]
+        output = RELEASE_FILES[key][0]
         released = output in changed_files
         if compact:
-            name = 'Shadowrocket' if key == 'shadowrocket_ai' else 'v2rayN'
+            name = client_names[key]
             uncertain = publication.get('state') == 'pushed_unverified'
             if released and (uncertain or not success):
                 result = '⚠️ 推送结果待核对'
@@ -88,15 +99,16 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
                 result = '❌ 构建成功，发布未确认'
             else:
                 result = '✅ 已更新' if released else '✅ 无变化'
-            lines.append(f'{name}：{result}')
+            prefix = '  ' + (name + ' ' if has_dual else '')
+            results.append(f'{name}：{result}')
             if not success:
                 error = str(build.get('error') or '构建报告缺失或不可信')
-                lines.append('  原因：' + ' '.join(error.split())[-180:])
+                lines.append(prefix + '原因：' + ' '.join(error.split())[-180:])
             if success and published and released:
                 sources = report.get('changed_sources', [])
                 if sources:
                     names = [original.NAMES.get(s, s) for s in sources[:3]]
-                    lines.append('  来源：' + '、'.join(str(x)[:40] for x in names)
+                    lines.append(prefix + '来源：' + '、'.join(str(x)[:40] for x in names)
                                  + (' 等' if len(sources) > 3 else ''))
                 diffs = []
                 for prop, label in (('johnshall_lines', '原规则'), ('voice_prefixes', 'Voice'),
@@ -109,11 +121,11 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
                 if added or removed:
                     diffs.append(f'OpenAI 自动 +{len(added)}/-{len(removed)}')
                 if diffs:
-                    lines.append('  变化：' + '；'.join(diffs))
+                    lines.append(prefix + '变化：' + '；'.join(diffs))
                 if report.get('settings_changed'):
-                    lines.append('  节点名称已更新')
+                    lines.append(prefix + '节点名称已更新')
             if success and report.get('review_decisions_changed'):
-                lines.append('  人工审核记录已更新')
+                lines.append(prefix + '人工审核记录已更新')
             continue
         lines += ['━━━━━━━━━━━━━━', title,
                   f'构建：{"✅ 成功" if success else "❌ 失败 / 报告不可用"}']
@@ -178,6 +190,9 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
                     lines.append(f'{label}：{stats[prop]}' + (f' ({diff:+d})' if type(diff) is int and diff else ''))
             if stats.get('process_rules', 0) == 0:
                 lines.append('⚠️ 未配置经确认的进程路径')
+    if compact:
+        pos = lines.index('') + 1
+        lines[pos:pos] = results
     alert_start = len(lines)
     lines += (['', '🔔 需关注'] if compact else ['', '━━━━━━━━━━━━━━', '🔔 异常与人工审核'])
     alert_body = len(lines)
@@ -304,8 +319,10 @@ def fit_message(details, alerts, run_url, limit=3900):
     omitted = '…部分详情省略，完整内容见 GitHub Actions 执行摘要。'
     # Preserve the header and every alert-category summary first. Examples
     # are already present in the full Actions summary.
-    header = details[:5]
-    remaining = details[5:]
+    end = max([5] + [i + 1 for i, line in enumerate(details)
+                     if line.startswith(('Shadowrocket：', 'v2rayN：', 'v2rayN 单节点：', 'v2rayN 双节点：'))])
+    header = details[:end]
+    remaining = details[end:]
     alert_lines = list(alerts)
     def render(body, notices):
         return '\n'.join(header + body + [omitted] + notices + footer)
@@ -335,6 +352,7 @@ def main() -> int:
     args = p.parse_args()
     status = read_json(str(args.status_file)) or {
         'shadowrocket_ai': {'exit_code': -1, 'error': 'Build status file missing'},
+        'v2rayn_dual': {'exit_code': -1, 'error': 'Build status file missing'},
         'v2rayn': {'exit_code': -1, 'error': 'Build status file missing'},
         'publish': {'success': False, 'state': 'not-run'}}
     v2 = read_json(status.get('reports', {}).get('v2rayn'))
