@@ -1,4 +1,4 @@
-"""Role-based exact host lists, including a real offline publication and rename."""
+"""Role-based domain lists, including a real offline publication and rename."""
 import json
 from pathlib import Path
 import sys
@@ -18,12 +18,42 @@ class CustomRoutesTests(unittest.TestCase):
         self.assertEqual(custom.parse('Web.Example. # site\nweb.example\n[ai]\napi.example\n'
                                       '[proxy]\nmore.example'),
                          {'web.example':'proxy', 'api.example':'ai', 'more.example':'proxy'})
-        for value in ('a.example\n[ai]\nA.EXAMPLE', '[other]', 'http://a.com', '*.example.com',
+        for value in ('a.example\n[ai]\nA.EXAMPLE', '[other]', 'http://a.com', 'a.*.example.com',
+                      '*', '*.*.example.com', '+.com', '*.co.uk', '+.com.cn', '*.github.io',
+                      '*.local', 'domain:*.example.com', 'DOMAIN-WILDCARD,example.com',
+                      'full:+.example.com', 'regexp:.*', '*.googleapis.com', 'domain:home.arpa',
+                      '+.example.com\n[ai]\nDOMAIN-SUFFIX,example.com',
                       '127.0.0.1', 'host.internal', 'localhost', 'node.local', 'router.lan',
                       'user@host.example', 'a.example:443', 'a..example', 'a.example,proxy',
                       '192.168.0.1/32', 'foo.home.arpa', 'a.example/path'):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 custom.parse(value)
+
+    def test_scopes_and_aliases(self):
+        rules = custom.parse('DOMAIN,EXAMPLE.org\nfull:example.org.\nDOMAIN-SUFFIX, sample.org\n'
+                             'domain:sample.org\n+.sample.org\nDOMAIN-WILDCARD,*.a-b.com\n*.a-b.com')
+        self.assertEqual(rules, {'example.org':'proxy', '+.sample.org':'proxy', '*.a-b.com':'proxy'})
+        layers = [(row['domain'], 'match') for row in custom.v2_rows(rules)]
+        for host in ('example.org', 'sample.org', 'a.sample.org', 'a.b.sample.org',
+                     'www.a-b.com', 'x.y.a-b.com'):
+            self.assertEqual(routes.first_domain(layers,host), 'match', host)
+        for host in ('sub.example.org', 'notsample.org', 'a-b.com', 'xa-b.com', 'a.a-b.com.evil'):
+            self.assertEqual(routes.first_domain(layers,host), 'direct', host)
+
+    def test_priority_and_child_ad_guards(self):
+        ads = ('DOMAIN-SUFFIX,ads.example.org,Reject-Drop\nDOMAIN,other.org,REJECT\n'
+               'DOMAIN,example.org,REJECT\nDOMAIN,ad.example.org,REJECT')
+        settings = dict(openai_node_name='A', johnshall_proxy_node_name='P')
+        for raw in ('+.example.org\napi.example.org\n[ai]\n*.example.org',
+                    '[ai]\n*.example.org\n[proxy]\napi.example.org\n+.example.org'):
+            active = custom.remaining(custom.parse(raw), custom.shadow_matches('', ads))
+            block = custom.shadow_block(active, settings, ads)
+            self.assertEqual(block.splitlines()[1:], [
+                'DOMAIN-SUFFIX,ads.example.org,Reject-Drop', 'DOMAIN,example.org,REJECT',
+                'DOMAIN,ad.example.org,REJECT', 'DOMAIN,api.example.org,P,force-remote-dns',
+                'DOMAIN-WILDCARD,*.example.org,A', 'DOMAIN-SUFFIX,example.org,P,force-remote-dns', ''])
+            self.assertEqual(custom.remaining(active, ['domain:example.org']), {})
+            self.assertEqual(custom.remaining(active, ['full:example.org']), active)
 
     def test_existing_business_and_ads_keep_precedence(self):
         requested = custom.parse('api.openai.com\nsub.ads.example\n[ai]\ntest.example')
@@ -38,7 +68,7 @@ class CustomRoutesTests(unittest.TestCase):
         self.addCleanup(f.doCleanups)
         f.setUp()
         path = f.work / custom.FILE
-        path.write_text('new.example\nad1.example\napi.openai.com\n[ai]\nproxy1.example\n',
+        path.write_text('new.example\nad1.example\napi.openai.com\n+.site.example\n[ai]\nproxy1.example\n*.sub.site.example\n',
                         encoding='utf-8-sig')
         for i in ('First', 'Renamed'):
             f.write_json(f.work / 'config/user-settings.json',
@@ -65,6 +95,8 @@ class CustomRoutesTests(unittest.TestCase):
                 if key == 'shadowrocket_ai':
                     self.assertIn(f'DOMAIN,new.example,Mobile Main {i},force-remote-dns',raw)
                     self.assertIn(f'DOMAIN,proxy1.example,Mobile AI {i},force-remote-dns',raw)
+                    self.assertIn(f'DOMAIN-WILDCARD,*.sub.site.example,Mobile AI {i}\n',raw)
+                    self.assertIn(f'DOMAIN-SUFFIX,site.example,Mobile Main {i},force-remote-dns',raw)
                     self.assertNotIn('DOMAIN,ad1.example,Mobile',raw)
                     self.assertNotIn('DOMAIN,api.openai.com,Mobile Main',raw)
                     continue
@@ -72,6 +104,8 @@ class CustomRoutesTests(unittest.TestCase):
                 layers = [(r['domain'],r['outboundTag']) for r in rows if 'domain' in r]
                 main, ai = ('proxy','proxy') if key == 'v2rayn' else ('PC Main '+i,'PC AI '+i)
                 for host, tag in [('new.example',main),('proxy1.example',ai),
+                                  ('site.example',main),('sub.site.example',main),
+                                  ('a.b.sub.site.example',ai),('badsite.example','direct'),
                                   ('sub.new.example','direct'),('ad1.example','block'),('api.openai.com',ai)]:
                     self.assertEqual(routes.first_domain(layers,host),tag)
             self.assertIn('自定义域名', f.notify(status_file))

@@ -201,7 +201,7 @@ def verify_shadow(text, settings, voice_rules, *, expected_domains=None, expecte
     dedicated_body, ordinary = body.split(marker, 1)
     business, _, _ = dedicated_body.partition(custom_routes.MARKER)
     active = custom_routes.remaining(custom, custom_routes.shadow_matches(business, ordinary))
-    if dedicated_body != business + custom_routes.shadow_block(active, settings):
+    if dedicated_body != business + custom_routes.shadow_block(active, settings, ordinary):
         raise ValueError('Unexpected Shadowrocket custom domain bindings')
     dedicated_body = business
     if expected_layers is not None:

@@ -33,7 +33,8 @@ class DualTests(unittest.TestCase):
                 tag = names[int(original['remarks'].startswith(('Johnshall', 'Custom ordinary / ')))]
             self.assertEqual(row, dict(original, outboundTag=tag))
             if original['remarks'].startswith('Custom '):
-                self.assertTrue(all(v.startswith('full:') for v in original['domain']))
+                for value in original['domain']:
+                    self.assertRegex(value, r'^(?:(?:full|domain):[a-z0-9.-]+|regexp:\^\.\*\\\.[a-z0-9.\\-]+\$)$')
                 self.assertEqual(tag, names[0] if original['remarks'] == 'Custom AI / proxy' else names[1])
             elif tag == names[0]:
                 overlay.append((row.get('domain', []), tag))

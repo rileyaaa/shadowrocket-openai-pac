@@ -246,9 +246,10 @@ def run(argv: list[str] | None = None) -> dict:
     enhanced = insert_ai_rules(original, ai, settings['openai_node_name'])
     requested = custom_routes.load(ROOT)
     before, after = enhanced.split(JOHNSHALL_MARKER)
+    ordinary = after.split('[URL Rewrite]', 1)[0]
     active = custom_routes.remaining(requested, custom_routes.shadow_matches(
-        before.split('[Rule]\n', 1)[1], after.split('[URL Rewrite]', 1)[0]))
-    enhanced = before + custom_routes.shadow_block(active, settings) + JOHNSHALL_MARKER + after
+        before.split('[Rule]\n', 1)[1], ordinary))
+    enhanced = before + custom_routes.shadow_block(active, settings, ordinary) + JOHNSHALL_MARKER + after
     if (len(enhanced.encode('utf-8')) < 1_000_000 or enhanced.count('[Rule]') != 1
             or not enhanced.rstrip().endswith(legacy.JOHNSHALL_FOOTER)):
         raise ValueError('Generated AI Shadowrocket configuration failed integrity checks')

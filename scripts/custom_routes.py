@@ -1,4 +1,5 @@
-"""User-selected exact hosts, separate from upstream review permissions."""
+"""User-selected domain rules, separate from upstream review permissions."""
+from itertools import groupby
 from pathlib import Path
 import re
 
@@ -7,9 +8,27 @@ import v2rayn_core as core
 FILE = 'config/custom-proxy.rules'
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = {'proxy': 'Custom ordinary', 'ai': 'Custom AI'}
-MARKER = '# User-selected exact proxy hosts'
+MARKER = '# User-selected proxy domains'
 LOCAL = ('localhost', 'localdomain', 'local', 'lan', 'internal', 'home.arpa', 'home', 'in-addr.arpa', 'ip6.arpa')
 LABEL = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?')
+
+
+# The prefix uniquely identifies the scope of each normalized rule.
+KINDS = {'': 'DOMAIN', '*.': 'DOMAIN-WILDCARD', '+.': 'DOMAIN-SUFFIX'}
+ALIASES = {'domain,': '', 'full:': '', 'domain-suffix,': '+.', 'domain:': '+.',
+           'domain-wildcard,*.': '*.', '*.': '*.', '+.': '+.'}
+SHARED = {'google.com', 'googleapis.com', 'gstatic.com', 'googleusercontent.com',
+          'github.io', 'pages.dev', 'appspot.com', 'cloudfront.net', 'azure.com',
+          'workers.dev', 'vercel.app', 'netlify.app', 'amazonaws.com'}
+
+
+def split(rule):
+    return (rule[:2], rule[2:]) if rule.startswith(('*.', '+.')) else ('', rule)
+
+
+def priority(rule):
+    prefix, host = split(rule)
+    return -host.count('.'), list(KINDS).index(prefix)
 
 
 def parse(text):
@@ -25,15 +44,23 @@ def parse(text):
         if value in ('[proxy]', '[ai]'):
             role = value[1:-1]
             continue
+        prefix = ''
+        for alias, scope in ALIASES.items():
+            if value.startswith(alias):
+                prefix, value = scope, value[len(alias):].strip()
+                break
         host = value.removesuffix('.')
         parts = host.split('.')
         if (len(host) > 253 or len(parts) < 2
                 or not all(LABEL.fullmatch(p) for p in parts)
                 or not re.match('[a-z]', parts[-1]) or len(parts[-1]) < 2
                 or any(host == s or host.endswith('.' + s) for s in LOCAL)):
-            raise ValueError(f'{FILE}:{number}: expected an exact public hostname')
-        if hosts.setdefault(host, role) != role:
-            raise ValueError(f'{FILE}:{number}: conflicting proxy roles for the same host')
+            raise ValueError(f'{FILE}:{number}: invalid public domain rule')
+        if prefix and (host in SHARED or (len(parts) == 2 and len(parts[-1]) == 2
+                       and parts[0] in {'ac', 'co', 'com', 'edu', 'gov', 'mil', 'net', 'org', 'or', 'ne'})):
+            raise ValueError(f'{FILE}:{number}: narrow this shared suffix')
+        if hosts.setdefault(prefix + host, role) != role:
+            raise ValueError(f'{FILE}:{number}: conflicting proxy roles for the same rule')
     return hosts
 
 
@@ -55,12 +82,13 @@ def remaining(hosts, protected):
         elif kind in ('keyword', 'regexp'):
             patterns.append(re.compile(re.escape(pattern) if kind == 'keyword' else pattern))
     result = {}
-    for host, role in hosts.items():
+    for rule, role in hosts.items():
+        prefix, host = split(rule)
         labels = host.split('.')
-        if (host in exact or any('.'.join(labels[i:]) in suffix for i in range(len(labels)))
-                or any(p.search(host) for p in patterns)):
+        if (any('.'.join(labels[i:]) in suffix for i in range(len(labels)))
+                or (not prefix and (host in exact or any(p.search(host) for p in patterns)))):
             continue
-        result[host] = role
+        result[rule] = role
     return result
 
 
@@ -74,19 +102,48 @@ def shadow_matches(business, ordinary):
                 yield core.as_match(parts[0].strip(), parts[1])[1]
 
 
-def shadow_block(hosts, settings):
+def ad_guards(hosts, ordinary):
+    """SR keeps ads inside Johnshall. Preserve child rejections above broad overrides."""
+    broad = {split(rule)[1] for rule in hosts if split(rule)[0]}
+    if not broad:
+        return
+    for line in ordinary.splitlines():
+        fields = [v.strip() for v in line.split(',', 3)]
+        if len(fields) < 3 or fields[2].upper() not in core.REJECTIONS:
+            continue
+        kind, value = fields[0].upper(), fields[1].lower()
+        if kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
+            labels = value.split('.')
+            if (any('.'.join(labels[i:]) in broad for i in range(1, len(labels)))
+                    or '+.' + value in hosts):
+                yield line
+        elif kind in core.DOMAIN_TYPES:
+            # Non-literal ad patterns can intersect any subtree.
+            yield line
+
+
+def ordered(hosts):
+    for rule in sorted(hosts, key=priority):
+        prefix, host = split(rule)
+        yield hosts[rule], KINDS[prefix], rule if prefix == '*.' else host
+
+
+def shadow_block(hosts, settings, ordinary):
     if not hosts:
         return ''
     nodes = {'proxy': settings['johnshall_proxy_node_name'], 'ai': settings['openai_node_name']}
-    return MARKER + '\n' + ''.join(
-        f'DOMAIN,{host},{nodes[role]},force-remote-dns\n' for host, role in hosts.items()) + '\n'
+    lines = [MARKER, *ad_guards(hosts, ordinary)]
+    for role, kind, value in ordered(hosts):
+        modifier = '' if kind == 'DOMAIN-WILDCARD' else ',force-remote-dns'
+        lines.append(f'{kind},{value},{nodes[role]}{modifier}')
+    return '\n'.join(lines) + '\n\n'
 
 
 def v2_rows(hosts):
     rows = []
-    for role, label in LABELS.items():
-        entries = [('domain', 'full:' + h, 'proxy') for h, target in hosts.items() if target == role]
-        rows.extend(core.compact(entries, label))
+    for role, group in groupby(ordered(hosts), key=lambda item: item[0]):
+        entries = [(*core.as_match(kind, value), 'proxy') for _, kind, value in group]
+        rows.extend(core.compact(entries, LABELS[role]))
     return rows
 
 

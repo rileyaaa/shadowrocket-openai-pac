@@ -27,12 +27,20 @@
 api.example.com
 
 [proxy]
-www.example.com
-example.com
++.example.com
 ```
 
-- 每行一个完整主机名，区段之前的域名默认归普通代理。只匹配填写的主机，根域、www 和其他子域分别填写。国际化域名用 Punycode。以 `#` 添加注释，删除或注释该行即可恢复原分流。
-- 同区重复自动去重。跨区重名、URL、端口、IP、本地保留域名、通配符或无效区名会阻止发布，保留旧版。仓库和订阅均可公开读取，不要填写私有信息或密钥。
+这样 `api.example.com` 走 AI，`example.com`、`www.example.com` 和 `a.b.example.com` 走普通代理。`otherexample.com` 不受影响。
+
+| 推荐写法 | 匹配范围 | 等价写法 |
+|---|---|---|
+| `example.com` | 仅这个主机 | `full:example.com` 或 `DOMAIN,example.com` |
+| `+.example.com` | 根域及所有层级的子域 | `domain:example.com` 或 `DOMAIN-SUFFIX,example.com` |
+| `*.example.com` | 仅所有层级的子域，不含根域 | `DOMAIN-WILDCARD,*.example.com` |
+
+- 每行一条，区段之前默认归普通代理。国际化域名用 Punycode。用 `#` 添加注释，删除或注释该行即可恢复原分流。
+- 在自定义规则之间，更深的域名优先。同一基域按精确、`*.`、`+.` 的顺序匹配，与分区先后无关。同区等价写法自动去重，跨区写同一条规则会报错。
+- 只支持表内格式。禁止 URL、端口、IP、本地域名、任意正则、裸 `*` 或中间通配符。限制 `+.co.uk`、`*.googleapis.com` 等常见过宽范围，保护名单无法覆盖所有共享平台，请尽量写到具体业务子域。校验失败时保留旧版。仓库和订阅均可公开读取，不要填写私有信息或密钥。
 - 自定义域名优先于 Johnshall 普通代理、直连及最终兜底。原本地保护、广告拦截和专用业务规则优先。已命中这些业务域名或广告的条目跳过，Actions 摘要显示数量。第 2、3 版的 BitBrowser 进程优先级不变。第 1 版没有内置 BitBrowser 层。第 2 版两个区都用活动节点。
 - 修改后提交到 `main`，原工作流会自动校验和发布。刷新或替换客户端的路由订阅后生效。自定义域名独立于自动审核清单，移除时无需修改上游规则。
 

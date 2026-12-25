@@ -1,12 +1,15 @@
-# 自定义强制代理，每行一个完整域名。只匹配该主机，不包含子域。
-# 以 # 开头的行是注释。不要写网址、端口、IP、通配符、节点名或密钥。
-# 节点改名只改 config/user-settings.json。第 2 版统一走活动节点。
-# 已有局域网、广告、AI 和 BitBrowser 规则优先。
+# 每行一条。默认走普通代理，示例均未启用。
+# example.com           仅该主机，等价于 full:example.com 或 DOMAIN,example.com
+# +.example.com         根域和全部子域，等价于 domain:example.com 或 DOMAIN-SUFFIX,example.com
+# *.example.com         仅各级子域，等价于 DOMAIN-WILDCARD,*.example.com
+# 更具体的规则优先。已有本地保护、广告、AI 和 BitBrowser 规则优先。
+# 节点改名只改 config/user-settings.json。单节点版两区都走活动节点。
+# 不写网址、端口、IP、任意正则、节点名或密钥。
 
 [ai]
-# AI 专用节点。把需要走此节点的域名写在下方、[proxy] 之前。
+# AI 专用节点
 # api.example.com
 
 [proxy]
-# 普通代理节点（默认）。日常直接在文件末尾追加域名即可。
-# www.example.com
+# 普通代理节点，日常直接在末尾追加
+# +.example.com
