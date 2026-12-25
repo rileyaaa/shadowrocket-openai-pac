@@ -24,6 +24,17 @@
 4. 检查实际连接记录中的 DNS、IPv4/IPv6、UDP、WebSocket 路径及真实节点出口。对 Voice 的 UDP 3478 使用官方目的 IP 规则核查，不使用全网 UDP 3478 通配规则。
 5. **故障验收**：在可控条件下使 AI 专用节点不可达，但保持客户端运行。测试关键 AI 请求是否失败，并从连接日志或网络抓包确定没有通过手机本机出口成功连接。随后恢复节点。仅看到 VPN 图标或「自动重连」不足以证明 Kill Switch；如果 iOS 上无法确认断线阻断，不能把当前分流配置视为零泄漏方案。
 
+### Shadowrocket 加密 DNS
+
+- 专属 OpenAI 域名优先远端解析：OpenAI 专用节点；
+- Johnshall 原 Proxy 网站由配置中的常规代理节点访问，通常由该节点远端解析；
+- DIRECT 使用 `https://dns.alidns.com/dns-query#no-h3` 本地加密解析；
+- `fallback-dns-server` 使用阿里 AliDNS 与腾讯 DNSPod 两个加密 DoH 地址，按 Shadowrocket 支持的逗号分隔语法提供备用解析；两者均附加 `#no-h3`，并保持 `dns-fallback-system = false`，不回退系统 DNS；
+- 小火箭本地需要解析代理类域名时，`dns-server` 使用 Google DoH，经 Johnshall 常规代理节点；
+- `proxy-dns-server`（节点服务器域名启动解析）使用阿里 DoH，避免代理依赖循环。
+
+`#no-h3` 仅禁用 DoH 的 HTTP/3 协议升级，**不关闭 HTTPS DNS 加密**。若要指定两个代理服务器自身使用 Google DNS，需要分别配置各自的 HY 服务端，单靠客户端文件做不到。
+
 ## Windows / v2rayN 实际验收
 
 1. 单节点版导入 `v2rayN_Johnshall_AI.json` 为**自定义路由规则数组**，选择实际期望的活动节点；本 JSON 不携带服务器信息，也不指定 AI 专用节点。
@@ -31,6 +42,16 @@
 3. 单节点版核对 `api.anthropic.com`、`claude.ai`、`chatgpt.com`、`api.openai.com` 的有效规则为 `proxy`；确认实际选中的代理出口，不要把 JSON 的 `proxy` 标签当成已经选择 AI 专用节点的证明。
 4. Claude Code 支持 `HTTP_PROXY` / `HTTPS_PROXY`，但**不直接支持 SOCKS 代理**。检查启动时的环境变量和 `NO_PROXY`；后台 agent 的代理环境应通过用户级或托管设置继承，而不能只依赖某次 shell 的临时变量。不要把密码写入仓库。参考 [Claude Code 官方网络配置](https://code.claude.com/docs/en/network-config)。
 5. **故障验收**：停用实际代理节点（保留 TUN / 进程捕获），核对关键 AI 请求不能回落到 Windows 本地直连；必要时在 Windows 防火墙设置按程序阻断直连，但先确认不会造成 v2rayN 内核路由环路或阻断代理本身。检查主进程、后台 agent、DNS 和 IPv6，避免只看浏览器出口检测网站。
+
+### v2rayN 7.23.4 双节点与核心选择
+
+双节点路由的 `outboundTag` 直接填写完整节点备注，不加 `remark:` 前缀。不要把节点命名为 `proxy`、`direct` 或 `block`。规则标题里的 `/ proxy` 只标记原策略。
+
+**VLESS + Hysteria2**　在 7.23.4 中，普通代理节点 VLESS（WS + TLS）和 AI 专用节点 Hysteria2 建议都选 `sing_box`，检查单节点 Core 覆盖设置，使用规则分流。这样切换活动节点仍使用同一种路由核心。路由 JSON 无法逐条指定不同核心。Xray 26.6.1 在此组合中拒绝启用了 `allowInsecure` 的出站，WS 弃用提示本身不会造成这次启动失败。优先使用可验证的服务端证书或经核实的证书固定值，跳过验证会失去对端身份保障。第 4 版不需要为识别进程开启 TUN，仍需保证请求交给核心且能识别目标域名。BitBrowser 自带的独立代理可能改变核心看到的目的地。
+
+**7.23.4 的回退风险**　有效绑定下，切换兼容的活动节点不会替换两条固定出站。找不到备注、节点校验失败或协议不兼容时可能回退到当前 `proxy`，没有自动封锁保证。重名只取数据库首个匹配项，无确定排序。节点订阅更新后，改名可能失配，同名换服务器则会跟随新记录。每次更新节点、切换核心后都应复核。单纯网络断连与配置失配是两种故障，不能据此推断断线时会自动改走某条线路。未捕获流量及未匹配流量仍可能直连。
+
+两个出站都必须能由活动配置选用的路由核心生成。[7.23.4 协议表](https://github.com/2dust/v2rayN/blob/7.23.4/v2rayN/ServiceLib/Global.cs) 中 Xray 与 sing-box 均列出 VMess、VLESS、Shadowsocks、Trojan、Hysteria2、WireGuard、SOCKS 和 HTTP。TUIC、AnyTLS、Naive 只列在 sing-box 一侧。可在同一核心支持范围内混用，还须通过具体传输、加密和核心版本校验。使用 sing-box TUN 前置不代表后面的 Xray 自动支持 sing-box 专属协议。参见[版本记录](https://github.com/2dust/v2rayN/releases/tag/7.23.4)、[URL 导入](https://github.com/2dust/v2rayN/blob/7.23.4/v2rayN/ServiceLib/ViewModels/RoutingRuleSettingViewModel.cs)、[备注查询](https://github.com/2dust/v2rayN/blob/7.23.4/v2rayN/ServiceLib/Manager/AppManager.cs)和[出站构建](https://github.com/2dust/v2rayN/blob/7.23.4/v2rayN/ServiceLib/Handler/Builder/CoreConfigContextBuilder.cs)。
 
 ### 自定义域名验收
 
