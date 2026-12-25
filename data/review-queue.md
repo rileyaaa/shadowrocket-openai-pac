@@ -41,36 +41,38 @@
 
 > 新候选首次提醒；未处理的待审或到期项按配置间隔再次汇总提醒。
 
+> 未刷新：shadowrocket_ai；保留上次有效观察（如有）。
+
 | 规则 | Shadowrocket | v2rayN |
 |---|---|---|
-| DOMAIN,browser-intake-datadoghq.com | 未由专用规则覆盖 | 客户端专属例外覆盖（不等于共用批准） |
-| DOMAIN,o207216.ingest.sentry.io | 共用规则覆盖 | 共用规则覆盖 |
-| DOMAIN,o207216.ingest.us.sentry.io | 共用规则覆盖 | 共用规则覆盖 |
-| DOMAIN,o33249.ingest.sentry.io | 共用规则覆盖 | 共用规则覆盖 |
-| DOMAIN,o33249.ingest.us.sentry.io | 共用规则覆盖 | 共用规则覆盖 |
-| DOMAIN,static.cloudflareinsights.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-KEYWORD,openai | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,ai.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,algolia.net | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,api.statsig.com | 未由专用规则覆盖 | 客户端专属例外覆盖（不等于共用批准） |
-| DOMAIN-SUFFIX,auth0.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,challenges.cloudflare.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,client-api.arkoselabs.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,events.statsigapi.net | 未由专用规则覆盖 | 客户端专属例外覆盖（不等于共用批准） |
-| DOMAIN-SUFFIX,featuregates.org | 未由专用规则覆盖 | 客户端专属例外覆盖（不等于共用批准） |
-| DOMAIN-SUFFIX,identrust.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,intercom.io | 共用规则覆盖 | 共用规则覆盖 |
-| DOMAIN-SUFFIX,intercomcdn.com | 共用规则覆盖 | 共用规则覆盖 |
-| DOMAIN-SUFFIX,launchdarkly.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,observeit.net | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,openai.org | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,openaiapi-site.azureedge.net | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,openaicom.imgix.net | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,openaifoundation.org | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,openaimerge.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,segment.io | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,sentry.io | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| DOMAIN-SUFFIX,stripe.com | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| IP-ASN,20473,no-resolve | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| IP-CIDR,24.199.123.28/32,no-resolve | 未由专用规则覆盖 | 未由专用规则覆盖 |
-| IP-CIDR,64.23.132.171/32,no-resolve | 未由专用规则覆盖 | 未由专用规则覆盖 |
+| DOMAIN,browser-intake-datadoghq.com | 未由专用规则覆盖；旧快照 | 客户端专属例外覆盖（不等于共用批准） |
+| DOMAIN,o207216.ingest.sentry.io | 共用规则覆盖；旧快照 | 共用规则覆盖 |
+| DOMAIN,o207216.ingest.us.sentry.io | 共用规则覆盖；旧快照 | 共用规则覆盖 |
+| DOMAIN,o33249.ingest.sentry.io | 共用规则覆盖；旧快照 | 共用规则覆盖 |
+| DOMAIN,o33249.ingest.us.sentry.io | 共用规则覆盖；旧快照 | 共用规则覆盖 |
+| DOMAIN,static.cloudflareinsights.com | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-KEYWORD,openai | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,ai.com | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,algolia.net | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,api.statsig.com | 未由专用规则覆盖；旧快照 | 客户端专属例外覆盖（不等于共用批准） |
+| DOMAIN-SUFFIX,auth0.com | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,challenges.cloudflare.com | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,client-api.arkoselabs.com | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,events.statsigapi.net | 未由专用规则覆盖；旧快照 | 客户端专属例外覆盖（不等于共用批准） |
+| DOMAIN-SUFFIX,featuregates.org | 未由专用规则覆盖；旧快照 | 客户端专属例外覆盖（不等于共用批准） |
+| DOMAIN-SUFFIX,identrust.com | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,intercom.io | 共用规则覆盖；旧快照 | 共用规则覆盖 |
+| DOMAIN-SUFFIX,intercomcdn.com | 共用规则覆盖；旧快照 | 共用规则覆盖 |
+| DOMAIN-SUFFIX,launchdarkly.com | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,observeit.net | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,openai.org | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,openaiapi-site.azureedge.net | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,openaicom.imgix.net | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,openaifoundation.org | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,openaimerge.com | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,segment.io | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,sentry.io | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| DOMAIN-SUFFIX,stripe.com | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| IP-ASN,20473,no-resolve | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| IP-CIDR,24.199.123.28/32,no-resolve | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
+| IP-CIDR,64.23.132.171/32,no-resolve | 未由专用规则覆盖；旧快照 | 未由专用规则覆盖 |
