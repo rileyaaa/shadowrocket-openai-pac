@@ -11,7 +11,7 @@
 ## 静态核对（仓库内的自动化测试）
 
 - Claude Code 的既有可选错误上报主机使用 **精确** `browser-intake-us5-datadoghq.com`，不得放宽为 `datadoghq.com` 整站。
-- Shadowrocket 中该主机应命中 [节点设置](../config/user-settings.json) 的 `openai_node_name` 并使用 `force-remote-dns`；当前配置的节点为 `Hinet🇹🇼台湾`。
+- Shadowrocket 中该主机应命中 [节点设置](../config/user-settings.json) 的 `openai_node_name` 并使用 `force-remote-dns`。
 - v2rayN 应有 `full:browser-intake-us5-datadoghq.com`，单节点版为 `proxy`，双节点版为 AI 节点完整备注。
 - 核对 OpenAI Voice 官方目的 IP、ChatGPT / Codex 域名和 Google AI 边界仍与对应已审核规则一致。
 - 仅单节点和双节点进程版含 `BitBrowser.exe`。三个版本实际发布的 BitBrowser 域名数量以 [生成状态](../data/v2rayn-sources.json) 的 `bitbrowser_effective_domains` 为准。
@@ -19,30 +19,34 @@
 ## iPhone / Shadowrocket 实际验收
 
 1. 确认实际订阅为 `Shadowrocket_Johnshall_AI.conf`，路由模式采用该配置；代理节点名称必须与 `config/user-settings.json` 的备注完全相符。
-2. 在连接日志中逐一核对 `chatgpt.com`、`api.openai.com`、`files.oaiusercontent.com`、`claude.ai`、`api.anthropic.com`、`platform.claude.com`、`gemini.google.com` 是否命中 **台湾 AI 节点**。可选遥测域名没有实际请求时不必人为触发。
-3. 核对普通 `mail.google.com`、`drive.google.com` 等未进入 *AI 专用层*；它们是否走西雅图或直连由 Johnshall 自身决定。
+2. 在连接日志中逐一核对 `chatgpt.com`、`api.openai.com`、`files.oaiusercontent.com`、`claude.ai`、`api.anthropic.com`、`platform.claude.com`、`gemini.google.com` 是否命中 **AI 专用节点**。可选遥测域名没有实际请求时不必人为触发。
+3. 核对普通 `mail.google.com`、`drive.google.com` 等未进入 *AI 专用层*；它们是否走普通代理节点或直连由 Johnshall 自身决定。
 4. 检查实际连接记录中的 DNS、IPv4/IPv6、UDP、WebSocket 路径及真实节点出口。对 Voice 的 UDP 3478 使用官方目的 IP 规则核查，不使用全网 UDP 3478 通配规则。
-5. **故障验收**：在可控条件下使台湾 AI 节点不可达，但保持客户端运行。测试关键 AI 请求是否失败，并从连接日志或网络抓包确定没有通过手机本机出口成功连接。随后恢复节点。仅看到 VPN 图标或「自动重连」不足以证明 Kill Switch；如果 iOS 上无法确认断线阻断，不能把当前分流配置视为零泄漏方案。
+5. **故障验收**：在可控条件下使 AI 专用节点不可达，但保持客户端运行。测试关键 AI 请求是否失败，并从连接日志或网络抓包确定没有通过手机本机出口成功连接。随后恢复节点。仅看到 VPN 图标或「自动重连」不足以证明 Kill Switch；如果 iOS 上无法确认断线阻断，不能把当前分流配置视为零泄漏方案。
 
 ## Windows / v2rayN 实际验收
 
-1. 单节点版导入 `v2rayN_Johnshall_AI.json` 为**自定义路由规则数组**，选择实际期望的活动节点；本 JSON 不携带服务器信息，也不指定台湾 AI 节点。
+1. 单节点版导入 `v2rayN_Johnshall_AI.json` 为**自定义路由规则数组**，选择实际期望的活动节点；本 JSON 不携带服务器信息，也不指定 AI 专用节点。
 2. 检查 TUN 与系统代理捕获方式、DNS 与 IPv6，确认应用 / CLI / 子进程确实被路由。Windows 上的 `BitBrowser.exe` 进程匹配依赖实际内核及进程识别能力；不要添加通用 `chrome.exe`、`node.exe` 或 `firefox.exe`。
-3. 单节点版核对 `api.anthropic.com`、`claude.ai`、`chatgpt.com`、`api.openai.com` 的有效规则为 `proxy`；确认实际选中的代理出口，不要把 JSON 的 `proxy` 标签当成已经选择台湾 AI 节点的证明。
+3. 单节点版核对 `api.anthropic.com`、`claude.ai`、`chatgpt.com`、`api.openai.com` 的有效规则为 `proxy`；确认实际选中的代理出口，不要把 JSON 的 `proxy` 标签当成已经选择 AI 专用节点的证明。
 4. Claude Code 支持 `HTTP_PROXY` / `HTTPS_PROXY`，但**不直接支持 SOCKS 代理**。检查启动时的环境变量和 `NO_PROXY`；后台 agent 的代理环境应通过用户级或托管设置继承，而不能只依赖某次 shell 的临时变量。不要把密码写入仓库。参考 [Claude Code 官方网络配置](https://code.claude.com/docs/en/network-config)。
 5. **故障验收**：停用实际代理节点（保留 TUN / 进程捕获），核对关键 AI 请求不能回落到 Windows 本地直连；必要时在 Windows 防火墙设置按程序阻断直连，但先确认不会造成 v2rayN 内核路由环路或阻断代理本身。检查主进程、后台 agent、DNS 和 IPv6，避免只看浏览器出口检测网站。
+
+### 自定义域名验收
+
+在 [自定义清单](../config/custom-proxy.rules) 的两个区分别选择一个未被内置业务覆盖的主机。核对小火箭与 v2rayN 双节点分别命中自己的普通或 AI 节点备注，单节点均命中活动节点。同时检查同一根域下未填写的其他主机仍沿用原分流。若更换节点，只改对应的角色备注并重新导入。若命中情况与预期不同，检查广告、内置业务、BitBrowser 进程和 Actions 摘要中的跳过数。
 
 ### Windows 双节点额外验收
 
 1. 参照 [README](../README.md) 导入双节点版。选用与两条固定线路不同的活动节点，重载后检查生成的出站与路由。分别切换两次活动节点，用新连接验证 ChatGPT、Codex、Claude Code、Gemini、Voice 官方目的地址和 BitBrowser 域名始终使用 AI 出口。用普通浏览器验证 t.me 及 Gmail 仍遵循普通层，广告被拦截，回环和国内直连样本不变。
-2. 分别验证系统代理和 TUN。用 BitBrowser 专属进程和普通浏览器访问同一国内站点，结合进程名、命中规则与实际出口判断。进程版在成功识别进程时应走台湾，域名版应与普通浏览器一致。不能只看 IP 检测站，因为部分检测域名本身就在 BitBrowser 审核层。
+2. 分别验证系统代理和 TUN。用 BitBrowser 专属进程和普通浏览器访问同一国内站点，结合进程名、命中规则与实际出口判断。进程版在成功识别进程时应走 AI 专用节点，域名版应与普通浏览器一致。不能只看 IP 检测站，因为部分检测域名本身就在 BitBrowser 审核层。
 3. 在测试规则集配合模拟节点验证缺失、改名、重名、同名替换、切换不同核心及保持节点定义但断开服务器。观察警告与出口，出现活动节点回退时停止使用该绑定，修复备注或协议后重新加载。不要在故障试验时发送真实账号请求。
 
 ### 7.23.4 云端核验范围
 
 使用官方 Linux 包的 ServiceLib、临时 SQLite 节点库和本地 HTTP 规则地址调用 URL 导入，逐条核对标签并生成 Xray 和 sing-box 配置。用本机 SOCKS 测试端点检查 Xray 路由。缺失或改名会回退到活动代理，重名测试取首条，同名替换后会重绑。
 
-在隔离的 Linux 虚拟机运行 sing-box 1.13.21，使用本地 Hysteria2 与 VLESS WS TLS 测试服务标记两条线路。域名版分别以两节点为活动节点，通过普通 SOCKS、名为 BitBrowser.exe 的测试进程和 HTTP CONNECT 各发起 13 次请求，共 78 次。Google、Gmail、t.me、api.ipify.org 走西雅图，ChatGPT、Claude、Gemini、bitbrowser.cn、ip-api.com 和 Voice 样本 IP 的 TCP 连接走台湾。回环直连，ad.12306.cn 和 r.openai.com 均被拒绝。进程版对照中模拟 BitBrowser 访问 Google 走台湾。
+在隔离的 Linux 虚拟机运行 sing-box 1.13.21，使用本地 Hysteria2 与 VLESS WS TLS 测试服务标记两条线路。域名版分别以两节点为活动节点，通过普通 SOCKS、名为 BitBrowser.exe 的测试进程和 HTTP CONNECT 各发起 13 次请求，共 78 次。Google、Gmail、t.me、api.ipify.org 走普通代理节点，ChatGPT、Claude、Gemini、bitbrowser.cn、ip-api.com 和 Voice 样本 IP 的 TCP 连接走 AI 专用节点。回环直连，ad.12306.cn 和 r.openai.com 均被拒绝。进程版对照中模拟 BitBrowser 访问 Google 走 AI 专用节点。
 
 以上为本地线路标记。Windows GUI、真实 TUN、实际 BitBrowser 进程捕获、DNS、IPv6、UDP 语音、远端出口及断线防泄漏仍需实机验收。
 

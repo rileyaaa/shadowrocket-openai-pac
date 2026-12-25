@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import custom_routes
 from pathlib import Path
 import re
 import sys
@@ -243,6 +244,11 @@ def run(argv: list[str] | None = None) -> dict:
     ai = ai_services.collect(legacy.fetch, source_overrides=overrides)
     ai_services.validate_safety(ai['counts'], old)
     enhanced = insert_ai_rules(original, ai, settings['openai_node_name'])
+    requested = custom_routes.load(ROOT)
+    before, after = enhanced.split(JOHNSHALL_MARKER)
+    active = custom_routes.remaining(requested, custom_routes.shadow_matches(
+        before.split('[Rule]\n', 1)[1], after.split('[URL Rewrite]', 1)[0]))
+    enhanced = before + custom_routes.shadow_block(active, settings) + JOHNSHALL_MARKER + after
     if (len(enhanced.encode('utf-8')) < 1_000_000 or enhanced.count('[Rule]') != 1
             or not enhanced.rstrip().endswith(legacy.JOHNSHALL_FOOTER)):
         raise ValueError('Generated AI Shadowrocket configuration failed integrity checks')
@@ -256,7 +262,7 @@ def run(argv: list[str] | None = None) -> dict:
     upstream_integrity.validate_counts(outputs, old, legacy.DOMAIN_SOURCES, legacy.RULESET_SOURCES)
     outputs.update(ai['records'])
     state = {'schema_version': 2, 'sources': outputs, 'ai_counts': ai['counts'],
-             'statistics': stats,
+             'statistics': {**stats, **custom_routes.counts(requested, active)},
              'build_inputs_sha256': release_integrity.build_inputs_fingerprint('shadowrocket_ai'),
              'manual_ai_sha256': ai['manual_sha256'],
              'review_candidates': ai['review_candidates'],
@@ -277,7 +283,7 @@ def run(argv: list[str] | None = None) -> dict:
     review = review_meta['review']
     original_delta = review_meta['report']
     report = {'build_success': True, 'config_changed': changed,
-              'statistics': {**stats, **ai['counts'], 'conf_bytes': len(output_bytes)},
+              'statistics': {**state['statistics'], **ai['counts'], 'conf_bytes': len(output_bytes)},
               'source_count_deltas': upstream_integrity.count_deltas(outputs, old),
               'changed_sources': [k for k, value in outputs.items()
                                   if value != (old or {}).get('sources', {}).get(k)],

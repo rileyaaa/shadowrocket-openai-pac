@@ -8,24 +8,51 @@
 
 | 版本与订阅链接 | AI | BitBrowser 专属进程访问普通 Google | 普通浏览器访问 Google / Gmail |
 |---|---|---|---|
-| 1 · [Shadowrocket_Johnshall_AI.conf](https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/Shadowrocket_Johnshall_AI.conf) | 台湾 | 无 BitBrowser 专用规则 | 西雅图 |
+| 1 · [Shadowrocket_Johnshall_AI.conf](https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/Shadowrocket_Johnshall_AI.conf) | AI 专用节点 | 无 BitBrowser 专用规则 | 普通代理节点 |
 | 2 · [v2rayN_Johnshall_AI.json](https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_Johnshall_AI.json) 单节点 | 活动节点 | 活动节点 | 活动节点 |
-| 3 · [v2rayN_Johnshall_AI_Dual.json](https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_Johnshall_AI_Dual.json) 双节点进程版 | 台湾 | 识别到进程时走台湾 | 西雅图 |
-| 4 · [v2rayN_Johnshall_AI_Dual_Domain.json](https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_Johnshall_AI_Dual_Domain.json) 双节点域名版 | 台湾 | 西雅图 | 西雅图 |
+| 3 · [v2rayN_Johnshall_AI_Dual.json](https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_Johnshall_AI_Dual.json) 双节点进程版 | AI 专用节点 | 识别到进程时走 AI 专用节点 | 普通代理节点 |
+| 4 · [v2rayN_Johnshall_AI_Dual_Domain.json](https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_Johnshall_AI_Dual_Domain.json) 双节点域名版 | AI 专用节点 | 普通代理节点 | 普通代理节点 |
 
-- 第 4 版只去掉第 3 版的 BitBrowser 进程规则，保留所有域名、IP、顺序和出站。三份 v2rayN 都先保护本地与局域网，再拦截命中的广告和追踪。原 Johnshall Proxy 在双节点版走西雅图，DIRECT 和最终兜底走直连。第 3 版若进程匹配成功，普通国内站也可能走台湾。
-- **检测站可能让人误判出口。** 三份 v2rayN 都保留 [11 个已审核域名](data/bitbrowser_domains.txt)，包括官方三域和用户指定的八个服务。任何浏览器访问 `ip-api.com` 都会命中这一层，双节点版显示台湾。对照 `api.ipify.org`、`www.google.com` 和实际连接日志判断普通线路。详见[域名与广告核查](docs/routing-audit-2026-12-25.md)。
-- 小火箭在配置页用 URL 下载第 1 份并启用配置分流。核对 [节点设置](config/user-settings.json) 中的 `openai_node_name` 和 `johnshall_proxy_node_name`。两端当前默认台湾为 `Hinet🇹🇼台湾`，西雅图为 `RackNerd🇺🇸西雅图`。
+- 第 4 版只去掉第 3 版的 BitBrowser 进程规则，保留所有域名、IP、顺序和出站。三份 v2rayN 都先保护本地与局域网，再拦截命中的广告和追踪。原 Johnshall Proxy 在双节点版走普通代理节点，DIRECT 和最终兜底走直连。第 3 版若进程匹配成功，普通国内站也可能走 AI 专用节点。
+- **检测站可能让人误判出口。** 三份 v2rayN 都保留 [11 个已审核域名](data/bitbrowser_domains.txt)，包括官方三域和用户指定的八个服务。任何浏览器访问 `ip-api.com` 都会命中这一层，双节点版显示 AI 专用节点的出口。对照 `api.ipify.org`、`www.google.com` 和实际连接日志判断普通线路。详见[域名与广告核查](docs/routing-audit-2026-12-25.md)。
+- 小火箭在配置页用 URL 下载第 1 份并启用配置分流。核对 [节点设置](config/user-settings.json) 中的 `openai_node_name` 和 `johnshall_proxy_node_name`。
 - `main` 的[唯一工作流](.github/workflows/sync-upstream.yml)每天台北时间 **11:00（03:00 UTC）** 计划运行，也支持手动触发。GitHub 更新后，客户端需刷新自己的订阅。
+
+### 自定义域名与更换节点
+
+**要让一个网站强制走普通代理，直接在 [config/custom-proxy.rules](config/custom-proxy.rules) 末尾的 `[proxy]` 区追加域名。** 要走 AI 专用节点则写在 `[ai]` 区。两个区共用一个文件，默认不启用任何示例。以下仅演示格式。
+
+```ini
+[ai]
+api.example.com
+
+[proxy]
+www.example.com
+example.com
+```
+
+- 每行一个完整主机名，区段之前的域名默认归普通代理。只匹配填写的主机，根域、www 和其他子域分别填写。国际化域名用 Punycode。以 `#` 添加注释，删除或注释该行即可恢复原分流。
+- 同区重复自动去重。跨区重名、URL、端口、IP、本地保留域名、通配符或无效区名会阻止发布，保留旧版。仓库和订阅均可公开读取，不要填写私有信息或密钥。
+- 自定义域名优先于 Johnshall 普通代理、直连及最终兜底。原本地保护、广告拦截和专用业务规则优先。已命中这些业务域名或广告的条目跳过，Actions 摘要显示数量。第 2、3 版的 BitBrowser 进程优先级不变。第 1 版没有内置 BitBrowser 层。第 2 版两个区都用活动节点。
+- 修改后提交到 `main`，原工作流会自动校验和发布。刷新或替换客户端的路由订阅后生效。自定义域名独立于自动审核清单，移除时无需修改上游规则。
+
+**更换地区或改名只改 [config/user-settings.json](config/user-settings.json)**，不改域名文件。每个客户端使用自己的完整节点备注，两个角色的备注必须不同。
+
+| 固定角色 | 小火箭 | v2rayN 双节点 |
+|---|---|---|
+| `[proxy]` 普通代理 | `johnshall_proxy_node_name` | `v2rayn_proxy_node_name` |
+| `[ai]` AI 专用 | `openai_node_name` | `v2rayn_ai_node_name` |
+
+例如只更换电脑的 AI 节点，修改 `v2rayn_ai_node_name` 即可。原 AI 业务和自定义 `[ai]` 都会跟随。两端同时换节点则分别更新对应字段。
 
 ### v2rayN 双节点使用方法
 
-1. 在 v2rayN 内准备两个普通节点，逐字核对上表备注，包括旗帜、大小写和空格。检查所有分组，确保每个名称全局唯一。若要修改默认值，在 [节点设置](config/user-settings.json) 分别修改 `v2rayn_ai_node_name` 和 `v2rayn_proxy_node_name`，不要改小火箭的两个字段。这里只存备注，不填服务器地址、凭据或订阅链接。
+1. 在 v2rayN 内准备两个普通节点，逐字核对节点设置中的备注，包括旗帜、大小写和空格。检查所有分组，确保每个名称全局唯一。若要修改默认值，在 [节点设置](config/user-settings.json) 分别修改 `v2rayn_ai_node_name` 和 `v2rayn_proxy_node_name`，不要改小火箭的两个字段。这里只存备注，不填服务器地址、凭据或订阅链接。
 2. 在「设置 → 路由设置」中新建独立规则集，在 Url 栏填入上方双节点 Raw 地址，执行「从订阅 Url 中导入规则」。刷新已有规则集时选择替换，避免追加到旧 FINAL 后面。确认保存并选为活动路由。单节点版按同样步骤使用它自己的地址，三种路由只选一种，不要叠加。
-3. 检查 AI、BitBrowser 与原 Proxy 规则的出站。双节点版的 `outboundTag` 直接写完整备注，例如 `"outboundTag":"Hinet🇹🇼台湾"`。不要加 `remark:`，不要用 `proxy`、`direct`、`block` 作为节点名。`remarks` 中的 / proxy 仅记录原策略。三版都优先保护本地网络、拦截广告，保留原 DIRECT 与最终 direct。普通 Google 服务按 Johnshall 处理，已命中更高优先级的 BitBrowser 进程流量除外。
+3. 检查 AI、BitBrowser 与原 Proxy 规则的出站。双节点版的 `outboundTag` 直接写完整备注，例如 `"outboundTag":"我的 AI 节点"`。不要加 `remark:`，不要用 `proxy`、`direct`、`block` 作为节点名。`remarks` 中的 / proxy 仅记录原策略。三版都优先保护本地网络、拦截广告，保留原 DIRECT 与最终 direct。普通 Google 服务按 Johnshall 处理，已命中更高优先级的 BitBrowser 进程流量除外。
 4. 保存、重载核心并查看警告与连接日志。系统代理只能覆盖使用它的流量。需要按 BitBrowser 专属进程分流时，在 Windows 上启用 TUN 并按[验收清单](docs/ai-egress-validation.md)核对真实进程。每日更新后按需重新导入。
 
-**VLESS + Hysteria2**　在 7.23.4 中，西雅图 VLESS（WS + TLS）和台湾 Hysteria2 建议都选 `sing_box`，检查单节点 Core 覆盖设置，使用规则分流。这样切换活动节点仍使用同一种路由核心。路由 JSON 无法逐条指定不同核心。Xray 26.6.1 在此组合中拒绝启用了 `allowInsecure` 的出站，WS 弃用提示本身不会造成这次启动失败。优先使用可验证的服务端证书或经核实的证书固定值，跳过验证会失去对端身份保障。第 4 版不需要为识别进程开启 TUN，仍需保证请求交给核心且能识别目标域名。BitBrowser 自带的独立代理可能改变核心看到的目的地。
+**VLESS + Hysteria2**　在 7.23.4 中，普通代理节点 VLESS（WS + TLS）和 AI 专用节点 Hysteria2 建议都选 `sing_box`，检查单节点 Core 覆盖设置，使用规则分流。这样切换活动节点仍使用同一种路由核心。路由 JSON 无法逐条指定不同核心。Xray 26.6.1 在此组合中拒绝启用了 `allowInsecure` 的出站，WS 弃用提示本身不会造成这次启动失败。优先使用可验证的服务端证书或经核实的证书固定值，跳过验证会失去对端身份保障。第 4 版不需要为识别进程开启 TUN，仍需保证请求交给核心且能识别目标域名。BitBrowser 自带的独立代理可能改变核心看到的目的地。
 
 **7.23.4 的回退风险**　有效绑定下，切换兼容的活动节点不会替换两条固定出站。找不到备注、节点校验失败或协议不兼容时可能回退到当前 `proxy`，没有自动封锁保证。重名只取数据库首个匹配项，无确定排序。节点订阅更新后，改名可能失配，同名换服务器则会跟随新记录。每次更新节点、切换核心后都应复核。单纯网络断连与配置失配是两种故障，不能据此推断断线时会自动改走某条线路。未捕获流量及未匹配流量仍可能直连。
 
@@ -51,13 +78,7 @@
 
 以下保留最初 OpenAI 审查边界、保护策略和故障处理的历史依据；客户端文件、每日执行入口及安装操作均以上方最新「四份订阅」为准。
 
-请先在小火箭导入两个实际代理节点，路由模式选「配置」。本仓库不存储任何代理凭据。两个节点的完整备注名称只在 [`config/user-settings.json`](config/user-settings.json) 中维护：
-
-```json
-{"openai_node_name":"Hinet🇹🇼台湾","johnshall_proxy_node_name":"RackNerd🇺🇸西雅图"}
-```
-
-两个字段表示**分流用途**，不是国家：`openai_node_name` 是 OpenAI 专用出口，`johnshall_proxy_node_name` 是 Johnshall 原 `Proxy` 出口。当前小火箭使用台湾 AI 节点和西雅图普通节点；未来换节点，只需更新这两个值。修改 JSON 后会自动重建配置，**无需额外策略组**。
+小火箭导入两个节点后使用配置分流。沿用原字段 `openai_node_name` 表示全部 AI 专用出站，`johnshall_proxy_node_name` 表示普通代理出站。完整字段见上方「自定义域名与更换节点」。
 
 ## OpenAI 自动层与手工兜底层（原设计，沿用至今）
 
@@ -300,7 +321,7 @@ python -m unittest discover -s tests -p 'test_v2rayn*.py' -v
 
 ## Gemini + Claude 每日自动维护
 
-现只保留一份 Shadowrocket AI 订阅，覆盖 OpenAI、Gemini、Claude，三者使用 `config/user-settings.json` 中的 `openai_node_name`（当前 `Hinet🇹🇼台湾`）；Johnshall 普通 Proxy 仍使用 `johnshall_proxy_node_name`（当前 `RackNerd🇺🇸西雅图`）。`scripts/build.py` 仍作为共用库，不再执行其旧订阅发布入口。
+现只保留一份 Shadowrocket AI 订阅，覆盖 OpenAI、Gemini、Claude，三者使用 `config/user-settings.json` 中的 `openai_node_name`；Johnshall 普通 Proxy 仍使用 `johnshall_proxy_node_name`。`scripts/build.py` 仍作为共用库，不再执行其旧订阅发布入口。
 
 **Shadowrocket 全 AI 配置：**
 
@@ -308,7 +329,7 @@ python -m unittest discover -s tests -p 'test_v2rayn*.py' -v
 https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/Shadowrocket_Johnshall_AI.conf
 ```
 
-旧 OpenAI 专用订阅已停止维护并删除；要让 Gemini / Claude 也走台湾 AI 节点，Shadowrocket 请使用上方唯一的全 AI 配置地址。
+旧 OpenAI 专用订阅已停止维护并删除；要让 Gemini / Claude 也走 AI 专用节点，Shadowrocket 请使用上方唯一的全 AI 配置地址。
 
 **v2rayN 单节点路由订阅：**
 
@@ -327,7 +348,7 @@ v2rayN 单节点版没有绑定节点。OpenAI / Gemini / Claude / BitBrowser �
 
 Gemini 社区参考：v2fly `data/google-deepmind` 与 MetaCubeX `geo/geosite/google-gemini.list`；Claude：v2fly `data/anthropic` 与 MetaCubeX `geo/geosite/anthropic.list`。**MetaCubeX 主要是衍生格式，不能当作完全独立的域名归属证据。** 每次记录各来源 SHA-256、数量和变化，在新来源异常缩减、缺失、语法变化时保留上一版有效输出。生成文件由 Action 提交，不直接手改。
 
-`config/ai-services.rules` 只补充经过审查的独立 AI 主机。2026-11-23 起，Gemini 删除会被 Gmail / Google Play / 其他 Google 服务 / 普通网站共用的登录、字体、图片、通用 API/CDN 精确主机；将 `jnn-pa.googleapis.com`、`waa-pa.clients6.google.com` 以及已知被普通 Google Search 使用的 Geller/Proactive 后端交还 Johnshall 原有规则。官方「防火墙允许清单」不是「Gemini 专属流量清单」，Google 共享连接继续按 Johnshall 原始规则处理，即使 Gemini 页面本身走台湾 AI 节点，登录或静态资源也可能走不同出口。主要 Gemini、AI Studio、Code Assist API 仍由经过筛选的上游规则覆盖，实际覆盖情况要用客户端连接日志复核。Claude Code 的精确主机规则保持不变。新增不明域名仍只进入 `data/ai-review-queue.md` 待审，不自动代理。
+`config/ai-services.rules` 只补充经过审查的独立 AI 主机。2026-11-23 起，Gemini 删除会被 Gmail / Google Play / 其他 Google 服务 / 普通网站共用的登录、字体、图片、通用 API/CDN 精确主机；将 `jnn-pa.googleapis.com`、`waa-pa.clients6.google.com` 以及已知被普通 Google Search 使用的 Geller/Proactive 后端交还 Johnshall 原有规则。官方「防火墙允许清单」不是「Gemini 专属流量清单」，Google 共享连接继续按 Johnshall 原始规则处理，即使 Gemini 页面本身走 AI 专用节点，登录或静态资源也可能走不同出口。主要 Gemini、AI Studio、Code Assist API 仍由经过筛选的上游规则覆盖，实际覆盖情况要用客户端连接日志复核。Claude Code 的精确主机规则保持不变。新增不明域名仍只进入 `data/ai-review-queue.md` 待审，不自动代理。
 
 GitHub Actions 分别记录四份订阅的构建与发布状态；失败的一端保留有效旧版，有变化且通过校验的产物才提交。订阅无变化时不提交订阅文件，但审核快照或已送达回执仍可能单独更新。最终以一则 Telegram 报告汇总实际状态，完整记录见 Actions Summary。
 

@@ -34,10 +34,16 @@ class DomainTests(unittest.TestCase):
                      'chatgpt.com', 'api.anthropic.com', 'gemini.google.com'):
             self.assertEqual(routes.first_domain(layers, host), 'AI', host)
         self.assertEqual(routes.first_domain(layers, 'localhost'), 'direct')
-        overlay = [entry for entry in layers if entry[1] == 'AI']
+        # Check automatic approval scope independently of explicit user decisions.
+        custom_ai = {v[5:] for row in result if row['remarks'] == 'Custom AI / proxy'
+                     for v in row['domain']}
+        overlay = [(row['domain'], 'AI') for row in result
+                   if row['outboundTag'] == 'AI' and 'domain' in row
+                   and row['remarks'] != 'Custom AI / proxy']
         routes.require_isolation(overlay, [], routes.PROTECTED_HOSTS)
         for host in ('www.google.com', 'api.ipify.org', 'www.baidu.com', 'mail.google.com'):
-            self.assertNotEqual(routes.first_domain(layers, host), 'AI')
+            self.assertNotEqual(routes.first_domain(overlay, host), 'AI')
+            self.assertEqual(routes.first_domain(layers, host) == 'AI', host in custom_ai)
         self.assertEqual(result[-1], single[-1])
 
     def test_normal_services_and_shadow_do_not_inherit_browser_scope(self):

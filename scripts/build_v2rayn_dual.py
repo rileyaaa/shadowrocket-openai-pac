@@ -35,6 +35,8 @@ def bind(rows, names, *, domain_only=False):
         'OpenAI official Voice IPs', 'OpenAI reviewed and user extras',
         'Gemini approved rules', 'Claude approved rules')}
     policies['Johnshall original order'] = ordinary
+    policies['Custom ordinary'] = ordinary
+    policies['Custom AI'] = ai
     result = []
     for row in rows:
         if row['outboundTag'] == 'proxy':

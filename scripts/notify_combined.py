@@ -32,6 +32,14 @@ def read_json(path: str | None) -> dict | None:
     return doc if isinstance(doc, dict) else None
 
 
+def custom_summary(report):
+    stats = report.get('statistics', {})
+    if any(stats.get(k) for k in ('custom_proxy', 'custom_ai', 'custom_skipped')):
+        return (f"自定义域名：普通代理 {stats.get('custom_proxy', 0)}，AI {stats.get('custom_ai', 0)}，"
+                f"已有规则优先 {stats.get('custom_skipped', 0)}")
+    return ''
+
+
 def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
                  *, when: str, event: str, run_url: str,
                  official_docs: dict | None = None, limit=3900, compact=False) -> str:
@@ -133,6 +141,8 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
                     diffs.append(f'OpenAI 自动 +{len(added)}/-{len(removed)}')
                 if diffs:
                     lines.append(prefix + '变化：' + '；'.join(diffs))
+                if key in ('shadowrocket_ai', 'v2rayn') and custom_summary(report):
+                    lines.append(prefix + custom_summary(report))
                 if report.get('settings_changed'):
                     lines.append(prefix + '节点名称已更新')
             if success and report.get('review_decisions_changed'):
@@ -162,6 +172,8 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
         sources = report.get('changed_sources', [])
         lines.append('变化来源：' + (', '.join(original.NAMES.get(s, s) for s in sources) if sources else '无'))
         stats = report.get('statistics', {})
+        if custom_summary(report):
+            lines.append(custom_summary(report))
         deltas = report.get('source_count_deltas', {})
         if deltas:
             lines.append('来源规则增减：' + '；'.join(f'{original.NAMES.get(k, k)} {v:+d}' for k,v in sorted(deltas.items())))

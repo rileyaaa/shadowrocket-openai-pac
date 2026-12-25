@@ -30,9 +30,12 @@ class DualTests(unittest.TestCase):
         for original, row in zip(single, bound):
             tag = original['outboundTag']
             if tag == 'proxy':
-                tag = names[int(original['remarks'].startswith('Johnshall'))]
+                tag = names[int(original['remarks'].startswith(('Johnshall', 'Custom ordinary / ')))]
             self.assertEqual(row, dict(original, outboundTag=tag))
-            if tag == names[0]:
+            if original['remarks'].startswith('Custom '):
+                self.assertTrue(all(v.startswith('full:') for v in original['domain']))
+                self.assertEqual(tag, names[0] if original['remarks'] == 'Custom AI / proxy' else names[1])
+            elif tag == names[0]:
                 overlay.append((row.get('domain', []), tag))
         routes.require_hosts(overlay, names[0])
         routes.require_isolation(overlay, [], routes.PROTECTED_HOSTS)

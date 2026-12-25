@@ -7,6 +7,7 @@ from __future__ import annotations
 import fnmatch
 import ipaddress
 import json
+import custom_routes
 import re
 
 # Business-entry witnesses only: do not infer additional routing permissions
@@ -186,7 +187,7 @@ def reviewed_domain_sets(client, root, report):
     }
 
 
-def verify_shadow(text, settings, voice_rules, *, expected_domains=None, expected_layers=None):
+def verify_shadow(text, settings, voice_rules, *, expected_domains=None, expected_layers=None, custom=None):
     node = settings['openai_node_name']
     sections = re.split(r'(?m)^\[(Rule|URL Rewrite)\]\s*$', text)
     if len(sections) != 5:
@@ -197,7 +198,12 @@ def verify_shadow(text, settings, voice_rules, *, expected_domains=None, expecte
     marker = '# [3] Johnshall full original rules, Proxy mapped to exact configured node'
     if body.count(marker) != 1:
         raise ValueError('Invalid final Shadowrocket AI layer boundary')
-    dedicated_body = body.split(marker, 1)[0]
+    dedicated_body, ordinary = body.split(marker, 1)
+    business, _, _ = dedicated_body.partition(custom_routes.MARKER)
+    active = custom_routes.remaining(custom, custom_routes.shadow_matches(business, ordinary))
+    if dedicated_body != business + custom_routes.shadow_block(active, settings):
+        raise ValueError('Unexpected Shadowrocket custom domain bindings')
+    dedicated_body = business
     if expected_layers is not None:
         verify_shadow_layers(dedicated_body, expected_layers)
     dedicated = [x.strip().split(',') for x in dedicated_body.splitlines()
@@ -248,7 +254,7 @@ def require_route_shape(row, field):
         raise ValueError('Invalid matching values in final v2rayN ' + field + ' rule')
 
 
-def verify_v2(rules, voice_rules, processes, *, expected_domains=None):
+def verify_v2(rules, voice_rules, processes, *, expected_domains=None, custom=None):
     if (not isinstance(rules, list) or len(rules) < 3
             or not all(isinstance(row, dict) for row in rules)):
         raise ValueError('Invalid final v2rayN routing list')
@@ -261,6 +267,19 @@ def verify_v2(rules, voice_rules, processes, *, expected_domains=None):
         raise ValueError('Final v2rayN localhost protection changed')
     if rules[-1].get('port') != '0-65535' or rules[-1].get('outboundTag') != 'direct':
         raise ValueError('Final v2rayN fallback changed')
+    # Require the exact custom block immediately before the first ordinary rule.
+    end = next((i for i, r in enumerate(rules)
+                if str(r.get('remarks')).startswith('Johnshall original order / ')), len(rules))
+    start = end
+    while start and str(rules[start - 1].get('remarks')).startswith('Custom '):
+        start -= 1
+    active = custom_routes.remaining(custom, (x for row in rules[:start] for x in row.get('domain', [])))
+    for row in rules[start:end]:
+        require_route_shape(row, 'domain')
+    if (rules[start:end] != custom_routes.v2_rows(active)
+            or any(row.get('enabled') is not True for row in rules[start:end])):
+        raise ValueError('Unexpected v2rayN custom domain bindings')
+    rules = rules[:start] + rules[end:]
     ranks = ('Johnshall ads and tracking', 'BitBrowser verified process',
              'BitBrowser selected domains', 'OpenAI official Voice IPs',
              'OpenAI reviewed and user extras', 'Gemini approved rules',
@@ -336,6 +355,7 @@ def verify_v2(rules, voice_rules, processes, *, expected_domains=None):
 
 def verify_release_routes(client, root, state, report):
     expected = reviewed_domain_sets(client, root, report)
+    custom = custom_routes.load(root)
     if client == 'shadowrocket_ai':
         import build as legacy
         settings = legacy.load_settings(root / 'config/user-settings.json')
@@ -350,12 +370,12 @@ def verify_release_routes(client, root, state, report):
         layers = [voice, auto, manual, report['ai_approved_rules']['gemini'],
                   report['ai_approved_rules']['claude']]
         verify_shadow((root / 'Shadowrocket_Johnshall_AI.conf').read_text(encoding='utf-8'), settings, voice,
-                      expected_domains=expected, expected_layers=layers)
+                      expected_domains=expected, expected_layers=layers, custom=custom)
     else:
         from v2rayn_core import load_processes
         processes = load_processes((root / 'config/v2rayn/verified-processes.txt').read_text(encoding='utf-8'))
         verify_v2(json.loads((root / 'v2rayN_Johnshall_AI.json').read_text(encoding='utf-8')),
-                  state['voice_rules'], processes, expected_domains=expected)
+                  state['voice_rules'], processes, expected_domains=expected, custom=custom)
 
 
 def verify_dual(single, dual, names, *, domain_only=False):
@@ -373,7 +393,8 @@ def verify_dual(single, dual, names, *, domain_only=False):
     for index, (source, actual) in enumerate(zip(single, dual)):
         tag = source['outboundTag']
         if tag == 'proxy':
-            tag = ordinary if source['remarks'] == 'Johnshall original order / proxy' else ai
+            tag = ordinary if source['remarks'] in (
+                'Johnshall original order / proxy', 'Custom ordinary / proxy') else ai
             seen.add(tag)
         if (not isinstance(actual, dict) or actual.get('enabled') is not True
                 or actual != {**source, 'outboundTag': tag}):

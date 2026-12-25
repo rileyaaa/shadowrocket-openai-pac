@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import custom_routes
 import os
 from pathlib import Path
 import re
@@ -283,14 +284,17 @@ def run(argv: list[str] | None = None) -> dict:
              + core.compact(voice_entries, 'OpenAI official Voice IPs')
              + core.compact(openai_entries + extra, 'OpenAI reviewed and user extras')
              + core.compact(ai_entries['gemini'], 'Gemini approved rules')
-             + core.compact(ai_entries['claude'], 'Claude approved rules')
+             + core.compact(ai_entries['claude'], 'Claude approved rules'))
+    requested = custom_routes.load(ROOT)
+    active = custom_routes.remaining(requested, (x for row in rules for x in row.get('domain', [])))
+    rules += (custom_routes.v2_rows(active)
              + core.compact(ordinary, 'Johnshall original order')
              + [{'remarks': 'Johnshall FINAL direct', 'outboundTag': 'direct',
                  'port': '0-65535', 'enabled': True}])
     conflicts = routing_conflicts.detect(blocked, bit_entries + voice_entries + openai_entries + extra
                                          + ai_entries['gemini'] + ai_entries['claude'])
     voice_counts = legacy.voice_address_counts(voice)
-    original_stats = {**johnshall_stats, **voice_counts, 'voice_prefixes': len(voice),
+    original_stats = {**custom_routes.counts(requested, active), **johnshall_stats, **voice_counts, 'voice_prefixes': len(voice),
                       'auto_domains': len(auto), 'manual_domains': len(manual),
                       'openai_user_extras': len(extra),
                       'bitbrowser_domains': len(effective_bitbrowser),

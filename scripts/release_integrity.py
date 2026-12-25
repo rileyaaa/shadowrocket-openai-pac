@@ -15,7 +15,8 @@ DUAL_FILES = ('v2rayN_Johnshall_AI_Dual.json',)
 DOMAIN_FILES = ('v2rayN_Johnshall_AI_Dual_Domain.json',)
 FIXED_VARIANTS = {'v2rayn_dual': DUAL_FILES, 'v2rayn_domain': DOMAIN_FILES}
 RELEASE_FILES = {'shadowrocket_ai': SHADOW_AI_FILES, 'v2rayn': V2_FILES, **FIXED_VARIANTS}
-COMMON_INPUTS = ('scripts/build.py', 'scripts/v2rayn_core.py',
+COMMON_INPUTS = ('scripts/custom_routes.py', 'config/custom-proxy.rules',
+                 'scripts/build.py', 'scripts/v2rayn_core.py',
                  'scripts/ai_services.py', 'scripts/release_integrity.py',
                  'scripts/upstream_integrity.py', 'scripts/route_semantics.py',
                  'scripts/review_queue.py', 'config/review-decisions.json',
