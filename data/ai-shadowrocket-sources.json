@@ -7,7 +7,7 @@
     "gemini_metacubex": 61,
     "gemini_v2fly": 61
   },
-  "build_inputs_sha256": "f12df36f617f1db81ec4860c1c21d6ddd53f335664fd680702fe1eba695ea392",
+  "build_inputs_sha256": "83ec7accd0b054ae08a1553c30fcb60e8608d759a7a3c129082d25bd58ed3d6f",
   "legacy_state_sha256": "ce4d110c748f666f013254d8f15427a767111755553b332475fdc02880dc41fe",
   "manual_ai_sha256": "d11d66bb546994630908fe3cec70ad2abc709c7ce479692a2d3de651c5264860",
   "output_sha256": "7bbd8432b9e1bccb4a8480a062e28a1320b24b0ae6ca08e32319ef5b2cae1106",
@@ -248,6 +248,9 @@
     "auto_total_ip_and_domain_rules": 882,
     "automatic_openai_domains": 23,
     "cross_layer_duplicate_rules_retained": 22,
+    "custom_ai": 0,
+    "custom_proxy": 0,
+    "custom_skipped": 0,
     "embedded_ruleset_rules": 2,
     "excluded_shared_auto_domains": 28,
     "johnshall_lines": 90492,

@@ -7,7 +7,7 @@
     "gemini_metacubex": 61,
     "gemini_v2fly": 61
   },
-  "build_inputs_sha256": "5ba505b853f18d0fce443c929405244750f9e714110de99f3389263bfc98385e",
+  "build_inputs_sha256": "d71263b7971b8dc7a4f65451b6c7ece1e0206e8b005c4aead38a08824ba8e452",
   "inputs_sha256": {
     "ai_review_decisions": "7e56ebf013c654dde14cb3a81a1f9aa9deedf683f7595a25e5a08564d5dba77d",
     "bitbrowser": "2bd9ce38ec3bffbb047332b75ea75bbd09eb857937268ffaa3da2243d19caa29",
@@ -84,6 +84,9 @@
     "claude_domains": 22,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
+    "custom_ai": 0,
+    "custom_proxy": 0,
+    "custom_skipped": 0,
     "direct_rules": 6,
     "domain_rules": 90442,
     "external_lists_embedded": 1,
