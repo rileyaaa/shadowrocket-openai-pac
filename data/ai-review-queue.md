@@ -18,5 +18,3 @@
 | gemini | `DOMAIN-SUFFIX,antigravity.google.com` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-12-25 | 2027-06-25 |
 | gemini | `DOMAIN-SUFFIX,g.ai` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-12-25 | 2027-06-25 |
 | gemini | `DOMAIN-SUFFIX,gemma.ai` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-12-25 | 2027-06-25 |
-
-> 本次未刷新：shadowrocket_ai；保留其上次有效候选（如有）。
