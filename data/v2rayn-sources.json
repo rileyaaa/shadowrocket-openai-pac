@@ -4,10 +4,10 @@
     "claude_metacubex": 21,
     "claude_v2fly": 21,
     "gemini_domains": 61,
-    "gemini_metacubex": 58,
-    "gemini_v2fly": 58
+    "gemini_metacubex": 61,
+    "gemini_v2fly": 61
   },
-  "build_inputs_sha256": "b4140a89223a5642823884172df0482a7e5d2072fc992be4c79402180f3c017b",
+  "build_inputs_sha256": "cdec8af37b6d1af99e739be2169ae83232585e217c40a379a655daed41dea659",
   "inputs_sha256": {
     "ai_review_decisions": "b10e7e2d88509a7a2ce65e51b8b41db714c6f36c4bbcfe922a76a84b8f1d0a68",
     "bitbrowser": "2bd9ce38ec3bffbb047332b75ea75bbd09eb857937268ffaa3da2243d19caa29",
@@ -16,7 +16,7 @@
     "manual_openai": "eb79f1b71ca3d9eda483eac615bf7610d42d1ac802dd8057b19e588065f598f2",
     "verified_processes": "0c8e90d93dc0339dfe723ec971066236ba703a23b9532a5aa095ce08085c8413"
   },
-  "output_sha256": "b8247cf424652cc440f967eb79db8b26037abf378767f921277537ceedcc5394",
+  "output_sha256": "8233c27462ca4d583c15459914aa3ec740578d818602d65903cbeafefe1513dc",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
@@ -36,7 +36,7 @@
     },
     "claude_metacubex": {
       "rule_count": 21,
-      "sha256": "31ef22b857da25cdfb4080bde74a485fed52eccc6fc14311193f811945938d78",
+      "sha256": "30b6815eb5dfd7e6af11933a8612537a110a72cf5e0b281864ef73b88d93ee9d",
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.list"
     },
     "claude_v2fly": {
@@ -45,22 +45,22 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/anthropic"
     },
     "gemini_metacubex": {
-      "rule_count": 58,
-      "sha256": "e444b89cc9b7db9a29d57d4efc8c81c1720178847ff5060edfe53c6e02958edf",
+      "rule_count": 61,
+      "sha256": "bb7fed38606b00fbdd305cf6aec591efa9674dabef594ea591d8c7eca461f866",
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.list"
     },
     "gemini_v2fly": {
-      "rule_count": 58,
-      "sha256": "2d667663854873309c53c8ae6074994489e32df51661645c39563de4f7643ef0",
+      "rule_count": 61,
+      "sha256": "ba0590c877c0fbb518ee7e483a1276db376825640b163d81372f349733f5c915",
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "93f5dbe101d5adb166549d86fe67ebe4bd16f5fd5d5794f6e018a65d3c1a6d3d",
+      "sha256": "88e61c9e344d5c05f3448752d0e54c4b70ec717efffd3e24b210b7ef15a3cf57",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
       "rule_count": 29,
-      "sha256": "7fe182c9abc1bdc1e6214ae92a2c333aedf8053ef73c2962504a2e4b36404066",
+      "sha256": "6b1c73476cb00e9b972818cbb0d435bba623e0743f06066153a1e976d6c1444c",
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list"
     },
     "v2fly": {
@@ -74,33 +74,33 @@
     }
   },
   "statistics": {
-    "ai_review_candidates": 19,
+    "ai_review_candidates": 22,
     "auto_domains": 24,
     "bitbrowser_candidate_domains": 0,
     "bitbrowser_domains": 11,
     "bitbrowser_effective_domains": 11,
     "bitbrowser_input_domains": 11,
-    "block_rules": 59779,
+    "block_rules": 60132,
     "claude_domains": 20,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
     "direct_rules": 6,
-    "domain_rules": 90078,
+    "domain_rules": 90431,
     "external_lists_embedded": 1,
     "gemini_domains": 61,
-    "gemini_metacubex": 58,
-    "gemini_v2fly": 58,
+    "gemini_metacubex": 61,
+    "gemini_v2fly": 61,
     "ip_rules": 1021,
-    "johnshall_block_rules": 59779,
-    "johnshall_lines": 90139,
+    "johnshall_block_rules": 60132,
+    "johnshall_lines": 90492,
     "johnshall_proxy_rules": 30274,
-    "json_bytes": 2413653,
+    "json_bytes": 2423842,
     "manual_domains": 46,
     "official_bitbrowser_domains": 3,
     "openai_user_extras": 43,
     "process_rules": 1,
     "proxy_rules": 31316,
-    "routing_objects": 136,
+    "routing_objects": 137,
     "unparsed_community_rules_review_only": 3,
     "unsupported_rules": 0,
     "unverified_bitbrowser_domains": 0,

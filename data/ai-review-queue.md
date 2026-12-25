@@ -16,10 +16,13 @@
 | gemini | `DOMAIN,aicode.clients6.google.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
 | gemini | `DOMAIN,alkalicore-pa.clients.google.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
 | gemini | `DOMAIN,alkalimakersuite-pa.clients.google.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
+| gemini | `DOMAIN,alkalimakersuiteapplets.pa.clients.google.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
+| gemini | `DOMAIN,alkalimakersuiteapplets.pa.clients6.google.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
 | gemini | `DOMAIN,antigravity.static.usercontent.goog` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
+| gemini | `DOMAIN,geller-pa.googleapis.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
+| gemini | `DOMAIN,proactivebackend-pa.googleapis.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
 | gemini | `DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
+| gemini | `DOMAIN-SUFFIX,ai.dev` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
 | gemini | `DOMAIN-SUFFIX,antigravity.google.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
 | gemini | `DOMAIN-SUFFIX,g.ai` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
-| gemini | `DOMAIN-SUFFIX,geller-pa.googleapis.com` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-11-24 | 2027-05-24 |
 | gemini | `DOMAIN-SUFFIX,gemma.ai` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-11-24 | 2027-05-24 |
-| gemini | `DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-11-24 | 2027-05-24 |

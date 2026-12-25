@@ -132,6 +132,22 @@
         ]
       },
       {
+        "rule": "DOMAIN,alkalimakersuiteapplets.pa.clients.google.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
+        "rule": "DOMAIN,alkalimakersuiteapplets.pa.clients6.google.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
         "rule": "DOMAIN,antigravity.static.usercontent.goog",
         "service": "gemini",
         "sources": [
@@ -140,7 +156,31 @@
         ]
       },
       {
+        "rule": "DOMAIN,geller-pa.googleapis.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
+        "rule": "DOMAIN,proactivebackend-pa.googleapis.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
         "rule": "DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
+        "rule": "DOMAIN-SUFFIX,ai.dev",
         "service": "gemini",
         "sources": [
           "gemini_metacubex",
@@ -164,23 +204,7 @@
         ]
       },
       {
-        "rule": "DOMAIN-SUFFIX,geller-pa.googleapis.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
         "rule": "DOMAIN-SUFFIX,gemma.ai",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com",
         "service": "gemini",
         "sources": [
           "gemini_metacubex",
@@ -286,6 +310,22 @@
         ]
       },
       {
+        "rule": "DOMAIN,alkalimakersuiteapplets.pa.clients.google.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
+        "rule": "DOMAIN,alkalimakersuiteapplets.pa.clients6.google.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
         "rule": "DOMAIN,antigravity.static.usercontent.goog",
         "service": "gemini",
         "sources": [
@@ -294,7 +334,31 @@
         ]
       },
       {
+        "rule": "DOMAIN,geller-pa.googleapis.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
+        "rule": "DOMAIN,proactivebackend-pa.googleapis.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
         "rule": "DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
+        "rule": "DOMAIN-SUFFIX,ai.dev",
         "service": "gemini",
         "sources": [
           "gemini_metacubex",
@@ -318,23 +382,7 @@
         ]
       },
       {
-        "rule": "DOMAIN-SUFFIX,geller-pa.googleapis.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
         "rule": "DOMAIN-SUFFIX,gemma.ai",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com",
         "service": "gemini",
         "sources": [
           "gemini_metacubex",
