@@ -1,58 +1,5 @@
 {
-  "sent": {
-    "gemini|DOMAIN,aicode.clients.google.com": {
-      "cycle": "73e08120bb140135c1e1d19d953ee994c9e7bfdc7146c35b099328bc70cd8af8",
-      "notified_at": "2026-12-13"
-    },
-    "gemini|DOMAIN,aicode.clients6.google.com": {
-      "cycle": "95098bba197dd44c01df99f21f42bb75efe0a48e29331bb2ecaa90f2df2fff2e",
-      "notified_at": "2026-12-13"
-    },
-    "gemini|DOMAIN,alkalicore-pa.clients.google.com": {
-      "cycle": "8683bf20a0ffd5c215a0319915ac0e235c4627f7c3a7030620a40fe3510a2ace",
-      "notified_at": "2026-12-13"
-    },
-    "gemini|DOMAIN,alkalimakersuite-pa.clients.google.com": {
-      "cycle": "e6641f34acbe47b053e211c65282697595c0fc18575c31a2969d508e72623b61",
-      "notified_at": "2026-12-13"
-    },
-    "gemini|DOMAIN,alkalimakersuiteapplets.pa.clients.google.com": {
-      "cycle": "0013dcfe0c75363b7dd270e6778f80056607340e5ad37e380594aecfd474d582",
-      "notified_at": "2026-12-25"
-    },
-    "gemini|DOMAIN,alkalimakersuiteapplets.pa.clients6.google.com": {
-      "cycle": "3c61616391b5d16183ab9e34714d7207fe26d0dd9870d46d39ddf2ba7f0cfc5d",
-      "notified_at": "2026-12-25"
-    },
-    "gemini|DOMAIN,antigravity.static.usercontent.goog": {
-      "cycle": "31db1a8dc5fad09775a10a73072fa201a115c1a5ac1c0d3d21bd3ef3cdb664e7",
-      "notified_at": "2026-12-13"
-    },
-    "gemini|DOMAIN,geller-pa.googleapis.com": {
-      "cycle": "aa498c5d8105de9116942ff72cb31d09b02313666f9fe3b8505a3374c7a120ca",
-      "notified_at": "2026-12-25"
-    },
-    "gemini|DOMAIN,proactivebackend-pa.googleapis.com": {
-      "cycle": "ac37aa74e6b2b60db500e129e8dc899174af440dde8d6d78a484f8bf86d262c0",
-      "notified_at": "2026-12-25"
-    },
-    "gemini|DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com": {
-      "cycle": "4c7dcb3a016c66d1a63d3b58ba5b0dc52f88fc8759d495332957dca41c8efa65",
-      "notified_at": "2026-12-13"
-    },
-    "gemini|DOMAIN-SUFFIX,ai.dev": {
-      "cycle": "c0d9ca64f8d3a93ea0a9c6bc47f1aed36cf3444867b67c6f8d0f37f6581e40b0",
-      "notified_at": "2026-12-25"
-    },
-    "gemini|DOMAIN-SUFFIX,antigravity.google.com": {
-      "cycle": "d258ef1c51444e561cb768b0f9e044b5ad970e1eaa36da49b110962300964df5",
-      "notified_at": "2026-12-13"
-    },
-    "gemini|DOMAIN-SUFFIX,g.ai": {
-      "cycle": "393fa4e61f9db24d5ccdcac01dac343a0a81c0154432a1341c1824fc14820866",
-      "notified_at": "2026-12-15"
-    }
-  },
+  "sent": {},
   "snapshots": {
     "shadowrocket_ai": [
       {
@@ -120,62 +67,6 @@
         ]
       },
       {
-        "rule": "DOMAIN,aicode.clients.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,aicode.clients6.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,alkalicore-pa.clients.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,alkalimakersuite-pa.clients.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,alkalimakersuiteapplets.pa.clients.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,alkalimakersuiteapplets.pa.clients6.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,antigravity.static.usercontent.goog",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
         "rule": "DOMAIN,geller-pa.googleapis.com",
         "service": "gemini",
         "sources": [
@@ -185,14 +76,6 @@
       },
       {
         "rule": "DOMAIN,proactivebackend-pa.googleapis.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com",
         "service": "gemini",
         "sources": [
           "gemini_metacubex",
@@ -298,62 +181,6 @@
         ]
       },
       {
-        "rule": "DOMAIN,aicode.clients.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,aicode.clients6.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,alkalicore-pa.clients.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,alkalimakersuite-pa.clients.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,alkalimakersuiteapplets.pa.clients.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,alkalimakersuiteapplets.pa.clients6.google.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,antigravity.static.usercontent.goog",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
         "rule": "DOMAIN,geller-pa.googleapis.com",
         "service": "gemini",
         "sources": [
@@ -363,14 +190,6 @@
       },
       {
         "rule": "DOMAIN,proactivebackend-pa.googleapis.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com",
         "service": "gemini",
         "sources": [
           "gemini_metacubex",

@@ -1,21 +1,21 @@
 {
   "ai_counts": {
-    "claude_domains": 20,
+    "claude_domains": 22,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
-    "gemini_domains": 61,
+    "gemini_domains": 70,
     "gemini_metacubex": 61,
     "gemini_v2fly": 61
   },
-  "build_inputs_sha256": "3e932962d606fda5b27d707979e9d67e2776714c04df86ecd533bd80f8bff038",
-  "legacy_state_sha256": "11c945abe1048811283af4d30bf040346b64cedd359ed4c215405653bec5b313",
-  "manual_ai_sha256": "cf235ecbf69984f2113c245f8ce137e679c3931fcae645bff620088836c9b60a",
-  "output_sha256": "178bb47cee8282cfb3eeefd5131eeb73fd344daf168bf7e3da0726282f4f8dc5",
+  "build_inputs_sha256": "f12df36f617f1db81ec4860c1c21d6ddd53f335664fd680702fe1eba695ea392",
+  "legacy_state_sha256": "ce4d110c748f666f013254d8f15427a767111755553b332475fdc02880dc41fe",
+  "manual_ai_sha256": "d11d66bb546994630908fe3cec70ad2abc709c7ce479692a2d3de651c5264860",
+  "output_sha256": "7bbd8432b9e1bccb4a8480a062e28a1320b24b0ae6ca08e32319ef5b2cae1106",
   "review_candidates": [
     {
-      "reason": "可能用于 Anthropic 内部预览或测试（社区客户端记录出现 *.ant.dev），但现行官方 Claude Code 生产网络必需端点未列该后缀；不能把所有子域一概认作用户必需流量。保留观察，暂不进入 Claude 专用节点。",
-      "review_due_on": "2027-05-24",
-      "reviewed_at": "2026-11-24",
+      "reason": "社区条目未获官方生产网络表支持，未核实所有子域都是必需入口，拒绝整个后缀。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,ant.dev",
       "service": "claude",
       "sources": [
@@ -25,9 +25,9 @@
       "status": "cooling"
     },
     {
-      "reason": "社区来源与部分 Anthropic 自有网络解析信息提示关联，但共享地址不等于整个域及所有子域均为 Claude 正式业务入口。官方必需端点清单未列此后缀，暂不自动放行。",
-      "review_due_on": "2027-05-24",
-      "reviewed_at": "2026-11-24",
+      "reason": "团队域名不能证明是面向用户的登录或推理端点。官方登录、SSO 由 claude.com 和 claude.ai 覆盖。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,anthropic.team",
       "service": "claude",
       "sources": [
@@ -37,9 +37,9 @@
       "status": "cooling"
     },
     {
-      "reason": "当前部分解析记录指向 Anthropic 自有地址范围，但不能仅据 IP/名称推断所有子域是正式 Claude 服务。缺少必要功能与官方域名级证据，暂不放行后缀。",
-      "review_due_on": "2027-05-24",
-      "reviewed_at": "2026-11-24",
+      "reason": "根站跳转至 Google OAuth，社区列有开发环境用途，不能据此认定所有租户为 Claude 生产流量。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,antspace.dev",
       "service": "claude",
       "sources": [
@@ -49,9 +49,9 @@
       "status": "cooling"
     },
     {
-      "reason": "虽见 Anthropic 网络地址关联，也存在域名迁移演示用途的网页记录；未核实当前为 Claude 正式应用或所需 API 域名，暂不把整个后缀加入代理。",
-      "review_due_on": "2027-05-24",
-      "reviewed_at": "2026-11-24",
+      "reason": "未验证该后缀为正式 Claude API 或登录依赖。保留原策略，避免仅凭品牌字样授权。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,chatbotclaude.com",
       "service": "claude",
       "sources": [
@@ -61,9 +61,9 @@
       "status": "cooling"
     },
     {
-      "reason": "Anthropic 当前官方学院入口为 academy.claude.com，已由 claude.com 后缀规则覆盖。claudeacademy.com 曾有无关金融培训内容记录，且未有官方必需网络证明，暂不代理所有子域。",
-      "review_due_on": "2027-05-24",
-      "reviewed_at": "2026-11-24",
+      "reason": "根域和 www 现均 301 至 academy.claude.com，已分别批准精确入口。其余子域无充分证据，拒绝整域覆盖。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,claudeacademy.com",
       "service": "claude",
       "sources": [
@@ -73,9 +73,9 @@
       "status": "cooling"
     },
     {
-      "reason": "社区来源中出现此域，但官方 Claude Code 连接器入口为 mcp-proxy.anthropic.com，尚无可信证据表明此后缀整体是生产 MCP 必需目标。暂不放行，等待实际连接或官方说明。",
-      "review_due_on": "2027-05-24",
-      "reviewed_at": "2026-11-24",
+      "reason": "官方明确 mcp-proxy.anthropic.com 和 *.claudemcpcontent.com，均已覆盖。未证实还需本后缀。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,claudemcpclient.com",
       "service": "claude",
       "sources": [
@@ -85,9 +85,9 @@
       "status": "cooling"
     },
     {
-      "reason": "社区列表及 Anthropic 网络共享地址记录不能证明各子域的归属和必要用途；官方 Claude 网络表未列整个后缀，避免误收用户/第三方站点，暂不放行。",
-      "review_due_on": "2027-05-24",
-      "reviewed_at": "2026-11-24",
+      "reason": "根页仅见 Claudepages 字样。缺少全部子域为生产依赖的证据，不扩大至托管内容后缀。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,claudepages.dev",
       "service": "claude",
       "sources": [
@@ -97,9 +97,9 @@
       "status": "cooling"
     },
     {
-      "reason": "域名与 Anthropic 网络有解析关联，但未见官方产品文档证明所有子域均为 Claude 必需生产入口。保留人工复核，暂不扩大至后缀代理。",
-      "review_due_on": "2027-05-24",
-      "reviewed_at": "2026-11-24",
+      "reason": "当前未核实为生产应用或官方必需入口，社区列表不足以证明所有子域用途。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,claudestudio.com",
       "service": "claude",
       "sources": [
@@ -109,165 +109,69 @@
       "status": "cooling"
     },
     {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
-      "rule": "DOMAIN,aicode.clients.google.com",
-      "service": "gemini",
-      "sources": [
-        "gemini_metacubex",
-        "gemini_v2fly"
-      ],
-      "status": "pending"
-    },
-    {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
-      "rule": "DOMAIN,aicode.clients6.google.com",
-      "service": "gemini",
-      "sources": [
-        "gemini_metacubex",
-        "gemini_v2fly"
-      ],
-      "status": "pending"
-    },
-    {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
-      "rule": "DOMAIN,alkalicore-pa.clients.google.com",
-      "service": "gemini",
-      "sources": [
-        "gemini_metacubex",
-        "gemini_v2fly"
-      ],
-      "status": "pending"
-    },
-    {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
-      "rule": "DOMAIN,alkalimakersuite-pa.clients.google.com",
-      "service": "gemini",
-      "sources": [
-        "gemini_metacubex",
-        "gemini_v2fly"
-      ],
-      "status": "pending"
-    },
-    {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
-      "rule": "DOMAIN,alkalimakersuiteapplets.pa.clients.google.com",
-      "service": "gemini",
-      "sources": [
-        "gemini_metacubex",
-        "gemini_v2fly"
-      ],
-      "status": "pending"
-    },
-    {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
-      "rule": "DOMAIN,alkalimakersuiteapplets.pa.clients6.google.com",
-      "service": "gemini",
-      "sources": [
-        "gemini_metacubex",
-        "gemini_v2fly"
-      ],
-      "status": "pending"
-    },
-    {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
-      "rule": "DOMAIN,antigravity.static.usercontent.goog",
-      "service": "gemini",
-      "sources": [
-        "gemini_metacubex",
-        "gemini_v2fly"
-      ],
-      "status": "pending"
-    },
-    {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
+      "reason": "本轮上游改为精确主机。共享后台仍缺乏 Gemini 独占证据，保持普通代理。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN,geller-pa.googleapis.com",
       "service": "gemini",
       "sources": [
         "gemini_metacubex",
         "gemini_v2fly"
       ],
-      "status": "pending"
+      "status": "cooling"
     },
     {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
+      "reason": "本轮上游改为精确主机。继续保持上游分流，避免影响 Google 其他业务。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN,proactivebackend-pa.googleapis.com",
       "service": "gemini",
       "sources": [
         "gemini_metacubex",
         "gemini_v2fly"
       ],
-      "status": "pending"
+      "status": "cooling"
     },
     {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
-      "rule": "DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com",
-      "service": "gemini",
-      "sources": [
-        "gemini_metacubex",
-        "gemini_v2fly"
-      ],
-      "status": "pending"
-    },
-    {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
+      "reason": "只批准跳转 AI Studio 的 ai.dev 本身，无证据支持全部子域。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,ai.dev",
       "service": "gemini",
       "sources": [
         "gemini_metacubex",
         "gemini_v2fly"
       ],
-      "status": "pending"
+      "status": "cooling"
     },
     {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
+      "reason": "现有精确规则已覆盖产品入口。未证明其全部下级域名需同出口。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,antigravity.google.com",
       "service": "gemini",
       "sources": [
         "gemini_metacubex",
         "gemini_v2fly"
       ],
-      "status": "pending"
+      "status": "cooling"
     },
     {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
+      "reason": "根站实测跳转到 www.google.com/search 的 AI Mode。按 Google 搜索处理，不批准整个后缀。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,g.ai",
       "service": "gemini",
       "sources": [
         "gemini_metacubex",
         "gemini_v2fly"
       ],
-      "status": "pending"
+      "status": "cooling"
     },
     {
-      "reason": "2026-11-24 首次复核：Google 官方资料说明 Gemma 是独立的开放模型系列；公开 DNS/站点索引提示 gemma.ai 与其文档有关，但本站及官方仓库入口未能直接核实。未取得整个后缀属于 Gemini 生产必需流量的证据，暂不纳入 Gemini 专用节点，仍按原 Johnshall 路由；如有真实连接或官方证据提前复审。",
-      "review_due_on": "2027-05-24",
-      "reviewed_at": "2026-11-24",
+      "reason": "gemma.ai 当前展示 Google Gemma 开放模型文档，与 Gemini 在线推理入口有别。不提升整个后缀。",
+      "review_due_on": "2027-06-25",
+      "reviewed_at": "2026-12-25",
       "rule": "DOMAIN-SUFFIX,gemma.ai",
       "service": "gemini",
       "sources": [
@@ -278,11 +182,11 @@
     }
   ],
   "review_counts": {
-    "cooling": 9,
+    "cooling": 14,
     "due": 0,
-    "pending": 13
+    "pending": 0
   },
-  "review_decisions_sha256": "b10e7e2d88509a7a2ce65e51b8b41db714c6f36c4bbcfe922a76a84b8f1d0a68",
+  "review_decisions_sha256": "7e56ebf013c654dde14cb3a81a1f9aa9deedf683f7595a25e5a08564d5dba77d",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
