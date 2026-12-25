@@ -12,7 +12,9 @@ SHADOW_AI_FILES = ('Shadowrocket_Johnshall_AI.conf',
                    'data/sources.json')
 V2_FILES = ('v2rayN_Johnshall_AI.json', 'data/v2rayn-sources.json')
 DUAL_FILES = ('v2rayN_Johnshall_AI_Dual.json',)
-RELEASE_FILES = {'shadowrocket_ai': SHADOW_AI_FILES, 'v2rayn': V2_FILES, 'v2rayn_dual': DUAL_FILES}
+DOMAIN_FILES = ('v2rayN_Johnshall_AI_Dual_Domain.json',)
+FIXED_VARIANTS = {'v2rayn_dual': DUAL_FILES, 'v2rayn_domain': DOMAIN_FILES}
+RELEASE_FILES = {'shadowrocket_ai': SHADOW_AI_FILES, 'v2rayn': V2_FILES, **FIXED_VARIANTS}
 COMMON_INPUTS = ('scripts/build.py', 'scripts/v2rayn_core.py',
                  'scripts/ai_services.py', 'scripts/release_integrity.py',
                  'scripts/upstream_integrity.py', 'scripts/route_semantics.py',
@@ -20,7 +22,7 @@ COMMON_INPUTS = ('scripts/build.py', 'scripts/v2rayn_core.py',
                  'config/manual-openai.rules', 'config/ai-services.rules',
                  'config/ai-review-decisions.json')
 CLIENT_INPUTS = {
-    'v2rayn_dual': ('scripts/build_v2rayn_dual.py', 'config/user-settings.json'),
+    **{key: ('scripts/build_v2rayn_dual.py', 'config/user-settings.json') for key in FIXED_VARIANTS},
     'shadowrocket_ai': ('scripts/build_ai_shadowrocket.py', 'scripts/build_v2rayn.py',
                         'config/user-settings.json',
                         'config/reviewed-johnshall-ad-decrease.json',
@@ -40,6 +42,19 @@ def build_inputs_fingerprint(client: str, root: Path = ROOT) -> str:
     paths = COMMON_INPUTS + CLIENT_INPUTS[client]
     inputs = {p: digest(root / p) if (root / p).is_file() else None for p in paths}
     return hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+
+def fixed_stats(source_stats, rows, size, domain_only):
+    stats = {**source_stats, 'json_bytes': size}
+    if domain_only:
+        processes = [r for r in rows if 'process' in r]
+        count = sum(len(r['process']) for r in processes)
+        if not count or count != stats['process_rules']:
+            raise ValueError('Process count differs from verified v2rayN report')
+        stats['routing_objects'] -= len(processes)
+        stats['proxy_rules'] -= count
+        stats['process_rules'] = 0
+    return stats
+
 
 def valid_build_report(report) -> bool:
     return (isinstance(report, dict)
@@ -65,19 +80,21 @@ def validate_release(client: str, status: dict, root: Path = ROOT) -> dict:
             raise ValueError('Invalid artifact digest: ' + name)
         if digest(root / name) != manifest[name]:
             raise ValueError('Artifact digest mismatch: ' + name)
-    if client == 'v2rayn_dual':
+    if client in FIXED_VARIANTS:
         from build_v2rayn_dual import node_names
         from route_semantics import verify_dual
         if status.get('v2rayn', {}).get('exit_code') != 0:
             raise ValueError('Shared v2rayN build failed')
         source = validate_release('v2rayn', status, root)
         output = root / expected[0]
+        rows = json.loads((root / V2_FILES[0]).read_bytes())
+        domain_only = client == 'v2rayn_domain'
+        stats = fixed_stats(source['statistics'], rows, output.stat().st_size, domain_only)
         if (report.get('source_manifest') != source['artifact_sha256']
                 or report.get('build_inputs_sha256') != build_inputs_fingerprint(client, root)
-                or report['statistics'] != {**source['statistics'], 'json_bytes': output.stat().st_size}):
+                or report['statistics'] != stats):
             raise ValueError('Dual report does not match validated source or settings')
-        verify_dual(json.loads((root / V2_FILES[0]).read_bytes()),
-                    json.loads(output.read_bytes()), node_names(root))
+        verify_dual(rows, json.loads(output.read_bytes()), node_names(root), domain_only=domain_only)
         return report
     output, state_path = expected[:2]
     state = json.loads((root / state_path).read_text(encoding='utf-8'))

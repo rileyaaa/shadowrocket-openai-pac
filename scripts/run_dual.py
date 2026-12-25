@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run two independent upstream builds and an offline dual-node rendering."""
+"""Run two independent upstream builds and two offline dual-node renderings."""
 from __future__ import annotations
 import argparse
 import json
@@ -100,19 +100,21 @@ def main() -> int:
     args = p.parse_args()
     args.work_dir.mkdir(parents=True, exist_ok=True)
     v2_report = args.work_dir / 'v2rayn-report.json'
+    domain_report = args.work_dir / 'v2rayn-domain-report.json'
     dual_report = args.work_dir / 'v2rayn-dual-report.json'
     ai_report = args.work_dir / 'shadowrocket-ai-report.json'
     docs_report = args.work_dir / 'ai-docs-audit-report.json'
     status_path = args.work_dir / 'dual-status.json'
-    for path in (v2_report, dual_report, ai_report, docs_report, status_path):
+    for path in (v2_report, dual_report, domain_report, ai_report, docs_report, status_path):
         path.unlink(missing_ok=True)
-    # Even a stale-base retry fits inside the job budget: at most 4 × 90s + 30s for dual tests
-    # plus 2 × 180s for builds, 30s for rendering and 60s for the optional docs check.
+    # Even a stale-base retry fits inside the job budget: at most 4 × 90s + 2 × 30s for variant tests
+    # plus 2 × 180s for builds, 2 × 30s for rendering and 60s for the optional docs check.
     tests = {}
     status = {'tests': tests, 'reports': {'shadowrocket_ai': str(ai_report),
-              'v2rayn': str(v2_report), 'v2rayn_dual': str(dual_report), 'official_docs': str(docs_report)},
+              'v2rayn': str(v2_report), 'v2rayn_dual': str(dual_report),
+              'v2rayn_domain': str(domain_report), 'official_docs': str(docs_report)},
               'publish': {'success': False, 'state': 'pending'}}
-    for key in ('shadowrocket_ai', 'v2rayn', 'v2rayn_dual', 'official_docs'):
+    for key in ('shadowrocket_ai', 'v2rayn', 'v2rayn_dual', 'v2rayn_domain', 'official_docs'):
         status[key] = {'exit_code': 125, 'error': 'Not completed in this run'}
 
     def checkpoint():
@@ -123,7 +125,7 @@ def main() -> int:
     def regression(group):
         tests[group] = execute('Offline regression: ' + group,
                                [sys.executable, '-B', 'scripts/test_groups.py', group],
-                               regression=True, timeout=30 if group == 'v2rayn_dual' else 90)
+                               regression=True, timeout=30 if group in ('v2rayn_dual', 'v2rayn_domain') else 90)
         checkpoint()
 
     checkpoint()
@@ -141,16 +143,20 @@ def main() -> int:
             status[key] = execute('Independent build: ' + key,
                                   [sys.executable, 'scripts/' + script, '--report-file', str(report)], timeout=180)
         checkpoint()
-    regression('v2rayn_dual')
-    if status['v2rayn']['exit_code']:
-        status['v2rayn_dual'] = {'exit_code': 1, 'error': 'Shared v2rayN build failed'}
-    elif tests['v2rayn_dual']['exit_code']:
-        status['v2rayn_dual'] = tests['v2rayn_dual']
-    else:
-        status['v2rayn_dual'] = execute('Offline dual rendering',
-            [sys.executable, 'scripts/build_v2rayn_dual.py', '--source-report', str(v2_report),
-             '--report-file', str(dual_report)], timeout=30)
-    checkpoint()
+    for key, label, report, flags in (
+        ('v2rayn_dual', 'Offline dual rendering', dual_report, []),
+        ('v2rayn_domain', 'Offline domain rendering', domain_report, ['--domain-only']),
+    ):
+        regression(key)
+        if status['v2rayn']['exit_code']:
+            status[key] = {'exit_code': 1, 'error': 'Shared v2rayN build failed'}
+        elif tests[key]['exit_code']:
+            status[key] = tests[key]
+        else:
+            status[key] = execute(label,
+                [sys.executable, 'scripts/build_v2rayn_dual.py', '--source-report', str(v2_report),
+                 '--report-file', str(report), *flags], timeout=30)
+        checkpoint()
     regression('docs')
     if tests['docs']['exit_code']:
         status['official_docs'] = {'exit_code': tests['docs']['exit_code'],
@@ -161,7 +167,7 @@ def main() -> int:
              '--shadow-report', str(ai_report), '--v2-report', str(v2_report)], timeout=60)
     checkpoint()
     print(f'Build status: Shadowrocket AI={status["shadowrocket_ai"]["exit_code"]}, '
-          f'v2rayN={status["v2rayn"]["exit_code"]}, dual={status["v2rayn_dual"]["exit_code"]}; saved {status_path}')
+          f'v2rayN={status["v2rayn"]["exit_code"]}, dual={status["v2rayn_dual"]["exit_code"]}, domain={status["v2rayn_domain"]["exit_code"]}; saved {status_path}')
     return 0  # Publish & notification still run; final checker propagates failures.
 
 

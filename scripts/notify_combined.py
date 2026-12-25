@@ -50,6 +50,11 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
         dual = read_json(status.get('reports', {}).get('v2rayn_dual'))
         valid['v2rayn_dual'] = (status.get('v2rayn_dual', {}).get('exit_code') == 0
                                 and valid_build_report(dual))
+    has_domain = 'v2rayn_domain' in status or 'v2rayn_domain' in status.get('reports', {})
+    if has_domain:
+        domain = read_json(status.get('reports', {}).get('v2rayn_domain'))
+        valid['v2rayn_domain'] = (status.get('v2rayn_domain', {}).get('exit_code') == 0
+                                  and valid_build_report(domain))
     review_errors = any(status.get(k) for k in ('openai_review_error', 'ai_review_error', 'routing_review_error'))
     docs_error = status.get('official_docs', {}).get('exit_code', 0) != 0
     complete = all(valid.values()) and published and not review_errors
@@ -81,6 +86,12 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
         client_names['v2rayn'] = 'v2rayN 单节点'
         sections[1] = ('v2rayn', '💻 v2rayN 单节点', v2)
         sections.append(('v2rayn_dual', '💻 v2rayN 双节点', dual))
+    if has_domain:
+        client_names['v2rayn_domain'] = 'v2rayN 双节点域名版'
+        client_names['v2rayn_dual'] = 'v2rayN 双节点进程版'
+        sections = [(k, '💻 ' + client_names[k] if k == 'v2rayn_dual' else t, r)
+                    for k, t, r in sections]
+        sections.append(('v2rayn_domain', '💻 ' + client_names['v2rayn_domain'], domain))
     results = []
     for key, title, report in sections:
         build = status.get(key, {})
@@ -188,7 +199,7 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
                 if type(stats.get(prop)) is int:
                     diff = report.get('stat_deltas', {}).get(prop)
                     lines.append(f'{label}：{stats[prop]}' + (f' ({diff:+d})' if type(diff) is int and diff else ''))
-            if stats.get('process_rules', 0) == 0:
+            if key != 'v2rayn_domain' and stats.get('process_rules', 0) == 0:
                 lines.append('⚠️ 未配置经确认的进程路径')
     if compact:
         pos = lines.index('') + 1
@@ -320,7 +331,7 @@ def fit_message(details, alerts, run_url, limit=3900):
     # Preserve the header and every alert-category summary first. Examples
     # are already present in the full Actions summary.
     end = max([5] + [i + 1 for i, line in enumerate(details)
-                     if line.startswith(('Shadowrocket：', 'v2rayN：', 'v2rayN 单节点：', 'v2rayN 双节点：'))])
+                     if line.startswith(('Shadowrocket：', 'v2rayN：', 'v2rayN 单节点：', 'v2rayN 双节点'))])
     header = details[:end]
     remaining = details[end:]
     alert_lines = list(alerts)
@@ -352,6 +363,7 @@ def main() -> int:
     args = p.parse_args()
     status = read_json(str(args.status_file)) or {
         'shadowrocket_ai': {'exit_code': -1, 'error': 'Build status file missing'},
+        'v2rayn_domain': {'exit_code': -1, 'error': 'Build status file missing'},
         'v2rayn_dual': {'exit_code': -1, 'error': 'Build status file missing'},
         'v2rayn': {'exit_code': -1, 'error': 'Build status file missing'},
         'publish': {'success': False, 'state': 'not-run'}}

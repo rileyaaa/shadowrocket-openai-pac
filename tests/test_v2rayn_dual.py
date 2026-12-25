@@ -75,11 +75,12 @@ class DualTests(unittest.TestCase):
             with patch.object(run_dual, 'execute', side_effect=execute) as calls, \
                  patch.object(sys, 'argv', ['run', '--work-dir', tmp]):
                 run_dual.main()
-            cmds = [c.args[1][1] for c in calls.call_args_list]
+            cmds = [c.args[1][1] for c in calls.call_args_list if '--domain-only' not in c.args[1]]
+            self.assertEqual(sum('--domain-only' in c.args[1] for c in calls.call_args_list), 1)
             for script in ('build_ai_shadowrocket', 'build_v2rayn', 'build_v2rayn_dual'):
                 self.assertEqual(cmds.count('scripts/' + script + '.py'), 1)
             status = json.loads((Path(tmp) / 'dual-status.json').read_text())
-            self.assertEqual([status[k]['exit_code'] for k in ri.RELEASE_FILES], [0, 0, 1])
+            self.assertEqual([status[k]['exit_code'] for k in ri.RELEASE_FILES], [0, 0, 1, 0])
 
     def test_first_release_replay_failure_corruption_and_stale(self):
         f = fixtures.ReleaseEndToEndTests()
@@ -112,7 +113,8 @@ class DualTests(unittest.TestCase):
 
         first, _ = build_three('first')
         published = f.publish(first)
-        for files in ri.RELEASE_FILES.values():
+        # Existing three-report snapshots must still publish after migration.
+        for files in (ri.SHADOW_AI_FILES, ri.V2_FILES, ri.DUAL_FILES):
             self.assertIn(files[0], published['publish']['changed_files'])
         saved = f.remote_text(name)
         message = f.notify(first)

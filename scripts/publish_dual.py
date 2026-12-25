@@ -89,7 +89,7 @@ def publish(path: Path) -> None:
             try:
                 report = validate_release(key, status)
                 # One v2rayN observation for both renderings and all receipts.
-                if key != 'v2rayn_dual':
+                if key in ('shadowrocket_ai', 'v2rayn'):
                     verified_reports[key] = report
             except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                 status[key] = {'exit_code': 1, 'error': 'Release verification failed: ' + str(exc)}
@@ -233,7 +233,11 @@ def check(path: Path) -> int:
         return 1
     status = json.loads(path.read_text(encoding='utf-8'))
     # Legacy two-client summaries predate the dual report. Current runs always declare it.
-    clients = RELEASE_FILES if 'v2rayn_dual' in status or 'reports' in status else ('shadowrocket_ai', 'v2rayn')
+    clients = ['shadowrocket_ai', 'v2rayn']
+    if 'v2rayn_dual' in status or 'reports' in status:
+        clients.append('v2rayn_dual')
+    if 'v2rayn_domain' in status or 'v2rayn_domain' in status.get('reports', {}) or 'v2rayn_domain' in status.get('tests', {}):
+        clients.append('v2rayn_domain')
     failed = [key for key in clients
               if status.get(key, {}).get('exit_code') != 0]
     if not status.get('publish', {}).get('success'):

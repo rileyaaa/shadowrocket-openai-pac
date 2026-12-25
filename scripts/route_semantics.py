@@ -12,6 +12,8 @@ import re
 # Business-entry witnesses only: do not infer additional routing permissions
 # from this list. Shared login/payment/CDN targets are not automatically AI-only.
 CORE_HOSTS = ('chatgpt.com', 'api.openai.com', 'auth.openai.com',
+              'chatgpt.site', 'auth0.openai.com', 'cdn.platform.openai.com',
+              'sso.claude.com', 'mcp-proxy.anthropic.com', 'files.frame.claudeusercontent.com',
               'ws.chatgpt.com', 'cdn.oaistatic.com', 'files.oaiusercontent.com',
               'sora.com', 'gemini.google.com', 'generativelanguage.googleapis.com',
               'aistudio.google.com', 'ai.studio', 'cloudaicompanion.googleapis.com',
@@ -22,6 +24,12 @@ CORE_HOSTS = ('chatgpt.com', 'api.openai.com', 'auth.openai.com',
 # sibling/label-boundary cases. These must never hit an AI/BitBrowser domain
 # overlay, even if Johnshall would independently choose the same proxy tag.
 PROTECTED_HOSTS = (
+    'google.com', 'googleapis.com', 'gstatic.com', 'googleusercontent.com',
+    'www.googleapis.com', 'apis.google.com', 'content-autofill.googleapis.com',
+    'maps.gstatic.com', 'optimizationguide-pa.googleapis.com', 'www.gstatic.com',
+    'github.com', 'api.github.com', 'raw.githubusercontent.com', 'registry.npmjs.org',
+    'hcaptcha.com', 'www.hcaptcha.com', 'bitbrowser.com', 'api.ipify.org',
+    'www.baidu.com', 'www.qq.com', 'www.taobao.com', 't.me', 'www.facebook.com',
     'www.google.com', 'mail.google.com', 'accounts.google.com',
     'drive.google.com', 'docs.google.com', 'calendar.google.com',
     'play.google.com', 'maps.googleapis.com', 'www.youtube.com',
@@ -45,7 +53,9 @@ PROTECTED_HOSTS = (
 # exceptions. Do not silently remove them, or allow them to leak into SR.
 SHADOW_ONLY_PROTECTED = ('api.statsig.com', 'events.statsigapi.net',
                          'featuregates.org', 'featureassets.org', 'prodregistryv2.org',
-                         'browser-intake-datadoghq.com', 'ip-api.com', 'todetect.net')
+                         'browser-intake-datadoghq.com', 'ip-api.com', 'todetect.net',
+                         'bitbrowser.cn', 'bitbrowser.net', 'bitbrowser.ru', 'todetect.cn',
+                         'ip123.in', 'ip234.in', 'chuhai2345.com', 'lumtest.com', 'brdtest.com')
 
 def domain_match(value, host):
     kind, _, pattern = value.partition(':')
@@ -342,8 +352,14 @@ def verify_release_routes(client, root, state, report):
                   state['voice_rules'], processes, expected_domains=expected)
 
 
-def verify_dual(single, dual, names):
+def verify_dual(single, dual, names, *, domain_only=False):
     """Compare every field against the verified source, including order and enabled."""
+    if domain_only:
+        removed = [r for r in single if 'process' in r]
+        if not removed or any(r['remarks'] != 'BitBrowser verified process / proxy'
+                              or r['outboundTag'] != 'proxy' for r in removed):
+            raise ValueError('Unexpected process scope in domain-only source')
+        single = [r for r in single if 'process' not in r]
     if not isinstance(dual, list) or len(single) != len(dual):
         raise ValueError('Dual routing object count mismatch')
     ai, ordinary = names
