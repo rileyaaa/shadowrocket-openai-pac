@@ -7,7 +7,7 @@
     "gemini_metacubex": 61,
     "gemini_v2fly": 61
   },
-  "build_inputs_sha256": "9a3aadd287d7d0dbcd6086dedda5df4e9d0e7d0ebca09412d3cb524f3aabd0e2",
+  "build_inputs_sha256": "3e932962d606fda5b27d707979e9d67e2776714c04df86ecd533bd80f8bff038",
   "legacy_state_sha256": "11c945abe1048811283af4d30bf040346b64cedd359ed4c215405653bec5b313",
   "manual_ai_sha256": "cf235ecbf69984f2113c245f8ce137e679c3931fcae645bff620088836c9b60a",
   "output_sha256": "178bb47cee8282cfb3eeefd5131eeb73fd344daf168bf7e3da0726282f4f8dc5",
