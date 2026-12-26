@@ -206,9 +206,9 @@ def run(argv: list[str] | None = None):
     state_bytes=(json.dumps(data,ensure_ascii=False,indent=2,sort_keys=True)+'\n').encode()
     if comparisons or not REVIEW.exists():
         previous_review = REVIEW.read_text(encoding='utf-8') if REVIEW.exists() else (
-            '# Gemini / Claude 官方網路文件變更待審\n\n'
+            '# Gemini / Claude 官方网络文档变更记录\n\n'
             '此處保留歷次尚未清理的觀察紀錄；任何候選都不會自動加入代理。\n')
-        date_stamp = datetime.now(ZoneInfo('Asia/Taipei')).strftime('%Y-%m-%d')
+        date_stamp = on.isoformat()
         lines = [f'## {date_stamp} — 官方文件變更', '']
         for item in comparisons:
             lines += [f"### {item['service']} — {item['source']}"]

@@ -337,9 +337,11 @@ def validate_safety(current: dict, previous: dict | None) -> None:
 
 
 def render_review_queue(data: dict) -> str:
-    rows = ['# Gemini / Claude 上游待审核及到期复审', '',
-            '候选未自动放行。拒绝决策写入 `config/ai-review-decisions.json`，默认六个月复审；'
-            '到期仅提醒，不自动批准。', '',
+    statuses = [item['status'] for item in data['review_candidates']]
+    rows = ['# Gemini / Claude 上游审核记录', '',
+            f"待审核 {statuses.count('pending')} 条，已到期 {statuses.count('due')} 条，"
+            f"已拒绝且未到期 {statuses.count('cooling')} 条，等待旧端更新 {statuses.count('deployment_pending')} 条。", '',
+            '拒绝决策及复审周期见 `config/ai-review-decisions.json`。到期仅提醒，不自动批准。', '',
             '| 服务 | 候选规则 | 来源 | 状态 | 上次审核 | 到期复审 |',
             '|---|---|---|---|---|---|']
     labels = {'pending': '待审核', 'cooling': '已拒绝，复审未到期', 'due': '到期复审（未放行）', 'deployment_pending': '已审核覆盖，等待旧客户端更新'}

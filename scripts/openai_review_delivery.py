@@ -59,13 +59,17 @@ def merge(snapshots, reports, root=ROOT, *, on=None):
             observed.setdefault(rule, set()).add(key)
     excluded = {rule: sorted(src) for rule, src in excluded.items()}
     manual = legacy.parse_manual(root / 'config/manual-openai.rules')
-    covered = []
+    covered = {}
     for rule in excluded:
         current = observed[rule].intersection(fresh)
-        if covers(manual, rule) or (
-                current and all(covers(updated[c]['common_rules'], rule) for c in current)
-        ) or (not current and any(covers(updated[c]['common_rules'], rule) for c in fresh)):
-            covered.append(rule)
+        manual_match = legacy.covering_approval_for_rejection(rule, manual)
+        if manual_match:
+            covered[rule] = manual_match
+            continue
+        matches = [legacy.covering_approval_for_rejection(rule, updated[c]['common_rules'])
+                   for c in fresh if not current or c in current]
+        if (current and all(matches)) or (not current and any(matches)):
+            covered[rule] = ' / '.join(dict.fromkeys(filter(None, matches)))
     previous = sorted({rule for row in snapshots.values() for rule in row['excluded']})
     # 'covered' holds candidate verdicts, not policy rules. A verdict on a
     # parent from one client must not cover another client's pending child.
@@ -74,6 +78,8 @@ def merge(snapshots, reports, root=ROOT, *, on=None):
     deployment = []
     for item in review['entries']:
         rule = item['rule']
+        if item['status'] == 'covered':
+            item['covered_by'] = covered[rule]
         item['client_coverage'] = {}
         for client in CLIENTS:
             row = updated.get(client)
@@ -84,7 +90,7 @@ def merge(snapshots, reports, root=ROOT, *, on=None):
             elif covers(row['client_only_rules'], rule):
                 label = '客户端专属例外覆盖（不等于共用批准）'
             elif rule in row['excluded']:
-                label = '未由专用规则覆盖'
+                label = '未由专用规则覆盖（按审核决定保留）' if item['status'] == 'cooling' else '未由专用规则覆盖'
             else:
                 label = '本来源快照无此候选'
             if client not in fresh:

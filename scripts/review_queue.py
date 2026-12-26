@@ -231,7 +231,10 @@ def acknowledge(report: dict, path: Path, on: date | None = None) -> None:
 def render_queue(review: dict) -> str:
     def cell(value):
         return html.escape(str(value)).replace("|", "&#124;").replace("`", "&#96;").replace("\n", " ")
-    rows = ["# 上游人工审核清单", "", "本文件自动生成，请修改 `config/review-decisions.json` 记录人工不通过结果。",
+    counts = review["counts"]
+    rows = ["# OpenAI 上游审核记录", "",
+            f"待人工审核 {counts['pending']} 条，已到期 {counts['due']} 条，已拒绝且未到期 {counts['cooling']} 条。", "",
+            "本文件自动生成，请修改 `config/review-decisions.json` 记录人工不通过结果。",
             "到期仅提醒重新审核，不会自动放行；首次送达失败会重试。",
             f"默认 {review['default_review_months']} 个日历月复审；到期后未处理，每 {review['reminder_interval_days']} 天提醒一次。",
             "已覆盖规则免重复审核；社区 IP/ASN 仅留档，Voice 目的 IP 仅采用官方 JSON。", ""]

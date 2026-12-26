@@ -7,97 +7,97 @@
       "service": "claude",
       "rule": "DOMAIN-SUFFIX,ant.dev",
       "reason": "社区条目未获官方生产网络表支持，未核实所有子域都是必需入口，拒绝整个后缀。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "claude",
       "rule": "DOMAIN-SUFFIX,anthropic.team",
       "reason": "团队域名不能证明是面向用户的登录或推理端点。官方登录、SSO 由 claude.com 和 claude.ai 覆盖。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "claude",
       "rule": "DOMAIN-SUFFIX,antspace.dev",
       "reason": "根站跳转至 Google OAuth，社区列有开发环境用途，不能据此认定所有租户为 Claude 生产流量。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "claude",
       "rule": "DOMAIN-SUFFIX,chatbotclaude.com",
       "reason": "未验证该后缀为正式 Claude API 或登录依赖。保留原策略，避免仅凭品牌字样授权。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "claude",
       "rule": "DOMAIN-SUFFIX,claudeacademy.com",
       "reason": "根域和 www 现均 301 至 academy.claude.com，已分别批准精确入口。其余子域无充分证据，拒绝整域覆盖。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "claude",
       "rule": "DOMAIN-SUFFIX,claudemcpclient.com",
       "reason": "官方明确 mcp-proxy.anthropic.com 和 *.claudemcpcontent.com，均已覆盖。未证实还需本后缀。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "claude",
       "rule": "DOMAIN-SUFFIX,claudepages.dev",
       "reason": "根页仅见 Claudepages 字样。缺少全部子域为生产依赖的证据，不扩大至托管内容后缀。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "claude",
       "rule": "DOMAIN-SUFFIX,claudestudio.com",
       "reason": "当前未核实为生产应用或官方必需入口，社区列表不足以证明所有子域用途。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "gemini",
       "rule": "DOMAIN-SUFFIX,geller-pa.googleapis.com",
       "reason": "Geller 后端未证明为 Gemini 独占，避免影响 Google 其他应用。维持上游普通代理。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "gemini",
       "rule": "DOMAIN-SUFFIX,gemma.ai",
       "reason": "gemma.ai 当前展示 Google Gemma 开放模型文档，与 Gemini 在线推理入口有别。不提升整个后缀。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "gemini",
       "rule": "DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com",
       "reason": "Google 辅助后台服务，未证实需要与 Gemini 同出口，不提升到 AI 层。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "gemini",
       "rule": "DOMAIN,geller-pa.googleapis.com",
       "reason": "本轮上游改为精确主机。共享后台仍缺乏 Gemini 独占证据，保持普通代理。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "gemini",
       "rule": "DOMAIN,proactivebackend-pa.googleapis.com",
       "reason": "本轮上游改为精确主机。继续保持上游分流，避免影响 Google 其他业务。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "gemini",
       "rule": "DOMAIN-SUFFIX,ai.dev",
       "reason": "只批准跳转 AI Studio 的 ai.dev 本身，无证据支持全部子域。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "gemini",
       "rule": "DOMAIN-SUFFIX,antigravity.google.com",
       "reason": "现有精确规则已覆盖产品入口。未证明其全部下级域名需同出口。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     },
     {
       "service": "gemini",
       "rule": "DOMAIN-SUFFIX,g.ai",
       "reason": "根站实测跳转到 www.google.com/search 的 AI Mode。按 Google 搜索处理，不批准整个后缀。",
-      "reviewed_at": "2026-12-25"
+      "reviewed_at": "2026-12-26"
     }
   ]
 }

@@ -73,6 +73,16 @@ class OpenAIReviewDeliveryTests(unittest.TestCase):
                 self.assertEqual(result['counts']['pending'], 1)
                 self.assertIn('客户端专属例外覆盖', result['entries'][0]['client_coverage']['v2rayn'])
 
+    def test_display_actual_covering_suffix_without_granting_extra_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            review.write_json(root / 'config/review-decisions.json', review.default_policy())
+            parent, child = 'DOMAIN-SUFFIX,example.test', 'DOMAIN,api.example.test'
+            with patch.object(delivery.legacy, 'parse_manual', return_value=[]):
+                _, report, _ = delivery.merge({}, {'v2rayn': observation(child, [parent])}, root)
+            self.assertEqual(report['entries'][0]['covered_by'], parent)
+            self.assertIn('待人工审核 0 条，已到期 0 条', review.render_queue(report))
+
     def test_parent_covered_in_one_client_does_not_hide_other_clients_candidate(self):
         parent, child = 'DOMAIN-SUFFIX,example.test', 'DOMAIN,api.example.test'
         with tempfile.TemporaryDirectory() as tmp:

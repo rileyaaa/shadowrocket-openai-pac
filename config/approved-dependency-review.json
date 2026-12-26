@@ -8,7 +8,7 @@
         "DOMAIN-SUFFIX,host.livekit.cloud",
         "DOMAIN-SUFFIX,turn.livekit.cloud"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://docs.livekit.io/deploy/admin/firewall/ ; config/manual-openai.rules",
       "note": "官方防火墙说明与现有来源均指向共享实时通信设施。保留已批准的两个后缀，禁止扩展至全部 livekit.cloud，其他租户仍可能同路。"
     },
@@ -20,7 +20,7 @@
         "DOMAIN-SUFFIX,intercom.io",
         "DOMAIN-SUFFIX,intercomcdn.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps",
       "note": "官方仍列三个通配项。保留已批的邮件和支持链例外，跨租户风险仍在，未追加其他供应商后缀。"
     },
@@ -37,7 +37,7 @@
         "DOMAIN,setup.workos.com",
         "DOMAIN,workos.imgix.net"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps",
       "note": "八个精确主机均与本轮官方清单相符。Cloudflare 验证也见于 Claude 登录链。保持精确主机范围，不推断全部流量均为 AI。"
     },
@@ -47,7 +47,7 @@
       "rules": [
         "DOMAIN,frontend-apps-multi-region.workos.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "config/manual-openai.rules ; scripts/build.py OFFICIAL_CHATGPT_SHARED_RULES ; https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps",
       "note": "本次官方清单已明确列出 frontend-apps-multi-region.workos.com。维持精确匹配，不批准 workos.com 整域。"
     },
@@ -60,7 +60,7 @@
         "DOMAIN,o33249.ingest.us.sentry.io",
         "DOMAIN,rum.browser-intake-datadoghq.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps ; https://github.com/openai/codex/blob/main/codex-rs/feedback/src/lib.rs",
       "note": "保留官方列明的两个 Sentry 项和 RUM，以及已有 Codex 区域项。属于精确例外，未授权整个监控平台。"
     },
@@ -83,7 +83,7 @@
         "DOMAIN,openai-photobooth-demo.vercel.app",
         "DOMAIN,openai-realtime-solar-system-demo.vercel.app"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "config/manual-openai.rules ; scripts/build.py OPENAI_SPECIFIC_HOSTS / SUFFIXES / WILDCARDS ; data/openai-review-snapshots.json",
       "note": "逐条核对供应商租户名、手工兜底和来源。保留已审批的静态资源、验证、演示及 WebPubSub 模式，不放宽到 CDN 父域。未对每个历史资源做在线登录验证。"
     },
@@ -128,7 +128,7 @@
         "DOMAIN,ai.google",
         "DOMAIN,ai.google.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings ; https://docs.cloud.google.com/gemini/docs/codeassist/set-up-gemini ; https://docs.cloud.google.com/gemini/enterprise/docs/release-notes ; config/ai-services.rules",
       "note": "对照 Google 防火墙、Code Assist 说明、v2fly 和现有手工规则。保留原有产品主机，普通 Google API、登录、图片和字体维持原策略。新增条目独立登记。"
     },
@@ -141,7 +141,7 @@
         "DOMAIN,o1158394.ingest.us.sentry.io",
         "DOMAIN,browser-intake-us5-datadoghq.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://code.claude.com/docs/en/network-config ; config/ai-services.rules ; scripts/ai_services.py",
       "note": "官方明确两项 Datadog 为可选遥测。保留已有两个精确遥测、一个 CDN 和一个 Sentry 例外，不扩大到共享父域。"
     },
@@ -156,7 +156,7 @@
         "domain:prodregistryv2.org",
         "full:browser-intake-datadoghq.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "config/v2rayn/openai-extra.rules ; https://docs.statsig.com/infrastructure/statsig_domains ; https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps",
       "note": "五个 Statsig 后缀具有跨应用影响，裸域 Datadog 也缺少共用批准。根据用户保留 v2rayN 特批的要求维持，不推广到小火箭。不能认定所有命中均为 OpenAI。"
     },
@@ -173,7 +173,7 @@
         "lumtest.com",
         "brdtest.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "data/bitbrowser_domains.txt ; https://ip-api.com/docs ; config/v2rayn/verified-processes.txt",
       "note": "八个用户指定服务维持不变。检测站在普通浏览器也会命中，不据此判断整机出口。未加入其他检测服务。"
     },
@@ -183,7 +183,7 @@
       "rules": [
         "DOMAIN,o207216.ingest.us.sentry.io"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps ; https://www.sentry.help/en/articles/13964441-what-is-a-sentry-dsn ; https://sentry.io/changelog/ingestion-ip-addresses-are-changing/ ; https://github.com/v2fly/domain-list-community/pull/4358",
       "note": "官方列非区域 Sentry 主机，社区列同组织 US 接收端。保留既有精确例外，不推定其他区域或租户也需要同出口。"
     },
@@ -201,7 +201,7 @@
         "DOMAIN,antigravity.static.usercontent.goog",
         "DOMAIN,webchannel-alkalimakersuite-pa.clients.google.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://ai.dev/ ; https://aistudio.google.com/ ; https://github.com/v2fly/domain-list-community/pull/4444 ; https://github.com/v2fly/domain-list-community/pull/4536 ; https://github.com/v2fly/domain-list-community/pull/4542",
       "note": "ai.dev 跳转和 Applets clients6 已核对产品页面。其他为社区记录的同产品接口与静态主机，依赖上游继续提供，仅准精确匹配。"
     },
@@ -212,7 +212,7 @@
         "DOMAIN,claudeacademy.com",
         "DOMAIN,www.claudeacademy.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://claudeacademy.com/ ; https://www.claudeacademy.com/ ; https://academy.claude.com/",
       "note": "两个入口均 301 至官方学院，防止初始请求直连。拒绝整域的记录继续生效。"
     },
@@ -224,7 +224,7 @@
         "bitbrowser.net",
         "bitbrowser.ru"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://www.bitbrowser.cn/blog/_gftz_btllqyhqzy__",
       "note": "保留公告三域，不增加 bitbrowser.com，不应用于 Shadowrocket。"
     },
@@ -234,7 +234,7 @@
       "rules": [
         "BitBrowser.exe"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "config/v2rayn/verified-processes.txt ; https://doc.tkrmw.com/matrix/bitbrowser.html",
       "note": "仅保留第 2、3 版既有专属进程，不匹配通用浏览器。未获得 Windows TUN 实机新证据。"
     },
@@ -257,7 +257,7 @@
         "DOMAIN-SUFFIX,searchgpt.com",
         "DOMAIN-SUFFIX,sora.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "config/manual-openai.rules ; https://github.com/v2fly/domain-list-community/blob/master/data/openai",
       "note": "核对现有入口、Voice 通信租户、演示与检索站。chatgpt.site 和 crixet.com 关联官方页面，searchgpt.com 跳转 ChatGPT；不增加品牌关键词。"
     },
@@ -291,7 +291,7 @@
         "DOMAIN-SUFFIX,opal.google.com",
         "DOMAIN-SUFFIX,stitch.withgoogle.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://github.com/v2fly/domain-list-community/blob/master/data/google-deepmind ; config/ai-services.rules",
       "note": "保留已批产品后缀。Labs、DeepMind 等仍可能包含展示内容，未扩大至 Google 父域。"
     },
@@ -316,7 +316,7 @@
         "DOMAIN-SUFFIX,claudemcpcontent.com",
         "DOMAIN-SUFFIX,claudeusercontent.com"
       ],
-      "reviewed_at": "2026-12-25",
+      "reviewed_at": "2026-12-26",
       "evidence": "https://code.claude.com/docs/en/network-config ; config/ai-services.rules",
       "note": "保留 API、登录、内容、下载和连接器等既有覆盖。claude.new 和 clau.de 跳转官方应用。历史品牌后缀不作为新相似域名的授权依据。"
     }

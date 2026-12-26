@@ -168,7 +168,7 @@ class AIInputTests(unittest.TestCase):
         self.assertFalse(any('cloudflare.com' in v for v in data['rules']['gemini']))
         self.assertTrue(any('cloudflare.com' in q['rule'] for q in data['review_candidates']))
         self.assertTrue(any('sentry.io' in q['rule'] for q in data['review_candidates']))
-        self.assertIn('待审核',ai.render_review_queue(data))
+        self.assertIn('待审核 2 条，已到期 0 条', ai.render_review_queue(data))
 
     def test_manual_approval_coverage_not_just_overlap(self):
         self.assertTrue(ai.approved_rule_covers('DOMAIN,x.example', 'DOMAIN,x.example'))
