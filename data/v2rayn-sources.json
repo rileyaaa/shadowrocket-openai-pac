@@ -7,7 +7,7 @@
     "gemini_metacubex": 61,
     "gemini_v2fly": 61
   },
-  "build_inputs_sha256": "41d99b2833f24c5aa6fdfd03cd5bb78281a4d45e510254273837ca11b98cb061",
+  "build_inputs_sha256": "fdfd4436a49d38d17ce20c4356750b0e7770c835333680637e04dd04ac13992c",
   "inputs_sha256": {
     "ai_review_decisions": "7e56ebf013c654dde14cb3a81a1f9aa9deedf683f7595a25e5a08564d5dba77d",
     "bitbrowser": "2bd9ce38ec3bffbb047332b75ea75bbd09eb857937268ffaa3da2243d19caa29",
@@ -16,7 +16,7 @@
     "manual_openai": "eb79f1b71ca3d9eda483eac615bf7610d42d1ac802dd8057b19e588065f598f2",
     "verified_processes": "0c8e90d93dc0339dfe723ec971066236ba703a23b9532a5aa095ce08085c8413"
   },
-  "output_sha256": "2c026451e1c589610af0d68afc7b7fe9f8f00991b57ac769c8664664a32a8dd8",
+  "output_sha256": "8c190d8d9b164acf7f4b4c66e54166e4ddf5ddff3fed622e1b54dddbba3992c3",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
@@ -55,7 +55,7 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "88e61c9e344d5c05f3448752d0e54c4b70ec717efffd3e24b210b7ef15a3cf57",
+      "sha256": "556322c8d5d44f714d7badf8a15bd5fdfa8a011ee2408f28830634627cbc8aa8",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -80,7 +80,7 @@
     "bitbrowser_domains": 11,
     "bitbrowser_effective_domains": 11,
     "bitbrowser_input_domains": 11,
-    "block_rules": 60132,
+    "block_rules": 60486,
     "claude_domains": 22,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
@@ -88,21 +88,21 @@
     "custom_proxy": 0,
     "custom_skipped": 0,
     "direct_rules": 6,
-    "domain_rules": 90442,
+    "domain_rules": 90797,
     "external_lists_embedded": 1,
     "gemini_domains": 70,
     "gemini_metacubex": 61,
     "gemini_v2fly": 61,
     "ip_rules": 1021,
-    "johnshall_block_rules": 60132,
-    "johnshall_lines": 90492,
-    "johnshall_proxy_rules": 30274,
-    "json_bytes": 2424270,
+    "johnshall_block_rules": 60486,
+    "johnshall_lines": 90847,
+    "johnshall_proxy_rules": 30275,
+    "json_bytes": 2434423,
     "manual_domains": 46,
     "official_bitbrowser_domains": 3,
     "openai_user_extras": 43,
     "process_rules": 1,
-    "proxy_rules": 31327,
+    "proxy_rules": 31328,
     "routing_objects": 137,
     "unparsed_community_rules_review_only": 3,
     "unsupported_rules": 0,
