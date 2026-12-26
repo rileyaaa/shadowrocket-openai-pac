@@ -27,7 +27,7 @@ AI 规则覆盖 OpenAI、ChatGPT、Codex、官方 Voice 目的 IP，以及已审
 
 ## 更换节点
 
-只修改 [config/user-settings.json](config/user-settings.json) 中对应客户端的备注。换地区时无需改域名规则。公开仓库只填备注，不填服务器地址、密码或订阅密钥。
+在 [config/user-settings.json](config/user-settings.json) 中直接替换对应字段的值，每个字段只写一次。换地区时无需改域名规则。只填节点备注，不填服务器地址、密码或订阅密钥。
 
 | 节点角色 | Shadowrocket | v2rayN 双节点 |
 |---|---|---|

@@ -137,6 +137,17 @@ class MaintenanceNotificationTests(unittest.TestCase):
             self.assertIn(value,msg)
         self.assertLess(len(msg),1000)
 
+    def test_fixed_renderings_report_shared_upstream_changes(self):
+        report = dict(build_success=True, config_changed=True, statistics={'domain_rules': 12})
+        source = dict(report, changed_sources=['voice'], source_count_deltas={'voice': 2})
+        keys = ('shadowrocket_ai', 'v2rayn', 'v2rayn_dual', 'v2rayn_domain')
+        status = {key: {'exit_code': 0} for key in keys}
+        status['publish'] = dict(success=True, state='published')
+        with patch.object(notify, 'read_json', return_value=report):
+            msg = notify.emit_message(status, report, source, when='now', event='push', run_url='')
+        self.assertEqual(msg.count('上游变化来源：OpenAI Voice'), 3)
+        self.assertEqual(msg.count('来源规则增减：OpenAI Voice +2'), 3)
+
     def test_dependency_group_classification(self):
         self.assertEqual(test_groups.group_for('test_shared_publication.SafetyTests.test_no_change_no_commit'), 'shared')
         self.assertEqual(test_groups.group_for('test_release_remediation.PublishedBaselineTests.test_shadow_v2_auxiliary_tamper_is_detected'), 'shadowrocket')

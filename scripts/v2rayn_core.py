@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections import Counter
 from pathlib import PureWindowsPath
+import hashlib
 import ipaddress
 import json
 import re
@@ -248,6 +249,12 @@ def validate_rules(rules: list[dict], stats: dict) -> dict:
             'ip_rules': counters['ip'], 'process_rules': counters['process'],
             'proxy_rules': counters['proxy'], 'direct_rules': counters['direct'],
             'block_rules': counters['block'], **stats}
+
+
+def johnshall_digest(blocked, ordinary):
+    """Bind the parsed upstream matches and policies before row compaction."""
+    payload = json.dumps([blocked, ordinary], separators=(',', ':')).encode()
+    return hashlib.sha256(payload).hexdigest()
 
 
 def json_bytes(rules: list[dict]) -> bytes:

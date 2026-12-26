@@ -72,6 +72,24 @@ class DualTests(unittest.TestCase):
             p.write_text(json.dumps(config), encoding='utf-8-sig')
             self.assertEqual(dual.node_names(root), ('AI 🇹🇼', 'Node'))
 
+    def test_duplicate_remark_keys_block_only_the_affected_client(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            p = root / 'config/user-settings.json'
+            p.parent.mkdir()
+            cfg = dict(openai_node_name='SR1', johnshall_proxy_node_name='SR2',
+                       v2rayn_ai_node_name='PC1', v2rayn_proxy_node_name='PC2')
+            for key in cfg:
+                p.write_text(json.dumps(cfg)[:-1] + ', "' + key + '": "other"}', encoding='utf-8')
+                if key.startswith('v2rayn_'):
+                    self.assertEqual(build.load_settings(p)['openai_node_name'], 'SR1')
+                    with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                        dual.node_names(root)
+                else:
+                    self.assertEqual(dual.node_names(root), ('PC1', 'PC2'))
+                    with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                        build.load_settings(p)
+
     def test_dispatch_one_upstream_build_and_isolated_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             def execute(label, command, **kwargs):

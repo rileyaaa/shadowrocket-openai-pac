@@ -193,6 +193,29 @@ class ReleaseEndToEndTests(unittest.TestCase):
     def receipts(self,path,ok=True):
         return self.command(sys.executable,'-B','scripts/persist_receipts.py','--status-file',str(path),ok=ok)
 
+    def test_johnshall_policy_and_order_survive_final_rendering(self):
+        import route_semantics as routes
+        import release_integrity as release
+        reports = self.read_json(self.build_pair('ordinary-order'))['reports']
+        for key in ('shadowrocket_ai', 'v2rayn'):
+            name, state_name = release.RELEASE_FILES[key][:2]
+            target = self.work / name
+            state = self.read_json(self.work / state_name)
+            report = self.read_json(Path(reports[key]))
+            routes.verify_release_routes(key, self.work, state, report)
+            if key == 'shadowrocket_ai':
+                old = target.read_text()
+                changed = old.replace('proxy1.example,Fixture Ordinary', 'proxy1.example,DIRECT')
+                self.assertNotEqual(old, changed)
+                target.write_text(changed)
+            else:
+                rows = self.read_json(target)
+                row = next(r for r in rows if r['remarks'] == 'Johnshall original order / proxy')
+                row['domain'][:2] = reversed(row['domain'][:2])
+                self.write_json(target, rows)
+            with self.assertRaisesRegex(ValueError, 'Johnshall'):
+                routes.verify_release_routes(key, self.work, state, report)
+
     def test_shadow_snapshot_must_match_upstream_even_if_in_report_manifest(self):
         import hashlib
         path = self.build_pair('snapshot-source-binding')

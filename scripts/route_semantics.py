@@ -5,6 +5,7 @@ client capture and rewrite/MITM behavior require real client testing.
 """
 from __future__ import annotations
 import fnmatch
+import hashlib
 import ipaddress
 import json
 import custom_routes
@@ -369,13 +370,37 @@ def verify_release_routes(client, root, state, report):
             legacy.parse_manual(root / 'config/manual-openai.rules'))
         layers = [voice, auto, manual, report['ai_approved_rules']['gemini'],
                   report['ai_approved_rules']['claude']]
-        verify_shadow((root / 'Shadowrocket_Johnshall_AI.conf').read_text(encoding='utf-8'), settings, voice,
-                      expected_domains=expected, expected_layers=layers, custom=custom)
+        from build_ai_shadowrocket import JOHNSHALL_MARKER
+        text = (root / 'Shadowrocket_Johnshall_AI.conf').read_text(encoding='utf-8')
+        verify_shadow(text, settings, voice, expected_domains=expected, expected_layers=layers, custom=custom)
+        tail = text.partition(JOHNSHALL_MARKER)[2]
+        if not tail or hashlib.sha256(tail.encode()).hexdigest() != report.get('johnshall_sha256'):
+            raise ValueError('Shadowrocket Johnshall rules or rewrite section changed after mapping')
     else:
         from v2rayn_core import load_processes
         processes = load_processes((root / 'config/v2rayn/verified-processes.txt').read_text(encoding='utf-8'))
-        verify_v2(json.loads((root / 'v2rayN_Johnshall_AI.json').read_text(encoding='utf-8')),
-                  state['voice_rules'], processes, expected_domains=expected, custom=custom)
+        rows = json.loads((root / 'v2rayN_Johnshall_AI.json').read_bytes())
+        verify_v2(rows, state['voice_rules'], processes, expected_domains=expected, custom=custom)
+        verify_johnshall_rows(rows, report.get('johnshall_sha256'))
+
+
+def verify_johnshall_rows(rows, expected):
+    # Reconstruct both ordered streams from the serialized rules, independently
+    # of the compactor. Equal counts alone miss a policy swap or reordered row.
+    from v2rayn_core import johnshall_digest
+    blocked, ordinary = [], []
+    for row in rows:
+        layer = row.get('remarks', '').partition(' / ')[0]
+        if layer == 'Johnshall ads and tracking':
+            entries = blocked
+        elif layer == 'Johnshall original order':
+            entries = ordinary
+        else:
+            continue
+        field = 'domain' if 'domain' in row else 'ip'
+        entries.extend((field, value, row['outboundTag']) for value in row[field])
+    if johnshall_digest(blocked, ordinary) != expected:
+        raise ValueError('v2rayN Johnshall matches, policies or order differ from source')
 
 
 def verify_dual(single, dual, names, *, domain_only=False):

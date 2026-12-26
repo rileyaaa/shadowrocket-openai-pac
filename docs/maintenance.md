@@ -46,7 +46,7 @@
 python -m unittest discover -s tests -v
 ```
 
-[构建入口](../scripts/run_dual.py) 分开维护 [Shadowrocket 基线](../data/ai-shadowrocket-sources.json) 和 [v2rayN 基线](../data/v2rayn-sources.json)。两份双节点版复用单节点构建结果。检查来源 SHA-256、数量、Voice IP、匹配顺序与出站后，[发布脚本](../scripts/publish_dual.py) 合并推送通过校验的变更。某一版失败时保留该版旧文件。若构建期间主分支更新，工作流会重新拉取并重建一次。
+[构建入口](../scripts/run_dual.py) 分开维护 [Shadowrocket 基线](../data/ai-shadowrocket-sources.json) 和 [v2rayN 基线](../data/v2rayn-sources.json)。两份双节点版复用单节点构建结果。检查来源 SHA-256、数量、Voice IP、匹配顺序与出站后，[发布脚本](../scripts/publish_dual.py) 合并推送通过校验的变更。双节点版的上游变化沿用本次单节点构建记录。仅改节点备注时，即使上游没有变化，订阅也可能更新。单节点构建或发布校验失败时，三份 v2rayN 订阅都保留旧版。若仅某个双节点版本渲染失败，则只有该版保留旧文件。若构建期间主分支更新，工作流会重新拉取并重建一次。
 
 在 GitHub 仓库的 Settings → Secrets and variables → Actions 配置 `TELEGRAM_BOT_TOKEN` 和 `TELEGRAM_CHAT_ID`，先向机器人发送 `/start`。旧提交曾包含 Chat ID，改用 Secret 不会清除历史记录。
 

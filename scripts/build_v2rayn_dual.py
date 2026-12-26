@@ -6,6 +6,7 @@ from pathlib import Path
 import unicodedata
 import sys
 
+from build import read_node_settings
 from build_v2rayn import atomically_write
 import release_integrity as release
 from route_semantics import verify_dual
@@ -13,10 +14,11 @@ from v2rayn_core import json_bytes
 
 
 def node_names(root):
-    settings = json.loads((root / 'config/user-settings.json').read_text(encoding='utf-8-sig'))
+    keys = ('v2rayn_ai_node_name', 'v2rayn_proxy_node_name')
+    settings = read_node_settings(root / 'config/user-settings.json', keys)
     names = []
-    for key in ('v2rayn_ai_node_name', 'v2rayn_proxy_node_name'):
-        value = settings.get(key) if isinstance(settings, dict) else None
+    for key in keys:
+        value = settings.get(key)
         if (not isinstance(value, str) or not value or value != value.strip()
                 or value.casefold() in {'proxy', 'direct', 'block'}
                 or value.casefold().startswith('remark:') or '://' in value

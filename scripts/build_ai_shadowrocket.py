@@ -285,6 +285,7 @@ def run(argv: list[str] | None = None) -> dict:
     original_delta = review_meta['report']
     report = {'build_success': True, 'config_changed': changed,
               'statistics': {**state['statistics'], **ai['counts'], 'conf_bytes': len(output_bytes)},
+              'johnshall_sha256': hashlib.sha256(original.split(JOHNSHALL_MARKER, 1)[1].encode()).hexdigest(),
               'source_count_deltas': upstream_integrity.count_deltas(outputs, old),
               'changed_sources': [k for k, value in outputs.items()
                                   if value != (old or {}).get('sources', {}).get(k)],

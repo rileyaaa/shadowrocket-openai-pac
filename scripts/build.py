@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import sys
 import time
+import unicodedata
 import urllib.request
 from urllib.parse import quote
 import review_queue
@@ -134,21 +135,36 @@ RESERVED_POLICIES = {
 }
 
 
+def read_node_settings(path: Path, keys) -> dict:
+    """Do not silently take the last occurrence of a client's node remark."""
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in keys and key in result:
+                raise ValueError(f"Duplicate node setting: {key}")
+            result[key] = value
+        return result
+
+    data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=unique)
+    if not isinstance(data, dict):
+        raise ValueError("Expected a JSON object for node settings")
+    return data
+
+
 def load_settings(path: Path = SETTINGS_PATH) -> dict[str, str]:
     """Fail safely when the two exact node names are absent or ambiguous."""
-    data = json.loads(path.read_text(encoding="utf-8-sig"))
-    if isinstance(data, dict):
-        # Project only the Shadowrocket settings. Dual validation is isolated.
-        for key in ("v2rayn_ai_node_name", "v2rayn_proxy_node_name"):
-            data.pop(key, None)
-    if not isinstance(data, dict) or set(data) != SETTING_KEYS:
+    data = read_node_settings(path, SETTING_KEYS)
+    for key in ("v2rayn_ai_node_name", "v2rayn_proxy_node_name"):
+        data.pop(key, None)
+    if set(data) != SETTING_KEYS:
         raise ValueError(f"Expected exactly these settings: {sorted(SETTING_KEYS)}")
     for key, value in data.items():
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"{key} must be a nonempty node name")
         if value != value.strip():
             raise ValueError(f"{key} has leading/trailing whitespace")
-        if any(ord(char) < 32 or char in ",=#" or char == chr(92) for char in value):
+        if "://" in value or any(unicodedata.category(char) in ("Cc", "Cs", "Zl", "Zp")
+                                or char in ",=#" or char == chr(92) for char in value):
             raise ValueError(f"{key} contains unsafe Shadowrocket syntax characters")
         if value.upper() in RESERVED_POLICIES:
             raise ValueError(f"{key} cannot be a built-in policy")

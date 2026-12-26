@@ -169,12 +169,15 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
         else:
             lines += [f'发布：{"✅ 已更新" if released else "✅ 已检查，内容无变化"}']
         lines += [f'配置变化：{"有更新" if report.get("config_changed") else "无变化"}']
-        sources = report.get('changed_sources', [])
-        lines.append('变化来源：' + (', '.join(original.NAMES.get(s, s) for s in sources) if sources else '无'))
+        # Both fixed-node renderings reuse the verified single-node inputs.
+        source = v2 if key in ('v2rayn_dual', 'v2rayn_domain') else report
+        sources = (source or {}).get('changed_sources')
+        changes = '未提供' if sources is None else ', '.join(original.NAMES.get(s, s) for s in sources) or '无'
+        lines.append('上游变化来源：' + changes)
         stats = report.get('statistics', {})
         if custom_summary(report):
             lines.append(custom_summary(report))
-        deltas = report.get('source_count_deltas', {})
+        deltas = (source or {}).get('source_count_deltas', {})
         if deltas:
             lines.append('来源规则增减：' + '；'.join(f'{original.NAMES.get(k, k)} {v:+d}' for k,v in sorted(deltas.items())))
         if key == 'shadowrocket_ai':
