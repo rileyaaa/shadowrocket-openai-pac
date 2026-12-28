@@ -5,12 +5,12 @@
     "claude_v2fly": 21,
     "gemini_domains": 70,
     "gemini_metacubex": 61,
-    "gemini_v2fly": 61
+    "gemini_v2fly": 63
   },
   "build_inputs_sha256": "03738d6d425f6799509511afe9b30b59fb6661309257c544ecaf8e546f657ad5",
-  "legacy_state_sha256": "0d10b111f1acaba277513b9c48539f7522528d823ecd81d6d7e9948f74c5f989",
+  "legacy_state_sha256": "2385bc337a204f2bda9e4ba3934d03b9b861edb5ee05778c66d4dcdb16156437",
   "manual_ai_sha256": "d11d66bb546994630908fe3cec70ad2abc709c7ce479692a2d3de651c5264860",
-  "output_sha256": "20c05032c39982a4c7549349775766801b5faa1f41147d3db80c40f2ebd80f32",
+  "output_sha256": "2e69572cab7266a93c46d2ad763a50ca551178b26498e120688a38f38ee7c843",
   "review_candidates": [
     {
       "reason": "社区条目未获官方生产网络表支持，未核实所有子域都是必需入口，拒绝整个后缀。",
@@ -133,6 +133,17 @@
       "status": "cooling"
     },
     {
+      "reason": "Unverified shared host or unapproved domain; not automatically routed",
+      "review_due_on": null,
+      "reviewed_at": null,
+      "rule": "DOMAIN,stitch.googleapis.com",
+      "service": "gemini",
+      "sources": [
+        "gemini_v2fly"
+      ],
+      "status": "pending"
+    },
+    {
       "reason": "只批准跳转 AI Studio 的 ai.dev 本身，无证据支持全部子域。",
       "review_due_on": "2027-06-26",
       "reviewed_at": "2026-12-26",
@@ -179,12 +190,23 @@
         "gemini_v2fly"
       ],
       "status": "cooling"
+    },
+    {
+      "reason": "Unverified shared host or unapproved domain; not automatically routed",
+      "review_due_on": null,
+      "reviewed_at": null,
+      "rule": "DOMAIN-SUFFIX,stitch.google.com",
+      "service": "gemini",
+      "sources": [
+        "gemini_v2fly"
+      ],
+      "status": "pending"
     }
   ],
   "review_counts": {
     "cooling": 14,
     "due": 0,
-    "pending": 0
+    "pending": 2
   },
   "review_decisions_sha256": "549c467b9af3c0a8bc41aef50e27d9d82eaf1b18a18601740f4e81887cecea53",
   "schema_version": 2,
@@ -220,12 +242,12 @@
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.list"
     },
     "gemini_v2fly": {
-      "rule_count": 61,
-      "sha256": "ba0590c877c0fbb518ee7e483a1276db376825640b163d81372f349733f5c915",
+      "rule_count": 63,
+      "sha256": "be373521a0b6f59a61a031e6b1e5575059c30b909507a3744840b29232f22f0f",
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "23b709d163852efb8d54749fd0fc559b0b3c4893cafd36a0363e85b624cd439e",
+      "sha256": "2b4545e3a5c39f5e7394681ad820d517b03bc5a8c76a0d7839df888701613838",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -253,11 +275,11 @@
     "custom_skipped": 0,
     "embedded_ruleset_rules": 2,
     "excluded_shared_auto_domains": 28,
-    "johnshall_lines": 91246,
+    "johnshall_lines": 91637,
     "manual_backup_rules": 46,
     "manual_openai_rules": 46,
     "mapped_proxy_to_johnshall_node": 30291,
-    "retained_ad_rules": 60868,
+    "retained_ad_rules": 61259,
     "suppressed_redundant_auto_rules": 1,
     "suppressed_redundant_manual_rules": 0,
     "unparsed_upstream_rules": 3,

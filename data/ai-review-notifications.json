@@ -83,6 +83,13 @@
         ]
       },
       {
+        "rule": "DOMAIN,stitch.googleapis.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_v2fly"
+        ]
+      },
+      {
         "rule": "DOMAIN-SUFFIX,ai.dev",
         "service": "gemini",
         "sources": [
@@ -111,6 +118,13 @@
         "service": "gemini",
         "sources": [
           "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
+        "rule": "DOMAIN-SUFFIX,stitch.google.com",
+        "service": "gemini",
+        "sources": [
           "gemini_v2fly"
         ]
       }
@@ -197,6 +211,13 @@
         ]
       },
       {
+        "rule": "DOMAIN,stitch.googleapis.com",
+        "service": "gemini",
+        "sources": [
+          "gemini_v2fly"
+        ]
+      },
+      {
         "rule": "DOMAIN-SUFFIX,ai.dev",
         "service": "gemini",
         "sources": [
@@ -225,6 +246,13 @@
         "service": "gemini",
         "sources": [
           "gemini_metacubex",
+          "gemini_v2fly"
+        ]
+      },
+      {
+        "rule": "DOMAIN-SUFFIX,stitch.google.com",
+        "service": "gemini",
+        "sources": [
           "gemini_v2fly"
         ]
       }
