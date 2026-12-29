@@ -4,8 +4,8 @@
     "claude_metacubex": 21,
     "claude_v2fly": 21,
     "gemini_domains": 70,
-    "gemini_metacubex": 61,
-    "gemini_v2fly": 63
+    "gemini_metacubex": 63,
+    "gemini_v2fly": 64
   },
   "build_inputs_sha256": "192fd75d1b8266c22c7199a473bfae1454103dd20cdf4a5414d4fb36720818f7",
   "inputs_sha256": {
@@ -16,7 +16,7 @@
     "manual_openai": "eb79f1b71ca3d9eda483eac615bf7610d42d1ac802dd8057b19e588065f598f2",
     "verified_processes": "0c8e90d93dc0339dfe723ec971066236ba703a23b9532a5aa095ce08085c8413"
   },
-  "output_sha256": "8380cc33527a32f6e34f873604ec095343d5316d1d6a1fd2cf7d48d85c96a660",
+  "output_sha256": "ef36095e0d9821435072fcdc55863f878fdbadc912ee228560f611849186b402",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
@@ -45,17 +45,17 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/anthropic"
     },
     "gemini_metacubex": {
-      "rule_count": 61,
-      "sha256": "bb7fed38606b00fbdd305cf6aec591efa9674dabef594ea591d8c7eca461f866",
+      "rule_count": 63,
+      "sha256": "aecfa830cdac7d3f936c1673f87ae8c7facdb18216cebadd3001e427895a0136",
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.list"
     },
     "gemini_v2fly": {
-      "rule_count": 63,
-      "sha256": "be373521a0b6f59a61a031e6b1e5575059c30b909507a3744840b29232f22f0f",
+      "rule_count": 64,
+      "sha256": "3a5d2835d10df17935f832c4691ef60a595237ce06d1508ae8755b265be79b8b",
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "2b4545e3a5c39f5e7394681ad820d517b03bc5a8c76a0d7839df888701613838",
+      "sha256": "e6571b58831a4a05e4d0ab1c27c8a663f156e903f3f4f1e5b1657524f305a0be",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -74,13 +74,13 @@
     }
   },
   "statistics": {
-    "ai_review_candidates": 16,
+    "ai_review_candidates": 17,
     "auto_domains": 24,
     "bitbrowser_candidate_domains": 0,
     "bitbrowser_domains": 11,
     "bitbrowser_effective_domains": 11,
     "bitbrowser_input_domains": 11,
-    "block_rules": 61259,
+    "block_rules": 61656,
     "claude_domains": 22,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
@@ -88,22 +88,22 @@
     "custom_proxy": 0,
     "custom_skipped": 0,
     "direct_rules": 6,
-    "domain_rules": 91587,
+    "domain_rules": 91984,
     "external_lists_embedded": 1,
     "gemini_domains": 70,
-    "gemini_metacubex": 61,
-    "gemini_v2fly": 63,
+    "gemini_metacubex": 63,
+    "gemini_v2fly": 64,
     "ip_rules": 1021,
-    "johnshall_block_rules": 61259,
-    "johnshall_lines": 91637,
+    "johnshall_block_rules": 61656,
+    "johnshall_lines": 92034,
     "johnshall_proxy_rules": 30292,
-    "json_bytes": 2456952,
+    "json_bytes": 2468333,
     "manual_domains": 46,
     "official_bitbrowser_domains": 3,
     "openai_user_extras": 43,
     "process_rules": 1,
     "proxy_rules": 31345,
-    "routing_objects": 138,
+    "routing_objects": 139,
     "unparsed_community_rules_review_only": 3,
     "unsupported_rules": 0,
     "unverified_bitbrowser_domains": 0,
