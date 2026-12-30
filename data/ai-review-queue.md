@@ -21,5 +21,5 @@
 | gemini | `DOMAIN-SUFFIX,antigravity.google.com` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-12-26 | 2027-06-26 |
 | gemini | `DOMAIN-SUFFIX,g.ai` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-12-26 | 2027-06-26 |
 | gemini | `DOMAIN-SUFFIX,gemma.ai` | gemini_metacubex, gemini_v2fly | 已拒绝，复审未到期 | 2026-12-26 | 2027-06-26 |
-| gemini | `DOMAIN-SUFFIX,google.ai` | gemini_v2fly | 待审核 | — | — |
+| gemini | `DOMAIN-SUFFIX,google.ai` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |
 | gemini | `DOMAIN-SUFFIX,stitch.google.com` | gemini_metacubex, gemini_v2fly | 待审核 | — | — |

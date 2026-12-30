@@ -4,7 +4,7 @@
     "claude_metacubex": 21,
     "claude_v2fly": 21,
     "gemini_domains": 70,
-    "gemini_metacubex": 63,
+    "gemini_metacubex": 64,
     "gemini_v2fly": 64
   },
   "build_inputs_sha256": "da6e18b34636fc65a9a097566e9decffeba3ada8650f23aba2ea65599d47f259",
@@ -199,6 +199,7 @@
       "rule": "DOMAIN-SUFFIX,google.ai",
       "service": "gemini",
       "sources": [
+        "gemini_metacubex",
         "gemini_v2fly"
       ],
       "status": "pending"
@@ -250,8 +251,8 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/anthropic"
     },
     "gemini_metacubex": {
-      "rule_count": 63,
-      "sha256": "aecfa830cdac7d3f936c1673f87ae8c7facdb18216cebadd3001e427895a0136",
+      "rule_count": 64,
+      "sha256": "239dd592cc6b1828a7e775b58988471b7ed59b9b43a0c24ca81ca1c1b402e16f",
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-gemini.list"
     },
     "gemini_v2fly": {
