@@ -29,6 +29,7 @@ CORE_HOSTS = ('chatgpt.com', 'api.openai.com', 'auth.openai.com',
 GOOGLE_AI_HOSTS = ('geminiweb-pa.googleapis.com', 'geminiweb-pa.clients.google.com',
                    'geminiweb-pa.clients6.google.com', 'gemini.gstatic.com',
                    'stitch.google.com', 'stitch.googleapis.com')
+RELEASE_HOSTS = CORE_HOSTS + GOOGLE_AI_HOSTS
 # Common non-target DNS witnesses: both real business endpoints and synthetic
 # sibling/label-boundary cases. These must never hit an AI/BitBrowser domain
 # overlay, even if Johnshall would independently choose the same proxy tag.
@@ -245,7 +246,7 @@ def verify_shadow(text, settings, voice_rules, *, expected_domains=None, expecte
             raise ValueError('Unsupported final Shadowrocket AI rule')
     if actual_voice != expected_voice or not expected_voice:
         raise ValueError('Final Shadowrocket Voice coverage mismatch')
-    require_hosts(domains, node, CORE_HOSTS + GOOGLE_AI_HOSTS)
+    require_hosts(domains, node, RELEASE_HOSTS)
     if expected_domains is not None and actual_domains != expected_domains:
         raise ValueError('Final Shadowrocket domains differ from reviewed inputs')
     require_isolation(domains, [], PROTECTED_HOSTS + SHADOW_ONLY_PROTECTED)
@@ -356,8 +357,8 @@ def verify_v2(rules, voice_rules, processes, *, expected_domains=None, custom=No
     # A core host must match a reviewed AI layer, not merely a generic
     # Johnshall proxy rule or a BitBrowser rule.
     ai_rows = [(sorted(actual_domains[i]), 'proxy') for i in (4, 5, 6)]
-    require_hosts(ai_rows, 'proxy', CORE_HOSTS + GOOGLE_AI_HOSTS)
-    require_hosts(domain_rows, 'proxy', CORE_HOSTS + GOOGLE_AI_HOSTS)
+    require_hosts(ai_rows, 'proxy', RELEASE_HOSTS)
+    require_hosts(domain_rows, 'proxy', RELEASE_HOSTS)
     require_isolation(overlay, [], ('statsig.com', 'www.statsig.com', 'docs.statsig.com',
                                     'console.statsig.com', 'cdn.console.statsig.com'))
     if expected_domains is not None and actual_domains != expected_domains:

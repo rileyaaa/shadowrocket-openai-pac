@@ -30,9 +30,9 @@ class RoutingQualityTests(unittest.TestCase):
     def test_shadow_negative_check_and_extra_rule_not_in_reviewed_inputs(self):
         voice = ['IP-CIDR,8.8.8.8/32']
         start = '[General]\n[Rule]\nIP-CIDR,8.8.8.8/32,AI,no-resolve\n'
-        domains = ''.join('DOMAIN,'+h+',AI,force-remote-dns\n' for h in sem.CORE_HOSTS)
+        domains = ''.join('DOMAIN,'+h+',AI,force-remote-dns\n' for h in sem.RELEASE_HOSTS)
         end = '# [3] Johnshall full original rules, Proxy mapped to exact configured node\nDOMAIN,mail.google.com,Ordinary\nFINAL,direct\n[URL Rewrite]\n'
-        expected = {'DOMAIN,'+h for h in sem.CORE_HOSTS}
+        expected = {'DOMAIN,'+h for h in sem.RELEASE_HOSTS}
         settings = {'openai_node_name':'AI'}
         sem.verify_shadow(start+domains+end, settings, voice, expected_domains=expected)
         with self.assertRaisesRegex(ValueError, 'Non-target host'):
@@ -51,7 +51,7 @@ class RoutingQualityTests(unittest.TestCase):
           row('BitBrowser verified process','process',['BitBrowser.exe'],'proxy'),
           row('BitBrowser selected domains','domain',['domain:bit.test'],'proxy'),
           row('OpenAI official Voice IPs','ip',['8.8.8.8/32'],'proxy'),
-          row('OpenAI reviewed and user extras','domain',['full:'+x for x in sem.CORE_HOSTS],'proxy'),
+          row('OpenAI reviewed and user extras','domain',['full:'+x for x in sem.RELEASE_HOSTS],'proxy'),
           row('Gemini approved rules','domain',['domain:gemini.google.com'],'proxy'),
           row('Claude approved rules','domain',['domain:claude.ai'],'proxy'),
           row('Johnshall original order','domain',['domain:openai.com','domain:google.com'],'proxy'),

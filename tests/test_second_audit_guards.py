@@ -31,7 +31,7 @@ class SecondAuditGuards(unittest.TestCase):
     def test_shadow_actual_policy_not_only_hash(self):
         voice = ['IP-CIDR,8.8.8.8/32']
         prefix = '[General]\n[Rule]\nIP-CIDR,8.8.8.8/32,AI,no-resolve\n'
-        domains = ''.join('DOMAIN,' + host + ',AI,force-remote-dns\n' for host in sem.CORE_HOSTS)
+        domains = ''.join('DOMAIN,' + host + ',AI,force-remote-dns\n' for host in sem.RELEASE_HOSTS)
         tail = '# [3] Johnshall full original rules, Proxy mapped to exact configured node\nFINAL,direct\n[URL Rewrite]\n'
         output = prefix + domains + tail
         sem.verify_shadow(output, {'openai_node_name':'AI'}, voice)
@@ -48,7 +48,7 @@ class SecondAuditGuards(unittest.TestCase):
           row('BitBrowser verified process','process',['BitBrowser.exe'],'proxy'),
           row('BitBrowser selected domains','domain',['domain:bit.test'],'proxy'),
           row('OpenAI official Voice IPs','ip',['8.8.8.8/32'],'proxy'),
-          row('OpenAI reviewed and user extras','domain',['full:'+x for x in sem.CORE_HOSTS],'proxy'),
+          row('OpenAI reviewed and user extras','domain',['full:'+x for x in sem.RELEASE_HOSTS],'proxy'),
           row('Gemini approved rules','domain',['domain:gemini.google.com'],'proxy'),
           row('Claude approved rules','domain',['domain:claude.ai'],'proxy'),
           row('Johnshall original order','domain',['domain:test'],'direct'),
