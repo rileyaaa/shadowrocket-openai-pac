@@ -1,5 +1,16 @@
 # Gemini / Claude 官方网络文档变更记录
 
+## 2026-12-31 — 全量复审完成
+
+按两端已发布的规则顺序核对 21 组已批准项目、22 项 OpenAI 拒绝记录及 18 项 Gemini / Claude 拒绝记录。后者包含两个已改为精确主机的历史后缀。复审不改变出口，下次复审为 2027-06-30。
+
+- [V2Fly](https://github.com/v2fly/domain-list-community/blob/master/data/google-deepmind) 将 `google.ai` 归在搜索 AI Mode。[Gemini 官方清单](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings) 未要求放行整个后缀。维持普通代理，保留 `ai.google` 及 Gemini 专用入口原规则。
+- 用现有官方快照重新计算覆盖。电脑端的 `www.gstatic.com` 和 `fonts.gstatic.com` 已命中自定义 AI 规则。手机不变。未覆盖项包含共享资源，不能直接作为漏分流清单。
+- [OpenAI](https://help.openai.com/en/articles/9247338) 的共享登录与支付依赖维持原范围，电脑专用 SDK 例外不扩大。电脑端的 `r.openai.com` 仍由广告规则优先处理。
+- [Claude Code](https://code.claude.com/docs/en/network-config) 的登录、下载和连接器主机保持原有覆盖。共享 hCaptcha 与 Google Storage 继续走原规则。保留 Muse 和 BitBrowser 的既有范围。
+
+本轮核对上游来源、官方文档、审核范围与静态命中，未逐台验证服务可达性。
+
 ## 2026-12-26 — 复核完成
 
 截至 12 月 20 日的文档快照未产生新的待处理批次。保留 12 月 25 日的审核结论。下方各批次的未覆盖项记录当时的观察结果，当前域名决定见 [Gemini / Claude 审核记录](ai-review-queue.md)。

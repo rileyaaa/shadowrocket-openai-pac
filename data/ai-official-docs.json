@@ -235,7 +235,6 @@
           "encrypted-tbn2.gstatic.com",
           "encrypted-tbn3.gstatic.com",
           "fonts.googleapis.com",
-          "fonts.gstatic.com",
           "jnn-pa.googleapis.com",
           "lh3.google.com",
           "lh3.googleusercontent.com",
@@ -250,8 +249,7 @@
           "streetviewpixels-pa.googleapis.com",
           "waa-pa.clients6.google.com",
           "www.google.com",
-          "www.googleapis.com",
-          "www.gstatic.com"
+          "www.googleapis.com"
         ]
       },
       "url": "https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings"
