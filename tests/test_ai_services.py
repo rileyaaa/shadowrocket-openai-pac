@@ -12,7 +12,8 @@ import ai_services as ai
 
 class AIInputTests(unittest.TestCase):
     def test_reviewed_google_client_hosts_never_inherit_suffix_scope(self):
-        for host in ('aicode.clients.google.com', 'aicode.clients6.google.com',
+        for host in ('geminiweb-pa.googleapis.com', 'stitch.googleapis.com',
+                     'aicode.clients.google.com', 'aicode.clients6.google.com',
                      'alkalicore-pa.clients.google.com', 'alkalimakersuite-pa.clients.google.com',
                      'alkalimakersuiteapplets.pa.clients.google.com',
                      'alkalimakersuiteapplets.pa.clients6.google.com',

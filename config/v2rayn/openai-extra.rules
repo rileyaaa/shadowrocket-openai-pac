@@ -42,9 +42,11 @@ full:o33249.ingest.us.sentry.io
 full:browser-intake-datadoghq.com
 full:rum.browser-intake-datadoghq.com
 full:openai.qualtrics.com
-# Broad user-requested shared infrastructure (not approved by legacy auto-review)
-domain:statsig.com
-domain:statsigapi.net
-domain:featuregates.org
-domain:featureassets.org
-domain:prodregistryv2.org
+# SDK exceptions only. Exclude the Statsig website, docs and console.
+# https://docs.statsig.com/infrastructure/statsig_domains
+full:api.statsig.com
+full:statsigapi.net
+full:events.statsigapi.net
+full:featuregates.org
+full:featureassets.org
+full:prodregistryv2.org

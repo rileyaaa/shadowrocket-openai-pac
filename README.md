@@ -4,7 +4,7 @@ AI 服务走专用节点，普通代理和直连沿用 Johnshall 规则。每天
 
 ## 选一份订阅
 
-**希望在 BitBrowser 里访问 ChatGPT 走 AI 节点、访问 Google 走普通代理，选第 4 版。** 复制下表中的订阅链接，导入对应客户端。
+**电脑上希望 AI 和 BitBrowser 走专用节点，普通浏览器按网站分流，选第 3 版并开启 TUN。** 第 4 版只按目标分流，不识别浏览器进程。
 
 | 版本 | 适用场景 | 订阅链接 |
 |---|---|---|
@@ -18,6 +18,10 @@ Muse（`muse.ai` 及其子域）通过 [自定义规则](config/custom-proxy.rul
 AI 规则覆盖 OpenAI、ChatGPT、Codex、官方 Voice 目的 IP，以及已审核的 Gemini、Claude 和 Claude Code。普通 Google 和 Gmail 沿用 Johnshall，命中进程规则时例外。未匹配流量最终直连。
 
 三份 v2rayN 都优先保护本地和局域网、拦截命中的广告，并保留 [BitBrowser 业务与检测域名](data/bitbrowser_domains.txt)。**不要只用 `ip-api.com` 判断是否全局代理**，双节点版在任何浏览器访问它都会走 AI 节点。请对照 ChatGPT 和普通 Google 的连接日志。
+
+### Gemini 只加载了部分内容
+
+普通浏览器中，Gemini 主站、专用 Web 接口和 `gemini.gstatic.com` 走 AI 节点。`www.gstatic.com` 上的网页脚本、Google 登录及共享图片仍依赖普通代理。普通节点断网时，主站能打开，页面也可能无法交互。详见[故障核对步骤](docs/ai-egress-validation.md#gemini-加载不完整)。
 
 ## 导入与更新
 

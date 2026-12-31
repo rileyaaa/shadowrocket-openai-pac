@@ -75,6 +75,13 @@ class DomainTests(unittest.TestCase):
         f.command('git', 'commit', '-m', 'settings')
         f.command('git', 'push', 'origin', 'HEAD:main')
 
+        # Simulate ordinary Google and Meta service routes in the offline release.
+        source = f.fixtures / 'upstream.conf'
+        source.write_text(source.read_text().replace('[Rule]\n', '[Rule]\n' + ''.join(
+            'DOMAIN-SUFFIX,' + suffix + ',Proxy\n' for suffix in (
+                'google.com', 'googleapis.com', 'gstatic.com', 'googleusercontent.com',
+                'facebook.com', 'instagram.com'))), encoding='utf-8')
+
         def build_four(label):
             path = f.build_pair(label)
             state = f.read_json(path)
@@ -101,6 +108,33 @@ class DomainTests(unittest.TestCase):
         saved = f.remote_text(name)
         full = json.loads(f.remote_text(ri.DUAL_FILES[0]))
         self.assertEqual(json.loads(saved), [r for r in full if 'process' not in r])
+
+        def match(rows, host, proc):
+            for row in rows:
+                if proc in row.get('process', []) or any(
+                        routes.domain_match(value, host) for value in row.get('domain', [])):
+                    return row['outboundTag']
+            return rows[-1]['outboundTag']
+
+        ordinary = ('accounts.google.com', 'www.gstatic.com', 'fonts.gstatic.com',
+                    'lh3.googleusercontent.com', 'drive.google.com', 'mail.google.com',
+                    'www.facebook.com', 'www.instagram.com', 'other.stitch.google.com',
+                    'other.geminiweb-pa.googleapis.com')
+        domain_only = json.loads(saved)
+        for host in ordinary:
+            self.assertEqual(match(full, host, 'chrome.exe'), 'Ordinary', host)
+            self.assertEqual(match(full, host, 'BitBrowser.exe'), 'AI', host)
+            self.assertEqual(match(domain_only, host, 'BitBrowser.exe'), 'Ordinary', host)
+        for host in (*routes.GOOGLE_AI_HOSTS, 'gemini.google.com', 'api.statsig.com',
+                     'ip-api.com', 'todetect.net'):
+            self.assertEqual(match(full, host, 'msedge.exe'), 'AI', host)
+        self.assertEqual(match(full, 'ad1.example', 'BitBrowser.exe'), 'block')
+        self.assertEqual(match(full, 'localhost', 'BitBrowser.exe'), 'direct')
+        for host in ('docs.statsig.com', 'console.statsig.com', 'www.statsig.com'):
+            self.assertEqual(match(full, host, 'chrome.exe'), 'direct', host)
+        openai = [value for row in full if row['remarks'].startswith('OpenAI reviewed')
+                  for value in row['domain']]
+        self.assertEqual(len(openai), len(set(openai)))
         self.assertEqual(len(json.loads(f.remote_text('data/routing-conflicts.json'))['delivered']), 1)
         replay = build_four('stable')
         self.assertEqual(f.publish(replay)['publish']['state'], 'unchanged')

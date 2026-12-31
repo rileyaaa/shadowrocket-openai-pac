@@ -24,6 +24,11 @@ CORE_HOSTS = ('chatgpt.com', 'api.openai.com', 'auth.openai.com',
               'downloads.claude.ai', 'bridge.claudeusercontent.com',
               'ai.dev', 'alkalimakersuiteapplets.pa.clients6.google.com',
               'claudeacademy.com', 'www.claudeacademy.com')
+# Validate newly built artifacts, including earlier ad matches. Tests can still
+# replay the previously published baseline during a rolling rule update.
+GOOGLE_AI_HOSTS = ('geminiweb-pa.googleapis.com', 'geminiweb-pa.clients.google.com',
+                   'geminiweb-pa.clients6.google.com', 'gemini.gstatic.com',
+                   'stitch.google.com', 'stitch.googleapis.com')
 # Common non-target DNS witnesses: both real business endpoints and synthetic
 # sibling/label-boundary cases. These must never hit an AI/BitBrowser domain
 # overlay, even if Johnshall would independently choose the same proxy tag.
@@ -39,6 +44,10 @@ PROTECTED_HOSTS = (
     'hcaptcha.com', 'www.hcaptcha.com', 'bitbrowser.com', 'api.ipify.org',
     'www.baidu.com', 'www.qq.com', 'www.taobao.com', 't.me', 'www.facebook.com',
     'www.google.com', 'mail.google.com', 'accounts.google.com',
+    'www.instagram.com', 'static.fbcdn.net', 'www.whatsapp.com', 'www.meta.com',
+    'lh5.googleusercontent.com', 'ogs.google.com', 'www.google.cn',
+    'other.geminiweb-pa.googleapis.com', 'other.stitch.google.com',
+    'other.stitch.googleapis.com', 'geminiweb-pa.googleapis.com.example',
     'drive.google.com', 'docs.google.com', 'calendar.google.com',
     'play.google.com', 'maps.googleapis.com', 'www.youtube.com',
     'oauth2.googleapis.com', 'serviceusage.googleapis.com', 'people.googleapis.com',
@@ -57,7 +66,7 @@ PROTECTED_HOSTS = (
     'sub.js.stripe.com', 'notopenai.com', 'openai.com.example',
     'gemini.google.com.example', 'claude.ai.example',
 )
-# These historical shared suffixes are still explicit v2rayN-only user
+# These shared endpoints are explicit v2rayN-only user
 # exceptions. Do not silently remove them, or allow them to leak into SR.
 SHADOW_ONLY_PROTECTED = ('api.statsig.com', 'events.statsigapi.net',
                          'featuregates.org', 'featureassets.org', 'prodregistryv2.org',
@@ -86,8 +95,8 @@ def first_domain(rows, host):
             return action
     return 'direct'
 
-def require_hosts(rows, action):
-    for host in CORE_HOSTS:
+def require_hosts(rows, action, hosts=CORE_HOSTS):
+    for host in hosts:
         if first_domain(rows, host) != action:
             raise ValueError('Final routing semantic check failed for ' + host)
 
@@ -236,7 +245,7 @@ def verify_shadow(text, settings, voice_rules, *, expected_domains=None, expecte
             raise ValueError('Unsupported final Shadowrocket AI rule')
     if actual_voice != expected_voice or not expected_voice:
         raise ValueError('Final Shadowrocket Voice coverage mismatch')
-    require_hosts(domains, node)
+    require_hosts(domains, node, CORE_HOSTS + GOOGLE_AI_HOSTS)
     if expected_domains is not None and actual_domains != expected_domains:
         raise ValueError('Final Shadowrocket domains differ from reviewed inputs')
     require_isolation(domains, [], PROTECTED_HOSTS + SHADOW_ONLY_PROTECTED)
@@ -347,8 +356,10 @@ def verify_v2(rules, voice_rules, processes, *, expected_domains=None, custom=No
     # A core host must match a reviewed AI layer, not merely a generic
     # Johnshall proxy rule or a BitBrowser rule.
     ai_rows = [(sorted(actual_domains[i]), 'proxy') for i in (4, 5, 6)]
-    require_hosts(ai_rows, 'proxy')
-    require_hosts(domain_rows, 'proxy')
+    require_hosts(ai_rows, 'proxy', CORE_HOSTS + GOOGLE_AI_HOSTS)
+    require_hosts(domain_rows, 'proxy', CORE_HOSTS + GOOGLE_AI_HOSTS)
+    require_isolation(overlay, [], ('statsig.com', 'www.statsig.com', 'docs.statsig.com',
+                                    'console.statsig.com', 'cdn.console.statsig.com'))
     if expected_domains is not None and actual_domains != expected_domains:
         raise ValueError('Final v2rayN domains differ from reviewed inputs')
     require_isolation(overlay, [], PROTECTED_HOSTS)

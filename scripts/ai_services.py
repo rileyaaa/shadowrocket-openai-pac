@@ -48,6 +48,7 @@ APPROVED_HOSTS = {
     'gemini': frozenset('''ai.google.dev alkalicore-pa.clients6.google.com
       alkalimakersuite-pa.clients6.google.com webchannel-alkalimakersuite-pa.clients6.google.com
       geminiweb-pa.clients.google.com geminiweb-pa.clients6.google.com
+      geminiweb-pa.googleapis.com stitch.googleapis.com
       appsgenaiserver-pa.clients.google.com appsgenaiserver-pa.clients6.google.com
       appsgenaiserver-pa.googleapis.com cloudaicompanion.googleapis.com
       cloudcode-pa.googleapis.com daily-cloudcode-pa.googleapis.com

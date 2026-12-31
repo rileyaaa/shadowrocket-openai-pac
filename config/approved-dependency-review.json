@@ -149,16 +149,17 @@
       "id": "v2rayn-openai-wide-extras",
       "scope": "v2rayn_openai",
       "rules": [
-        "domain:statsig.com",
-        "domain:statsigapi.net",
-        "domain:featuregates.org",
-        "domain:featureassets.org",
-        "domain:prodregistryv2.org",
+        "full:api.statsig.com",
+        "full:statsigapi.net",
+        "full:events.statsigapi.net",
+        "full:featuregates.org",
+        "full:featureassets.org",
+        "full:prodregistryv2.org",
         "full:browser-intake-datadoghq.com"
       ],
-      "reviewed_at": "2026-12-26",
+      "reviewed_at": "2026-12-31",
       "evidence": "config/v2rayn/openai-extra.rules ; https://docs.statsig.com/infrastructure/statsig_domains ; https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps",
-      "note": "五个 Statsig 后缀具有跨应用影响，裸域 Datadog 也缺少共用批准。根据用户保留 v2rayN 特批的要求维持，不推广到小火箭。不能认定所有命中均为 OpenAI。"
+      "note": "Statsig 只保留原范围内的六个 SDK 主机，排除文档、官网和控制台。共享 SDK 仍可能被其他应用调用。保留原有 Datadog 精确例外。"
     },
     {
       "id": "bitbrowser-user-domains",
@@ -319,6 +320,18 @@
       "reviewed_at": "2026-12-26",
       "evidence": "https://code.claude.com/docs/en/network-config ; config/ai-services.rules",
       "note": "保留 API、登录、内容、下载和连接器等既有覆盖。claude.new 和 clau.de 跳转官方应用。历史品牌后缀不作为新相似域名的授权依据。"
+    },
+    {
+      "id": "gemini-web-stitch",
+      "scope": "gemini",
+      "rules": [
+        "DOMAIN,geminiweb-pa.googleapis.com",
+        "DOMAIN,stitch.google.com",
+        "DOMAIN,stitch.googleapis.com"
+      ],
+      "reviewed_at": "2026-12-31",
+      "evidence": "https://chromium.googlesource.com/chromium/src/+/HEAD/chrome/browser/resources/glic/extension/manifest.json ; https://github.com/v2fly/domain-list-community/blob/master/data/google-deepmind ; https://stitch.withgoogle.com/ ; https://github.com/gemini-cli-extensions/stitch/blob/main/gemini-extension.json",
+      "note": "固定 Gemini Web 接口，并补齐 Stitch 跳转目的地与 MCP。共享登录、脚本和图片继续走原分流。"
     }
   ]
 }

@@ -16,6 +16,22 @@
 - 核对 OpenAI Voice 官方目的 IP、ChatGPT / Codex 域名和 Google AI 边界仍与对应已审核规则一致。
 - 仅单节点和双节点进程版含 `BitBrowser.exe`。三个版本实际发布的 BitBrowser 域名数量以 [生成状态](../data/v2rayn-sources.json) 的 `bitbrowser_effective_domains` 为准。
 
+## Gemini 加载不完整
+
+| 用途 | 代表域名 | 普通浏览器使用双节点版 | 第 3 版已识别 BitBrowser 进程 |
+|---|---|---|---|
+| 主站与 Web 接口 | `gemini.google.com`、`geminiweb-pa.googleapis.com`、`geminiweb-pa.clients6.google.com` | AI | AI |
+| 产品静态资源 | `gemini.gstatic.com` | AI | AI |
+| 共享网页脚本与图片 | `www.gstatic.com`、`lh3.googleusercontent.com` | 普通代理 | AI |
+| 通用登录 | `accounts.google.com` | 普通代理 | AI |
+| 启动前出口检测 | `ip-api.com`、`todetect.net` | AI | AI |
+
+1. 在 Chrome 或 Edge 按 F12，打开「网络」，勾选「停用缓存」，刷新 Gemini。找最先失败的脚本或接口，记下域名、时间和错误。只看到广告或统计请求失败，不能据此认定页面故障。
+2. 在 v2rayN 连接日志核对同一时刻的目标和出站。若专用接口成功，共享脚本经普通代理超时，恢复普通节点后重新加载验证。仅切换活动节点未必改变双节点版绑定的普通出口。
+3. 需要临时通过 AI 节点访问整个页面时，可用第 3 版已确认命中进程规则的 BitBrowser 窗口。先看 `www.gstatic.com` 的实际出口。检测站固定走 AI，无法证明进程识别成功。
+
+[Google 的 Gemini 网络清单](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings)包含多产品共享主机。[公开页面请求记录](https://resilience.ocf.tw/web/gemini.google.com/)中可见 `www.gstatic.com` 上的 Gemini 脚本。域名规则无法区分同一主机上不同页面发起的 HTTPS 请求，故保留此主机原有分流。参考 [Chromium 的 Gemini 扩展清单](https://chromium.googlesource.com/chromium/src/+/HEAD/chrome/browser/resources/glic/extension/manifest.json)。
+
 ## iPhone / Shadowrocket 实际验收
 
 1. 确认实际订阅为 `Shadowrocket_Johnshall_AI.conf`，路由模式采用该配置；代理节点名称必须与 `config/user-settings.json` 的备注完全相符。

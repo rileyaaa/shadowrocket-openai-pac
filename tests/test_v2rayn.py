@@ -177,7 +177,11 @@ class ConversionTests(unittest.TestCase):
         self.assertIn(('domain', 'full:challenges.cloudflare.com', 'proxy'), entries)
         self.assertIn(('domain', 'full:js.stripe.com', 'proxy'), entries)
         self.assertIn(('domain', 'domain:chatgpt.com', 'proxy'), entries)
-        self.assertIn(('domain', 'domain:featuregates.org', 'proxy'), entries)
+        for host in ('api.statsig.com', 'statsigapi.net', 'events.statsigapi.net',
+                     'featuregates.org', 'featureassets.org', 'prodregistryv2.org'):
+            self.assertIn(('domain', 'full:' + host, 'proxy'), entries)
+            self.assertNotIn(('domain', 'domain:' + host, 'proxy'), entries)
+        self.assertNotIn(('domain', 'domain:statsig.com', 'proxy'), entries)
         self.assertTrue(any(x[1].startswith('regexp:^chatgpt-async') for x in entries))
         with self.assertRaises(ValueError):
             builder.parse_user_extra('regexp:bad.*')

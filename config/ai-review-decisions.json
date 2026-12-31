@@ -98,6 +98,12 @@
       "rule": "DOMAIN-SUFFIX,g.ai",
       "reason": "根站实测跳转到 www.google.com/search 的 AI Mode。按 Google 搜索处理，不批准整个后缀。",
       "reviewed_at": "2026-12-26"
+    },
+    {
+      "service": "gemini",
+      "rule": "DOMAIN-SUFFIX,stitch.google.com",
+      "reason": "已精确覆盖 Stitch 跳转目的地，未确认需要覆盖所有子域。",
+      "reviewed_at": "2026-12-31"
     }
   ]
 }

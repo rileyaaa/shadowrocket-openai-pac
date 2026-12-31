@@ -27,6 +27,17 @@ GEMINI,DOMAIN,ai.google.com
 # https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings
 # https://docs.cloud.google.com/gemini/docs/codeassist/set-up-gemini
 GEMINI,DOMAIN-SUFFIX,gemini.google.com
+# Keep the product assets and three production Gemini web endpoints independent
+# of upstream churn. Shared www.gstatic.com and Google Accounts stay on Johnshall.
+# https://chromium.googlesource.com/chromium/src/+/HEAD/chrome/browser/resources/glic/extension/manifest.json
+GEMINI,DOMAIN-SUFFIX,gemini.gstatic.com
+GEMINI,DOMAIN,geminiweb-pa.clients.google.com
+GEMINI,DOMAIN,geminiweb-pa.clients6.google.com
+GEMINI,DOMAIN,geminiweb-pa.googleapis.com
+# stitch.withgoogle.com now redirects here. No other hosts under google.com.
+# https://github.com/gemini-cli-extensions/stitch/blob/main/gemini-extension.json
+GEMINI,DOMAIN,stitch.google.com
+GEMINI,DOMAIN,stitch.googleapis.com
 GEMINI,DOMAIN,generativelanguage.googleapis.com
 GEMINI,DOMAIN-SUFFIX,aistudio.google.com
 GEMINI,DOMAIN-SUFFIX,ai.studio

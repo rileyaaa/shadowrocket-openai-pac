@@ -239,6 +239,8 @@ def run(argv: list[str] | None = None) -> dict:
     voice_entries = [(*core.as_match(*rule.split(',', 1)), 'proxy') for rule in voice]
     openai_entries = [(*core.as_match(*rule.split(',', 1)), 'proxy') for rule in all_openai]
     extra = parse_user_extra(OPENAI_EXTRA.read_text(encoding='utf-8'))
+    # Preserve independent input coverage, but serialize identical matches only once.
+    openai_entries = list(dict.fromkeys(openai_entries + extra))
     bitbrowser = core.load_bitbrowser_domains(BITBROWSER.read_text(encoding='utf-8'))
     effective_bitbrowser = selected_bitbrowser_domains(bitbrowser)
     if not effective_bitbrowser:
@@ -282,7 +284,7 @@ def run(argv: list[str] | None = None) -> dict:
              + core.compact(proc_entries, 'BitBrowser verified process')
              + core.compact(bit_entries, 'BitBrowser selected domains')
              + core.compact(voice_entries, 'OpenAI official Voice IPs')
-             + core.compact(openai_entries + extra, 'OpenAI reviewed and user extras')
+             + core.compact(openai_entries, 'OpenAI reviewed and user extras')
              + core.compact(ai_entries['gemini'], 'Gemini approved rules')
              + core.compact(ai_entries['claude'], 'Claude approved rules'))
     requested = custom_routes.load(ROOT)
@@ -294,7 +296,7 @@ def run(argv: list[str] | None = None) -> dict:
              + core.compact(ordinary, 'Johnshall original order')
              + [{'remarks': 'Johnshall FINAL direct', 'outboundTag': 'direct',
                  'port': '0-65535', 'enabled': True}])
-    conflicts = routing_conflicts.detect(blocked, bit_entries + voice_entries + openai_entries + extra
+    conflicts = routing_conflicts.detect(blocked, bit_entries + voice_entries + openai_entries
                                          + ai_entries['gemini'] + ai_entries['claude'])
     voice_counts = legacy.voice_address_counts(voice)
     original_stats = {**custom_routes.counts(requested, active), **johnshall_stats, **voice_counts, 'voice_prefixes': len(voice),
