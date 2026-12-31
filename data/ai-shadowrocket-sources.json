@@ -7,7 +7,7 @@
     "gemini_metacubex": 64,
     "gemini_v2fly": 64
   },
-  "build_inputs_sha256": "9b282494467438cf663490b29d9a60813b34ad94e494e6ddfb4a648631ac683b",
+  "build_inputs_sha256": "b6bd95dc520d0c54b34bfa80a513b1d2398929981de408231c973a662cff7138",
   "legacy_state_sha256": "c41f15baab9f6ca59dc8faaa32a23a60b7d88007ea4e808f72b5af8913350804",
   "manual_ai_sha256": "d11d66bb546994630908fe3cec70ad2abc709c7ce479692a2d3de651c5264860",
   "output_sha256": "1e7b8c9d4cc102302eaacb63b122d227d4e7f0dd74b6275fe37277bd443b27f4",
@@ -268,6 +268,22 @@
       "rule_count": 29,
       "sha256": "6b1c73476cb00e9b972818cbb0d435bba623e0743f06066153a1e976d6c1444c",
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.list"
+    },
+    "muse_metacubex": {
+      "rule_count": 1,
+      "rules": [
+        "+.muse.ai"
+      ],
+      "sha256": "059bd59ec3f32d85cbda3d874a07d6d05be31f957148b796a312030537e38760",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta-ai.list"
+    },
+    "muse_v2fly": {
+      "rule_count": 1,
+      "rules": [
+        "+.muse.ai"
+      ],
+      "sha256": "510ba452b9ecd2d13ab47e59ee0117b529d46cc833b327bb55bb3aa85e50be51",
+      "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/meta-ai"
     },
     "v2fly": {
       "rule_count": 30,
