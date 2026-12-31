@@ -287,7 +287,7 @@ def run(argv: list[str] | None = None) -> dict:
              + core.compact(openai_entries, 'OpenAI reviewed and user extras')
              + core.compact(ai_entries['gemini'], 'Gemini approved rules')
              + core.compact(ai_entries['claude'], 'Claude approved rules'))
-    requested = custom_routes.load(ROOT)
+    requested = custom_routes.load(ROOT, v2rayn=True)
     muse_records = {}
     if not args.ai_dir:
         requested, muse_records = custom_routes.sync_muse(requested, legacy.fetch, old, 'v2rayN')

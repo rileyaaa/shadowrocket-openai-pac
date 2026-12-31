@@ -75,12 +75,16 @@ class DomainTests(unittest.TestCase):
         f.command('git', 'commit', '-m', 'settings')
         f.command('git', 'push', 'origin', 'HEAD:main')
 
+        # Use fixed inputs so changing the live custom rules remains possible.
+        pc_hosts = ('www.gstatic.com', 'fonts.gstatic.com', 'hatch.metaaivm.com')
+        (f.work / 'config/custom-proxy.rules').write_text(
+            '[ai]\n+.muse.ai\n[ai-v2rayn]\n' + '\n'.join(pc_hosts) + '\n', encoding='utf-8')
         # Simulate ordinary Google and Meta service routes in the offline release.
         source = f.fixtures / 'upstream.conf'
         source.write_text(source.read_text().replace('[Rule]\n', '[Rule]\n' + ''.join(
             'DOMAIN-SUFFIX,' + suffix + ',Proxy\n' for suffix in (
                 'google.com', 'googleapis.com', 'gstatic.com', 'googleusercontent.com',
-                'facebook.com', 'instagram.com'))), encoding='utf-8')
+                'facebook.com', 'instagram.com', 'metaaivm.com'))), encoding='utf-8')
 
         def build_four(label):
             path = f.build_pair(label)
@@ -116,11 +120,22 @@ class DomainTests(unittest.TestCase):
                     return row['outboundTag']
             return rows[-1]['outboundTag']
 
-        ordinary = ('accounts.google.com', 'www.gstatic.com', 'fonts.gstatic.com',
+        mobile = f.remote_text(ri.SHADOW_AI_FILES[0])
+        single = json.loads(f.remote_text(ri.V2_FILES[0]))
+        domain_only = json.loads(saved)
+        for host in pc_hosts:
+            self.assertNotIn('DOMAIN,' + host + ',', mobile)
+            self.assertEqual(match(single, host, 'chrome.exe'), 'proxy', host)
+            for rows in (full, domain_only):
+                self.assertEqual(match(rows, host, 'chrome.exe'), 'AI', host)
+                self.assertTrue(any('full:' + host in row.get('domain', []) and
+                                    row['outboundTag'] == 'AI' for row in rows))
+        ordinary = ('accounts.google.com', 'maps.gstatic.com', 'ssl.gstatic.com',
+                    'child.www.gstatic.com', 'child.fonts.gstatic.com', 'fonts.googleapis.com',
+                    'metaaivm.com', 'other.metaaivm.com', 'sub.hatch.metaaivm.com',
                     'lh3.googleusercontent.com', 'drive.google.com', 'mail.google.com',
                     'www.facebook.com', 'www.instagram.com', 'other.stitch.google.com',
                     'other.geminiweb-pa.googleapis.com')
-        domain_only = json.loads(saved)
         for host in ordinary:
             self.assertEqual(match(full, host, 'chrome.exe'), 'Ordinary', host)
             self.assertEqual(match(full, host, 'BitBrowser.exe'), 'AI', host)

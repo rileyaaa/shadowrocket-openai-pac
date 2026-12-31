@@ -34,7 +34,7 @@ def priority(rule):
     return -host.count('.'), list(KINDS).index(prefix)
 
 
-def parse(text):
+def parse(text, *, v2rayn=False):
     role = 'proxy'
     hosts = {}
     for number, line in enumerate(text.splitlines(), 1):
@@ -44,7 +44,7 @@ def parse(text):
         value = value.lower()
         if not value:
             continue
-        if value in ('[proxy]', '[ai]'):
+        if value in ('[proxy]', '[ai]', '[ai-v2rayn]'):
             role = value[1:-1]
             continue
         prefix = ''
@@ -62,13 +62,20 @@ def parse(text):
         if prefix and (host in SHARED or (len(parts) == 2 and len(parts[-1]) == 2
                        and parts[0] in {'ac', 'co', 'com', 'edu', 'gov', 'mil', 'net', 'org', 'or', 'ne'})):
             raise ValueError(f'{FILE}:{number}: narrow this shared suffix')
-        if hosts.setdefault(prefix + host, role) != role:
+        target = role
+        if role == 'ai-v2rayn':
+            if prefix:
+                raise ValueError(f'{FILE}:{number}: v2rayN AI exceptions require an exact host')
+            if not v2rayn:
+                continue
+            target = 'ai'
+        if hosts.setdefault(prefix + host, target) != target:
             raise ValueError(f'{FILE}:{number}: conflicting proxy roles for the same rule')
     return hosts
 
 
-def load(root=ROOT):
-    return parse((root / FILE).read_text(encoding='utf-8-sig'))
+def load(root=ROOT, *, v2rayn=False):
+    return parse((root / FILE).read_text(encoding='utf-8-sig'), v2rayn=v2rayn)
 
 
 def remaining(hosts, protected):

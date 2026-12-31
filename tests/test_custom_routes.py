@@ -29,6 +29,20 @@ class CustomRoutesTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 custom.parse(value)
 
+    def test_desktop_exact_exceptions(self):
+        raw = ('[ai]\n+.muse.ai\n[ai-v2rayn]\nfull:WWW.GSTATIC.COM.\nfonts.gstatic.com\n'
+               'DOMAIN,hatch.metaaivm.com\n[proxy]\nsite.example')
+        shared = {'+.muse.ai': 'ai', 'site.example': 'proxy'}
+        self.assertEqual(custom.parse(raw), shared)
+        desktop = custom.parse(raw, v2rayn=True)
+        expected = ('www.gstatic.com', 'fonts.gstatic.com', 'hatch.metaaivm.com')
+        self.assertEqual(desktop, shared | dict.fromkeys(expected, 'ai'))
+        for rule in ('+.gstatic.com', '*.example.org', 'DOMAIN-SUFFIX,metaaivm.com',
+                     'domain:www.gstatic.com', 'DOMAIN-WILDCARD,*.example.org', 'site.example'):
+            with self.subTest(rule=rule), self.assertRaises(ValueError):
+                custom.parse(raw + '\n[ai-v2rayn]\n' + rule, v2rayn=True)
+        self.assertNotIn('fonts.gstatic.com', custom.remaining(desktop, ['full:fonts.gstatic.com']))
+
     def test_shared_cdn_and_hosting_boundaries(self):
         for base in ('run.app', 'web.app', 'firebaseapp.com', 'azureedge.net', 'azurefd.net',
                      'blob.core.windows.net', 'cloudflare.net', 'cdn.cloudflare.net',

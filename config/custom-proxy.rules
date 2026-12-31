@@ -3,13 +3,21 @@
 # +.example.com         根域和全部子域，等价于 domain:example.com 或 DOMAIN-SUFFIX,example.com
 # *.example.com         仅各级子域，等价于 DOMAIN-WILDCARD,*.example.com
 # 更具体的规则优先。已有本地保护、广告、AI 和 BitBrowser 规则优先。
-# 节点改名只改 config/user-settings.json。单节点版两区都走活动节点。
+# 节点改名只改 config/user-settings.json。单节点版各区都走活动节点。
 # 不写网址、端口、IP、任意正则、节点名或密钥。
 
 [ai]
 # AI 专用节点
 # Muse (https://muse.ai/) — 不扩展到其他 Meta 服务或共享 CDN
 +.muse.ai
+
+[ai-v2rayn]
+# 电脑端 AI 例外，仅精确主机。其他站点使用相同主机时也走此出口。
+# Gemini 图标、脚本与字体
+www.gstatic.com
+fonts.gstatic.com
+# Muse WebSocket
+hatch.metaaivm.com
 
 [proxy]
 # 普通代理节点，日常直接在末尾追加

@@ -18,12 +18,13 @@
 
 每日任务重新拉取 Johnshall、Apple News、OpenAI（含 Voice）、Gemini、Claude 和 Muse 路由源，同时核对 Gemini 与 Claude 官方网络文档。文档变化只供审核。双节点版复用当天的 v2rayN 单节点结果。
 
-Muse 使用 [V2Fly](https://github.com/v2fly/domain-list-community/blob/master/data/meta-ai) 和 [MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/meta-ai.list) 的 Meta AI 清单，只接受与 `[ai]` 下 `+.muse.ai` 相符的整行。两个客户端分别记录来源摘要。源不可用或移除该项时，Actions 提示并保留本地规则。删除该配置行即可停用 Muse 同步。其他 Meta 产品不随清单扩展。
+Muse 使用 [V2Fly](https://github.com/v2fly/domain-list-community/blob/master/data/meta-ai) 和 [MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/meta-ai.list) 的 Meta AI 清单，只接受与 `[ai]` 下 `+.muse.ai` 相符的整行。两个客户端分别记录来源摘要。源不可用或移除该项时，Actions 提示并保留本地规则。删除该配置行即可停用 Muse 同步。电脑端的 `hatch.metaaivm.com` 为单独的精确规则，可独立停用。其他 Meta 产品不随清单扩展。
 
 ## 自定义规则的边界
 
 主机名每行一条，国际化域名用 Punycode。用 `#` 注释或停用规则。没有区名时默认走普通代理。支持的等价写法见[配置文件注释](../config/custom-proxy.rules)。
 
+- `[ai-v2rayn]` 仅接受精确主机，适用于三份 v2rayN 订阅。Shadowrocket 不加载这些条目。
 - 同区等价规则合并，跨区相同规则报错。优先匹配更深的域名，同一基域按精确、`*.`、`+.` 的顺序匹配。
 - 不接受网址、端口、IP、本地域名、任意正则或中间通配符。会拒绝部分过宽范围，如 `+.co.uk` 和 `*.googleapis.com`。保护名单无法覆盖所有共享平台。
 - 自定义规则先于 Johnshall 的普通代理和直连。已被专用业务或广告完整覆盖的规则可能跳过，数量见 Actions 摘要。小火箭会在整站规则之前保留相关广告子域的拦截。

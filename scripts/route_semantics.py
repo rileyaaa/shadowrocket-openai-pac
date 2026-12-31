@@ -368,7 +368,7 @@ def verify_v2(rules, voice_rules, processes, *, expected_domains=None, custom=No
 
 def verify_release_routes(client, root, state, report):
     expected = reviewed_domain_sets(client, root, report)
-    custom = custom_routes.load(root)
+    custom = custom_routes.load(root, v2rayn=client == 'v2rayn')
     if client == 'shadowrocket_ai':
         import build as legacy
         settings = legacy.load_settings(root / 'config/user-settings.json')

@@ -5,7 +5,7 @@
 ## 审查原则
 
 - **OpenAI / Claude**：核心账号、API、登录、模型、文件、WebSocket 与经核实的官方辅助依赖应由 AI 出口承载。共享供应商域名只按必要的精确主机或有明确官方依据的范围纳入，不以整家 CDN / 云平台 / ASN 兜底。
-- **Google AI**：只明确选入 Gemini、AI Studio、Code Assist、NotebookLM、Flow、Jules、Opal、Antigravity 等 Google AI 产品及其专用后端；Google 通用登录、字体、图片、Play、Gmail、Drive、YouTube、Google Maps 继续按照原 Johnshall 分流。官方防火墙允许清单不等于独占 AI 域名清单。
+- **Google AI**：只明确选入 Gemini、AI Studio、Code Assist、NotebookLM、Flow、Jules、Opal、Antigravity 等 Google AI 产品及其专用后端；电脑端另有下表中的两个静态资源主机例外。Google 通用登录、头像、Play、Gmail、Drive、YouTube、Google Maps 继续按照原 Johnshall 分流。官方防火墙允许清单不等于独占 AI 域名清单。
 - **不改 Johnshall 最终策略**：Shadowrocket 末尾为 `FINAL,direct`，v2rayN 最后一条路由同样为 `direct`，因此「未知服务域名也绝不直连」不是订阅具备的能力。账号安全、地区合规与真实出口隐私是不同概念。
 
 ## 静态核对（仓库内的自动化测试）
@@ -22,15 +22,16 @@
 |---|---|---|---|
 | 主站与 Web 接口 | `gemini.google.com`、`geminiweb-pa.googleapis.com`、`geminiweb-pa.clients6.google.com` | AI | AI |
 | 产品静态资源 | `gemini.gstatic.com` | AI | AI |
-| 共享网页脚本与图片 | `www.gstatic.com`、`lh3.googleusercontent.com` | 普通代理 | AI |
+| 共享脚本、图标和字体 | `www.gstatic.com`、`fonts.gstatic.com` | AI | AI |
+| 共享头像 | `lh3.googleusercontent.com` | 普通代理 | AI |
 | 通用登录 | `accounts.google.com` | 普通代理 | AI |
 | 启动前出口检测 | `ip-api.com`、`todetect.net` | AI | AI |
 
 1. 在 Chrome 或 Edge 按 F12，打开「网络」，勾选「停用缓存」，刷新 Gemini。找最先失败的脚本或接口，记下域名、时间和错误。只看到广告或统计请求失败，不能据此认定页面故障。
-2. 在 v2rayN 连接日志核对同一时刻的目标和出站。若专用接口成功，共享脚本经普通代理超时，恢复普通节点后重新加载验证。仅切换活动节点未必改变双节点版绑定的普通出口。
-3. 需要临时通过 AI 节点访问整个页面时，可用第 3 版已确认命中进程规则的 BitBrowser 窗口。先看 `www.gstatic.com` 的实际出口。检测站固定走 AI，无法证明进程识别成功。
+2. 在 v2rayN 连接日志核对同一时刻的目标和出站。若这两个静态主机仍走普通代理，检查订阅版本及旧规则是否残留。若仅头像失败，检查普通节点。仅切换活动节点未必改变双节点版绑定的普通出口。
+3. 需要临时通过 AI 节点访问整个页面时，可用第 3 版已确认命中进程规则的 BitBrowser 窗口。对比普通浏览器与 BitBrowser 访问 `www.google.com` 的实际出口。检测站和上述静态主机固定走 AI，无法证明进程识别成功。
 
-[Google 的 Gemini 网络清单](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings)包含多产品共享主机。[公开页面请求记录](https://resilience.ocf.tw/web/gemini.google.com/)中可见 `www.gstatic.com` 上的 Gemini 脚本。域名规则无法区分同一主机上不同页面发起的 HTTPS 请求，故保留此主机原有分流。参考 [Chromium 的 Gemini 扩展清单](https://chromium.googlesource.com/chromium/src/+/HEAD/chrome/browser/resources/glic/extension/manifest.json)。
+[Google 的 Gemini 网络清单](https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings)包含多产品共享主机。[公开页面请求记录](https://resilience.ocf.tw/web/gemini.google.com/)中可见 `www.gstatic.com` 上的 Gemini 脚本。域名规则无法区分同一主机上不同页面发起的 HTTPS 请求，因此其他页面对这两个精确主机的请求也会跟随 AI 出口。Shadowrocket 不含这两条例外。参考 [Chromium 的 Gemini 扩展清单](https://chromium.googlesource.com/chromium/src/+/HEAD/chrome/browser/resources/glic/extension/manifest.json)。
 
 ## iPhone / Shadowrocket 实际验收
 

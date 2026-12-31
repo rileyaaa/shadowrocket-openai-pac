@@ -13,7 +13,7 @@ AI 服务走专用节点，普通代理和直连沿用 Johnshall 规则。每天
 | 3 · v2rayN 双节点进程版 | 识别到 BitBrowser 专属进程后，普通网站也走 AI 节点 | [进程版 JSON](https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_Johnshall_AI_Dual.json) |
 | 4 · v2rayN 双节点域名版 | BitBrowser 与普通浏览器按相同的域名和 IP 规则分流 | [域名版 JSON](https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_Johnshall_AI_Dual_Domain.json) |
 
-Muse（`muse.ai` 及其子域）通过 [自定义规则](config/custom-proxy.rules) 跟随 AI 节点。单节点版跟随活动节点。其他 Meta 服务沿用原规则。
+Muse（`muse.ai` 及其子域）通过 [自定义规则](config/custom-proxy.rules) 跟随 AI 节点。单节点版跟随活动节点。电脑端另将 Muse 的 WebSocket 主机 `hatch.metaaivm.com` 交给 AI 节点。其他 Meta 服务沿用原规则。
 
 AI 规则覆盖 OpenAI、ChatGPT、Codex、官方 Voice 目的 IP，以及已审核的 Gemini、Claude 和 Claude Code。普通 Google 和 Gmail 沿用 Johnshall，命中进程规则时例外。未匹配流量最终直连。
 
@@ -21,7 +21,7 @@ AI 规则覆盖 OpenAI、ChatGPT、Codex、官方 Voice 目的 IP，以及已审
 
 ### Gemini 只加载了部分内容
 
-普通浏览器中，Gemini 主站、专用 Web 接口和 `gemini.gstatic.com` 走 AI 节点。`www.gstatic.com` 上的网页脚本、Google 登录及共享图片仍依赖普通代理。普通节点断网时，主站能打开，页面也可能无法交互。详见[故障核对步骤](docs/ai-egress-validation.md#gemini-加载不完整)。
+电脑双节点版将 `www.gstatic.com` 和 `fonts.gstatic.com` 的脚本、图标与字体交给 AI 节点，其他网站对这两个主机的请求也会走该节点。Google 登录和共享头像仍依赖普通代理。手机沿用原分流。详见[故障核对步骤](docs/ai-egress-validation.md#gemini-加载不完整)。
 
 ## 导入与更新
 
@@ -58,7 +58,7 @@ api.example.com
 | `+.example.com` | 该域名及所有层级子域 |
 | `*.example.com` | 仅各级子域，不含根域 |
 
-更具体的规则优先。上例中 `api.example.com` 走 AI，`example.com` 和 `www.example.com` 走普通代理。已有本地保护、广告和专用业务规则优先。单节点版两组都走活动节点。
+更具体的规则优先。上例中 `api.example.com` 走 AI，`example.com` 和 `www.example.com` 走普通代理。已有本地保护、广告和专用业务规则优先。`[ai-v2rayn]` 仅用于电脑端精确主机，不允许通配符和整站规则。单节点版各组都走活动节点。
 
 修改配置并提交到 `main` 后，等 [Actions](https://github.com/rileyaaa/shadowrocket-openai-pac/actions/workflows/sync-upstream.yml) 发布成功，再刷新客户端订阅。不要直接修改生成文件。
 
