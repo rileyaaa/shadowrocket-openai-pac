@@ -29,6 +29,25 @@ class CustomRoutesTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 custom.parse(value)
 
+    def test_shared_cdn_and_hosting_boundaries(self):
+        for base in ('run.app', 'web.app', 'firebaseapp.com', 'azureedge.net', 'azurefd.net',
+                     'blob.core.windows.net', 'cloudflare.net', 'cdn.cloudflare.net',
+                     'fbcdn.net', 'akamaihd.net', 'akamaized.net', 'fastly.net'):
+            for prefix in ('+.', '*.', 'domain:', 'DOMAIN-SUFFIX,', 'DOMAIN-WILDCARD,*.'):
+                with self.subTest(base=base, prefix=prefix), self.assertRaises(ValueError):
+                    custom.parse('[ai]\n' + prefix + base)
+            self.assertEqual(custom.parse('app.' + base), {'app.' + base: 'proxy'})
+
+    def test_muse_domain_boundary(self):
+        hosts = custom.parse('[ai]\n+.muse.ai')
+        layers = [(row['domain'], 'ai') for row in custom.v2_rows(hosts)]
+        for host in ('muse.ai', 'www.muse.ai', 'a.b.muse.ai'):
+            self.assertEqual(routes.first_domain(layers, host), 'ai', host)
+        for host in ('amuse.ai', 'muse.ai.example', 'meta.com', 'facebook.com', 'www.facebook.com',
+                     'instagram.com', 'www.instagram.com', 'cdninstagram.com', 'static.fbcdn.net',
+                     'whatsapp.com', 'skiv.com'):
+            self.assertEqual(routes.first_domain(layers, host), 'direct', host)
+
     def test_scopes_and_aliases(self):
         rules = custom.parse('DOMAIN,EXAMPLE.org\nfull:example.org.\nDOMAIN-SUFFIX, sample.org\n'
                              'domain:sample.org\n+.sample.org\nDOMAIN-WILDCARD,*.a-b.com\n*.a-b.com')

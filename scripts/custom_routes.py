@@ -19,7 +19,10 @@ ALIASES = {'domain,': '', 'full:': '', 'domain-suffix,': '+.', 'domain:': '+.',
            'domain-wildcard,*.': '*.', '*.': '*.', '+.': '+.'}
 SHARED = {'google.com', 'googleapis.com', 'gstatic.com', 'googleusercontent.com',
           'github.io', 'pages.dev', 'appspot.com', 'cloudfront.net', 'azure.com',
-          'workers.dev', 'vercel.app', 'netlify.app', 'amazonaws.com'}
+          'workers.dev', 'vercel.app', 'netlify.app', 'amazonaws.com',
+          'run.app', 'web.app', 'firebaseapp.com', 'azureedge.net', 'azurefd.net',
+          'blob.core.windows.net', 'cloudflare.net', 'cdn.cloudflare.net',
+          'fbcdn.net', 'akamaihd.net', 'akamaized.net', 'fastly.net'}
 
 
 def split(rule):

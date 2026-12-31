@@ -8,7 +8,8 @@
 
 [ai]
 # AI 专用节点
-# api.example.com
+# Muse (https://muse.ai/) — 不扩展到其他 Meta 服务或共享 CDN
++.muse.ai
 
 [proxy]
 # 普通代理节点，日常直接在末尾追加

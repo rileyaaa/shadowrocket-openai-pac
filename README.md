@@ -13,6 +13,8 @@ AI 服务走专用节点，普通代理和直连沿用 Johnshall 规则。每天
 | 3 · v2rayN 双节点进程版 | 识别到 BitBrowser 专属进程后，普通网站也走 AI 节点 | [进程版 JSON](https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_Johnshall_AI_Dual.json) |
 | 4 · v2rayN 双节点域名版 | BitBrowser 与普通浏览器按相同的域名和 IP 规则分流 | [域名版 JSON](https://raw.githubusercontent.com/rileyaaa/shadowrocket-openai-pac/main/v2rayN_Johnshall_AI_Dual_Domain.json) |
 
+Muse（`muse.ai` 及其子域）通过 [自定义规则](config/custom-proxy.rules) 跟随 AI 节点。单节点版跟随活动节点。其他 Meta 服务沿用原规则。
+
 AI 规则覆盖 OpenAI、ChatGPT、Codex、官方 Voice 目的 IP，以及已审核的 Gemini、Claude 和 Claude Code。普通 Google 和 Gmail 沿用 Johnshall，命中进程规则时例外。未匹配流量最终直连。
 
 三份 v2rayN 都优先保护本地和局域网、拦截命中的广告，并保留 [BitBrowser 业务与检测域名](data/bitbrowser_domains.txt)。**不要只用 `ip-api.com` 判断是否全局代理**，双节点版在任何浏览器访问它都会走 AI 节点。请对照 ChatGPT 和普通 Google 的连接日志。
