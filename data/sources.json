@@ -1,6 +1,6 @@
 {
   "review": {
-    "decisions_sha256": "c8843225d3308f0378bf0c65e5f0a591334cb9c82af25acf67afe90af95027bd",
+    "decisions_sha256": "f8972ad5719672b4c6b52eb160720d8c6a095f64df24d0dad64db30448838758",
     "excluded_auto_rules": [
       "DOMAIN,browser-intake-datadoghq.com",
       "DOMAIN,o207216.ingest.sentry.io",

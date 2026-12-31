@@ -1,10 +1,5 @@
 {
-  "sent": {
-    "gemini|DOMAIN-SUFFIX,google.ai": {
-      "cycle": "d88c20e24b05b388fc6f898c1c39bed8bd1cac7948604f965b94145ca5ab86ad",
-      "notified_at": "2026-12-29"
-    }
-  },
+  "sent": {},
   "snapshots": {
     "shadowrocket_ai": [
       {

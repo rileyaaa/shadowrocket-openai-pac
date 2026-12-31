@@ -7,16 +7,16 @@
     "gemini_metacubex": 64,
     "gemini_v2fly": 64
   },
-  "build_inputs_sha256": "9a87c3eb55c4545972a756a31ecdf179ec21ea674c8953e338079b8daf019941",
+  "build_inputs_sha256": "fab4ca7755072a612959a9e2a082fb2c5083c6bf131586aee1f43e4eb74b108f",
   "covered_patches": [],
-  "legacy_state_sha256": "b20b4fa6595bbc1cbea0f8b8bbf0aa05efed1c6433ab94c34ca72869ad2155ed",
+  "legacy_state_sha256": "c352b98becffd57281a3d37e657aefe157880fa551c922be9f6f3930b3f13178",
   "manual_ai_sha256": "d4e1a8d36c0aacdbfca3ebf76d45b094e884338297c1fbc99c5d56358e4868f6",
   "output_sha256": "183b59889e717b9747942ead0f215a68d5b04a74ea021ad6db876daee861b966",
   "review_candidates": [
     {
       "reason": "社区条目未获官方生产网络表支持，未核实所有子域都是必需入口，拒绝整个后缀。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,ant.dev",
       "service": "claude",
       "sources": [
@@ -27,8 +27,8 @@
     },
     {
       "reason": "团队域名不能证明是面向用户的登录或推理端点。官方登录、SSO 由 claude.com 和 claude.ai 覆盖。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,anthropic.team",
       "service": "claude",
       "sources": [
@@ -38,9 +38,9 @@
       "status": "cooling"
     },
     {
-      "reason": "根站跳转至 Google OAuth，社区列有开发环境用途，不能据此认定所有租户为 Claude 生产流量。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "reason": "社区清单包含该域，官方网络清单未将其整域列为 Claude 登录或推理依赖。保留原分流。",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,antspace.dev",
       "service": "claude",
       "sources": [
@@ -51,8 +51,8 @@
     },
     {
       "reason": "未验证该后缀为正式 Claude API 或登录依赖。保留原策略，避免仅凭品牌字样授权。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,chatbotclaude.com",
       "service": "claude",
       "sources": [
@@ -62,9 +62,9 @@
       "status": "cooling"
     },
     {
-      "reason": "根域和 www 现均 301 至 academy.claude.com，已分别批准精确入口。其余子域无充分证据，拒绝整域覆盖。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "reason": "根域与 www 的精确入口均已覆盖。其他子域未核实为必需入口，不批准整域。",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,claudeacademy.com",
       "service": "claude",
       "sources": [
@@ -75,8 +75,8 @@
     },
     {
       "reason": "官方明确 mcp-proxy.anthropic.com 和 *.claudemcpcontent.com，均已覆盖。未证实还需本后缀。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,claudemcpclient.com",
       "service": "claude",
       "sources": [
@@ -86,9 +86,9 @@
       "status": "cooling"
     },
     {
-      "reason": "根页仅见 Claudepages 字样。缺少全部子域为生产依赖的证据，不扩大至托管内容后缀。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "reason": "社区清单包含该域，官方网络清单未将其整域列为 Claude 登录或推理依赖。保留原分流。",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,claudepages.dev",
       "service": "claude",
       "sources": [
@@ -99,8 +99,8 @@
     },
     {
       "reason": "当前未核实为生产应用或官方必需入口，社区列表不足以证明所有子域用途。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,claudestudio.com",
       "service": "claude",
       "sources": [
@@ -110,9 +110,9 @@
       "status": "cooling"
     },
     {
-      "reason": "本轮上游改为精确主机。共享后台仍缺乏 Gemini 独占证据，保持普通代理。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "reason": "未获 Gemini 需要独占该 Google 后台服务的依据，保持普通分流。",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN,geller-pa.googleapis.com",
       "service": "gemini",
       "sources": [
@@ -122,9 +122,9 @@
       "status": "cooling"
     },
     {
-      "reason": "本轮上游改为精确主机。继续保持上游分流，避免影响 Google 其他业务。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "reason": "未获 Gemini 需要独占该 Google 后台服务的依据，保持普通分流。",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN,proactivebackend-pa.googleapis.com",
       "service": "gemini",
       "sources": [
@@ -135,8 +135,8 @@
     },
     {
       "reason": "只批准跳转 AI Studio 的 ai.dev 本身，无证据支持全部子域。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,ai.dev",
       "service": "gemini",
       "sources": [
@@ -147,8 +147,8 @@
     },
     {
       "reason": "现有精确规则已覆盖产品入口。未证明其全部下级域名需同出口。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,antigravity.google.com",
       "service": "gemini",
       "sources": [
@@ -158,9 +158,9 @@
       "status": "cooling"
     },
     {
-      "reason": "根站实测跳转到 www.google.com/search 的 AI Mode。按 Google 搜索处理，不批准整个后缀。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "reason": "上游将 g.ai 归入 Google 搜索 AI Mode，继续使用普通代理，不扩展到其全部子域。",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,g.ai",
       "service": "gemini",
       "sources": [
@@ -171,8 +171,8 @@
     },
     {
       "reason": "gemma.ai 当前展示 Google Gemma 开放模型文档，与 Gemini 在线推理入口有别。不提升整个后缀。",
-      "review_due_on": "2027-06-26",
-      "reviewed_at": "2026-12-26",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,gemma.ai",
       "service": "gemini",
       "sources": [
@@ -182,16 +182,16 @@
       "status": "cooling"
     },
     {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
+      "reason": "V2Fly 将 google.ai 列在 Google 搜索 AI Mode 下。Gemini App 官方网络清单未要求该后缀，继续沿用普通代理。ai.google 和 gemini.google.com 的已批准规则不变。",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,google.ai",
       "service": "gemini",
       "sources": [
         "gemini_metacubex",
         "gemini_v2fly"
       ],
-      "status": "pending"
+      "status": "cooling"
     },
     {
       "reason": "已精确覆盖 Stitch 跳转目的地，未确认需要覆盖所有子域。",
@@ -207,11 +207,11 @@
     }
   ],
   "review_counts": {
-    "cooling": 15,
+    "cooling": 16,
     "due": 0,
-    "pending": 1
+    "pending": 0
   },
-  "review_decisions_sha256": "be75d45126f814ed63367b70d4d7115a9297aed819df19e9e235f19471f17881",
+  "review_decisions_sha256": "f08deb7d06949c846f150bb82f2430d3c4f07761bba0a7592a19593ff22ff0cf",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
