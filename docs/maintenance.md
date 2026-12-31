@@ -20,6 +20,15 @@
 
 Muse 使用 [V2Fly](https://github.com/v2fly/domain-list-community/blob/master/data/meta-ai) 和 [MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/meta-ai.list) 的 Meta AI 清单，只接受与 `[ai]` 下 `+.muse.ai` 相符的整行。两个客户端分别记录来源摘要。源不可用或移除该项时，Actions 提示并保留本地规则。删除该配置行即可停用 Muse 同步。电脑端的 `hatch.metaaivm.com` 为单独的精确规则，可独立停用。其他 Meta 产品不随清单扩展。
 
+## 日常只维护差异
+
+上游照常每天更新。两个客户端共享解析和合并逻辑，各自下载、校验和保留上次成功版本。审核通过的 AI 规则先参与合并，再按需补充手工条目。
+
+- 只合并同一服务、同一优先级和同一出口的规则。后缀覆盖根域和子域，精确主机只覆盖自身。不会把多个主机推断成整站。普通代理、直连、广告及进程规则保持原有顺序。
+- 上游已能完整覆盖的补丁不再重复输出。首次发现时，合并通知按客户端提示。两份来源记录的 `covered_patches` 保存当前清单。确认所有适用客户端都已覆盖，再删除对应补丁。尚未清理的条目在上游再次遗漏时会恢复作用。
+- 普通上游条目随来源增减。关键入口缺失、被提前拦截或来源异常时，对应构建会阻止发布，继续使用上次成功的订阅。请先查明变化，再决定是否补入精确规则。
+- 本地独有规则和共享依赖沿用半年复审。电脑端 OpenAI 补丁只接受 `full:` 精确主机。新增上游整站规则仍须通过现有允许范围和拒绝记录检查。
+
 ## 自定义规则的边界
 
 主机名每行一条，国际化域名用 Punycode。用 `#` 注释或停用规则。没有区名时默认走普通代理。支持的等价写法见[配置文件注释](../config/custom-proxy.rules)。
@@ -32,13 +41,15 @@ Muse 使用 [V2Fly](https://github.com/v2fly/domain-list-community/blob/master/d
 
 ## 审核与复审
 
+官方文档核查按已验证的成品规则顺序判断 AI 覆盖，包含实际生效的自定义 AI 主机。提前拦截、普通代理、仅进程匹配以及直连均不计入 AI 域名覆盖。未覆盖的共享服务不一定需要补充。
+
 [OpenAI](../data/review-queue.md) 和 [Gemini / Claude](../data/ai-review-queue.md) 清单顶部列出待审和到期数量。未覆盖仅表示该范围没有专用分流规则，可能已明确拒绝，也可能只批准了其中的具体主机。已覆盖项沿用对应依赖组的复审日期。通知送达时间单独保留。
 
 先看[域名与广告核查](routing-audit-2026-12-25.md)。新增共享依赖时，核对业务必要性、来源和普通网站的反向样本。不要因某个子域被使用就把整个 Google、CDN 或云平台划入 AI 出口。
 
 | 范围 | 待审与记录 | 规则入口 |
 |---|---|---|
-| OpenAI | [审核清单](../data/review-queue.md) · [不通过记录](../config/review-decisions.json) | [手工兜底](../config/manual-openai.rules) · [电脑端扩展](../config/v2rayn/openai-extra.rules) |
+| OpenAI | [审核清单](../data/review-queue.md) · [不通过记录](../config/review-decisions.json) | [两端补丁](../config/manual-openai.rules) · [电脑端扩展](../config/v2rayn/openai-extra.rules) |
 | Gemini 和 Claude | [审核清单](../data/ai-review-queue.md) · [不通过记录](../config/ai-review-decisions.json) | [已审核业务规则](../config/ai-services.rules) |
 | BitBrowser | [域名与来源](../data/bitbrowser_domains.txt) | [专属进程](../config/v2rayn/verified-processes.txt) |
 | 现有依赖 | [官方资料变化](../data/ai-docs-review.md) · [路由冲突](../data/routing-conflicts.json) | [已批准依赖复审](../config/approved-dependency-review.json) |

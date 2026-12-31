@@ -101,7 +101,7 @@ class CustomRoutesTests(unittest.TestCase):
         self.addCleanup(f.doCleanups)
         f.setUp()
         path = f.work / custom.FILE
-        path.write_text('new.example\nad1.example\napi.openai.com\n+.site.example\n[ai]\nproxy1.example\n*.sub.site.example\n',
+        path.write_text('new.example\nad1.example\napi.openai.com\n+.site.example\n[ai]\nproxy1.example\nad2.example\n*.sub.site.example\n',
                         encoding='utf-8-sig')
         for i in ('First', 'Renamed'):
             f.write_json(f.work / 'config/user-settings.json',
@@ -112,6 +112,9 @@ class CustomRoutesTests(unittest.TestCase):
             f.command('git','push','origin','HEAD:main')
             status_file = f.build_pair(i)
             state = f.read_json(status_file)
+            conflicts = f.read_json(Path(state['reports']['v2rayn']))['routing_conflicts']['pairs']
+            self.assertIn({'field': 'domain', 'proxy_rule': 'full:ad2.example',
+                           'earlier_block_rule': 'full:ad2.example'}, conflicts)
             for key in release.FIXED_VARIANTS:
                 report = status_file.parent / (key + '.json')
                 flags = ['--domain-only'] if key == 'v2rayn_domain' else []
@@ -139,7 +142,7 @@ class CustomRoutesTests(unittest.TestCase):
                 for host, tag in [('new.example',main),('proxy1.example',ai),
                                   ('site.example',main),('sub.site.example',main),
                                   ('a.b.sub.site.example',ai),('badsite.example','direct'),
-                                  ('sub.new.example','direct'),('ad1.example','block'),('api.openai.com',ai)]:
+                                  ('sub.new.example','direct'),('ad1.example','block'),('ad2.example','block'),('api.openai.com',ai)]:
                     self.assertEqual(routes.first_domain(layers,host),tag)
             self.assertIn('自定义域名', f.notify(status_file))
             self.assertIn('自定义域名', (f.tmp/'summary.md').read_text())

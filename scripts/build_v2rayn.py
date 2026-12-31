@@ -22,6 +22,7 @@ import v2rayn_core as core
 import release_integrity
 import upstream_integrity
 import routing_conflicts
+import review_queue
 import ai_services  # reviewed Gemini/Claude feeds; no node binding
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,30 +38,17 @@ def download(url: str, minimum: int = 50) -> bytes:
     return legacy.fetch(url, minimum=minimum, user_agent='v2rayn-johnshall-openai/1.0')
 
 
-def parse_user_extra(text: str) -> list[tuple[str, str, str]]:
+def parse_user_extra(text: str) -> list[str]:
     """Dedicated v2rayN-only user exceptions, never write original review state."""
     results = []
     for raw in text.splitlines():
         line = raw.strip()
         if not line or line.startswith('#'):
             continue
-        if line.startswith('regexp:'):
-            pattern = line[7:]
-            if len(pattern) > 200 or not pattern.startswith('^') or not pattern.endswith('$'):
-                raise ValueError(f'Unbounded regex rule {line}')
-            re.compile(pattern)
-            results.append(('domain', line, 'proxy'))
-        elif line.startswith('full:'):
-            field, value = core.as_match('DOMAIN', line[5:])
-            results.append((field, value, 'proxy'))
-        elif line.startswith('domain:'):
-            field, value = core.as_match('DOMAIN-SUFFIX', line[7:])
-            results.append((field, value, 'proxy'))
-        else:
-            raise ValueError(f'Unrecognized v2rayN-only OpenAI exception: {line}')
-    if len(results) < 10:
-        raise ValueError('OpenAI extras unexpectedly small')
-    return results
+        if not line.startswith('full:'):
+            raise ValueError(f'Only precise v2rayN OpenAI hosts are allowed: {line}')
+        results.append(legacy.domain_rule('DOMAIN', ai_services.check_hostname(line[5:])))
+    return list(dict.fromkeys(results))
 
 
 def atomically_write(path: Path, content: bytes) -> None:
@@ -167,7 +155,7 @@ def safety_check(stats: dict, old: dict | None, *, reviewed_voice=False, reviewe
         ('johnshall_lines', .85, 1.50), ('johnshall_proxy_rules', .85, 1.50),
         ('johnshall_block_rules', .85, 1.50), ('voice_prefixes', .70, 2.00),
         ('voice_ipv4_addresses', .70, 2.00), ('voice_ipv6_addresses', .70, 2.00),
-        ('auto_domains', .75, 2.00), ('manual_domains', .75, 2.00),
+        ('auto_domains', .75, 2.00), ('openai_domains', .75, 2.00),
         ('bitbrowser_effective_domains', .75, 2.00), ('domain_rules', .80, 1.50),
         ('ip_rules', .70, 2.00), ('block_rules', .85, 1.50),
     ):
@@ -210,37 +198,14 @@ def run(argv: list[str] | None = None) -> dict:
     args = p.parse_args(argv)
 
     before, old = load_published_baseline()
-    original = args.upstream_file.read_bytes() if args.upstream_file else download(legacy.BASE_URL, 1_000_000)
-    voice_raw = args.voice_file.read_bytes() if args.voice_file else download(legacy.VOICE_URL)
-    fetched = {'johnshall': (legacy.BASE_URL, original),
-               'voice': (legacy.VOICE_URL, voice_raw)}
-    sources = {}
-    unparsed_sources = {}
-    for name, (url, fmt) in legacy.DOMAIN_SOURCES.items():
-        raw = (args.domain_dir / f'{name}.txt').read_bytes() if args.domain_dir else download(url)
-        fetched[name] = (url, raw)
-        unparsed = []
-        sources[name] = legacy.parse_domain_list(raw.decode('utf-8-sig'), fmt, unparsed=unparsed)
-        unparsed_sources[name] = unparsed
-        # Only an audited subset is promoted. Unknown third-party items stay
-        # out; untranslated supported-source syntax remains review-only.
-    rulesets = {}
-    for name, (url, _) in legacy.RULESET_SOURCES.items():
-        raw = (args.ruleset_dir / f'{name}.txt').read_bytes() if args.ruleset_dir else download(url)
-        fetched[name] = (url, raw)
-        rulesets[url] = legacy.parse_embedded_ruleset(raw.decode('utf-8-sig'))
-
+    original, voice_raw, fetched, sources, unparsed_sources, rulesets = legacy.load_sources(args, download)
     voice = legacy.parse_voice(voice_raw)
-    auto = legacy.filter_auto_domains(list(dict.fromkeys(
-        line for item in sources.values() for line in item)))
-    manual = legacy.parse_manual(ROOT / 'config/manual-openai.rules')
-    all_openai = list(dict.fromkeys(auto + manual))
-    legacy.check_openai_rejections(all_openai, ROOT)
+    _, auto, manual, emitted_auto, emitted_manual = legacy.openai_domains(sources, ROOT)
+    all_openai = emitted_auto + emitted_manual
     voice_entries = [(*core.as_match(*rule.split(',', 1)), 'proxy') for rule in voice]
-    openai_entries = [(*core.as_match(*rule.split(',', 1)), 'proxy') for rule in all_openai]
     extra = parse_user_extra(OPENAI_EXTRA.read_text(encoding='utf-8'))
-    # Preserve independent input coverage, but serialize identical matches only once.
-    openai_entries = list(dict.fromkeys(openai_entries + extra))
+    common, additions = review_queue.merge_domains(all_openai, extra)
+    openai_entries = [(*core.as_match(*rule.split(',', 1)), 'proxy') for rule in common + additions]
     bitbrowser = core.load_bitbrowser_domains(BITBROWSER.read_text(encoding='utf-8'))
     effective_bitbrowser = selected_bitbrowser_domains(bitbrowser)
     if not effective_bitbrowser:
@@ -296,12 +261,15 @@ def run(argv: list[str] | None = None) -> dict:
              + core.compact(ordinary, 'Johnshall original order')
              + [{'remarks': 'Johnshall FINAL direct', 'outboundTag': 'direct',
                  'port': '0-65535', 'enabled': True}])
+    # Include requested AI rules even if a preceding ad rule suppressed them.
+    custom_ai = [(*core.as_match(kind, value), 'proxy')
+                 for role, kind, value in custom_routes.ordered(requested) if role == 'ai']
     conflicts = routing_conflicts.detect(blocked, bit_entries + voice_entries + openai_entries
-                                         + ai_entries['gemini'] + ai_entries['claude'])
+                                         + ai_entries['gemini'] + ai_entries['claude'] + custom_ai)
     voice_counts = legacy.voice_address_counts(voice)
     original_stats = {**custom_routes.counts(requested, active), **johnshall_stats, **voice_counts, 'voice_prefixes': len(voice),
                       'auto_domains': len(auto), 'manual_domains': len(manual),
-                      'openai_user_extras': len(extra),
+                      'openai_user_extras': len(additions), 'openai_domains': len(openai_entries),
                       'bitbrowser_domains': len(effective_bitbrowser),
                       'bitbrowser_effective_domains': len(effective_bitbrowser),
                       'bitbrowser_input_domains': len(bitbrowser),
@@ -337,6 +305,11 @@ def run(argv: list[str] | None = None) -> dict:
             new_legacy = {'retained_ad_rules': stats['johnshall_block_rules'],
                           'mapped_proxy_to_johnshall_node': stats['johnshall_proxy_rules']}
             reviewed_ads = legacy.is_reviewed_johnshall_ad_decrease(original, new_legacy, old_legacy)
+    if old and 'openai_domains' not in old['statistics']:
+        # Earlier snapshots only counted files. Compare the actual published overlay.
+        old['statistics']['openai_domains'] = sum(
+            len(r['domain']) for r in json.loads(before)
+            if r['remarks'].startswith('OpenAI reviewed and user extras / '))
     safety_check(stats, old, reviewed_voice=reviewed_voice, reviewed_ads=reviewed_ads)
     # Independent v2rayN voice baseline (not read from Shadowrocket output).
     # Existing state without this field gets one migration baseline.
@@ -350,7 +323,9 @@ def run(argv: list[str] | None = None) -> dict:
     upstream_integrity.validate_counts(next_sources, old, legacy.DOMAIN_SOURCES, legacy.RULESET_SOURCES)
     next_sources.update(ai['records'])
     next_sources.update(muse_records)
-    state = {'schema_version': 2, 'output_sha256': hashlib.sha256(output).hexdigest(),
+    covered = sorted(ai['covered_patches'] + review_queue.covered_patches('openai', auto, manual)
+                     + review_queue.covered_patches('v2rayn', all_openai, extra))
+    state = {'schema_version': 2, 'covered_patches': covered, 'output_sha256': hashlib.sha256(output).hexdigest(),
              'voice_rules': sorted(current_voice),
              'sources': next_sources, 'statistics': stats,
              'build_inputs_sha256': release_integrity.build_inputs_fingerprint('v2rayn'),
@@ -372,12 +347,12 @@ def run(argv: list[str] | None = None) -> dict:
               'source_count_deltas': upstream_integrity.count_deltas(next_sources, old),
               'stat_deltas': {k: val - old['statistics'][k] for k,val in stats.items()
                               if old and type(val) is int and type(old['statistics'].get(k)) is int},
+              'newly_covered_patches': sorted(set(covered) - set((old or {}).get('covered_patches', []))),
               'ai_review_candidates': ai['review_candidates'],
               'ai_approved_rules': ai['rules'],
               'openai_observation': {'excluded': legacy.excluded_auto_rule_sources(sources, auto, unparsed_sources),
                   'common_rules': all_openai,
-                  'client_only_rules': [('DOMAIN,' + value[5:]) if value.startswith('full:') else ('DOMAIN-SUFFIX,' + value[7:])
-                                        for field, value, action in extra if value.startswith(('full:', 'domain:'))]},
+                  'client_only_rules': additions},
               'ai_review_counts': ai['review_counts'],
               'routing_conflicts': conflicts,
               'warnings': [

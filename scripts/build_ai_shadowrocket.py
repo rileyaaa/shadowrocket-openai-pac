@@ -32,30 +32,6 @@ ORIGINAL_AUTO = ROOT / 'rules/openai-auto.list'
 JOHNSHALL_MARKER = '# [3] Johnshall full original rules, Proxy mapped to exact configured node\n'
 
 
-def load_sources(args):
-    base = (args.upstream_file.read_bytes() if args.upstream_file
-            else legacy.fetch(legacy.BASE_URL, 1_000_000))
-    voice_raw = (args.voice_file.read_bytes() if args.voice_file else legacy.fetch(legacy.VOICE_URL))
-    source_data = {'johnshall': (legacy.BASE_URL, base),
-                   'voice': (legacy.VOICE_URL, voice_raw)}
-    parsed_domains = {}
-    unparsed = {}
-    for name, (url, fmt) in legacy.DOMAIN_SOURCES.items():
-        raw = ((args.domain_dir / (name + '.txt')).read_bytes() if args.domain_dir
-               else legacy.fetch(url))
-        source_data[name] = (url, raw)
-        unparsed[name] = []
-        parsed_domains[name] = legacy.parse_domain_list(raw.decode('utf-8-sig'), fmt,
-                                                       unparsed=unparsed[name])
-    rulesets = {}
-    for name, (url, _) in legacy.RULESET_SOURCES.items():
-        raw = ((args.ruleset_dir / (name + '.txt')).read_bytes() if args.ruleset_dir
-               else legacy.fetch(url))
-        source_data[name] = (url, raw)
-        rulesets[url] = legacy.parse_embedded_ruleset(raw.decode('utf-8-sig'))
-    return base, voice_raw, source_data, parsed_domains, unparsed, rulesets
-
-
 def insert_ai_rules(original: str, additions: dict, node: str) -> str:
     """Inject only into the newly generated AI subscription, not the legacy."""
     if original.count(JOHNSHALL_MARKER) != 1:
@@ -193,13 +169,9 @@ def run(argv: list[str] | None = None) -> dict:
 
     old, old_legacy, old_auto = load_published_baseline()
     settings = legacy.load_settings()
-    base, voice_raw, fetched, source_lists, unparsed, rulesets = load_sources(args)
+    base, voice_raw, fetched, source_lists, unparsed, rulesets = legacy.load_sources(args, legacy.fetch)
     voice = legacy.parse_voice(voice_raw)
-    all_auto = list(dict.fromkeys(x for rows in source_lists.values() for x in rows))
-    auto = legacy.filter_auto_domains(all_auto)
-    manual = legacy.parse_manual(ROOT / 'config/manual-openai.rules')
-    legacy.check_openai_rejections(auto + manual, ROOT)
-    emitted_auto, emitted_manual = legacy.compact_openai_rules(auto, manual)
+    all_auto, auto, manual, emitted_auto, emitted_manual = legacy.openai_domains(source_lists, ROOT)
     original, stats = legacy.generate(base.decode('utf-8-sig'), voice, emitted_auto,
                                       emitted_manual, settings=settings, rulesets=rulesets)
     stats.update({
@@ -266,7 +238,9 @@ def run(argv: list[str] | None = None) -> dict:
     upstream_integrity.validate_counts(outputs, old, legacy.DOMAIN_SOURCES, legacy.RULESET_SOURCES)
     outputs.update(ai['records'])
     outputs.update(muse_records)
+    covered = sorted(ai['covered_patches'] + review_queue.covered_patches('openai', auto, manual))
     state = {'schema_version': 2, 'sources': outputs, 'ai_counts': ai['counts'],
+             'covered_patches': covered,
              'statistics': {**stats, **custom_routes.counts(requested, active)},
              'build_inputs_sha256': release_integrity.build_inputs_fingerprint('shadowrocket_ai'),
              'manual_ai_sha256': ai['manual_sha256'],
@@ -293,6 +267,7 @@ def run(argv: list[str] | None = None) -> dict:
               'source_count_deltas': upstream_integrity.count_deltas(outputs, old),
               'changed_sources': [k for k, value in outputs.items()
                                   if value != (old or {}).get('sources', {}).get(k)],
+              'newly_covered_patches': sorted(set(covered) - set((old or {}).get('covered_patches', []))),
               'ai_review_candidates': ai['review_candidates'],
               'ai_approved_rules': ai['rules'],
               'openai_observation': {'excluded': legacy.excluded_auto_rule_sources(source_lists, auto, unparsed),

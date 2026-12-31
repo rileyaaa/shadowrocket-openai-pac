@@ -1,12 +1,5 @@
-# Reviewed AI-only additions shared by BOTH Shadowrocket AI and v2rayN.
-# Format SERVICE,DOMAIN,EXACT-HOST. Never add whole Google APIs/CDN/analytics suffixes.
-# Gemini: an official firewall ALLOWLIST is not an AI-only proxy list.
-# Shared Google login/CDN/Fonts/Play/People/OAuth hosts are intentionally excluded;
-# those requests fall through to the original Johnshall rules.
-# Shared Google Search/assistant helpers are intentionally NOT routed as AI-only.
-# Official reference: https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings
-# Verified product-specific API, Web, updates and enterprise Notebook entrances.
-# Do not widen to googleapis.com, run.app, cloud.google.com or all Google Cloud AI.
+# 两端共用的差异补丁。按精确主机补缺，保留对更宽上游后缀的拒绝决定。
+# Google AI 专属入口、更新服务和 API
 GEMINI,DOMAIN,antigravity.google.com
 GEMINI,DOMAIN,antigravity-cli-auto-updater-974169037036.us-central1.run.app
 GEMINI,DOMAIN,antigravity-hub-auto-updater-974169037036.us-central1.run.app
@@ -21,53 +14,11 @@ GEMINI,DOMAIN,notebooklm.cloud.google
 GEMINI,DOMAIN,notebook.cloud.google
 GEMINI,DOMAIN,ai.google
 GEMINI,DOMAIN,ai.google.com
-# Core Gemini product entrances already present in both reviewed feeds.
-# Pin the SAME existing match types; do not add generic Google login/CDN scopes.
-# https://aistudio.google.com/docs/get-started
-# https://knowledge.workspace.google.com/admin/generative-ai/gemini-app/gemini-app-firewall-settings
-# https://docs.cloud.google.com/gemini/docs/codeassist/set-up-gemini
-GEMINI,DOMAIN-SUFFIX,gemini.google.com
-# Keep the product assets and three production Gemini web endpoints independent
-# of upstream churn. Shared www.gstatic.com and Google Accounts stay on Johnshall.
-# https://chromium.googlesource.com/chromium/src/+/HEAD/chrome/browser/resources/glic/extension/manifest.json
-GEMINI,DOMAIN-SUFFIX,gemini.gstatic.com
-GEMINI,DOMAIN,geminiweb-pa.clients.google.com
-GEMINI,DOMAIN,geminiweb-pa.clients6.google.com
 GEMINI,DOMAIN,geminiweb-pa.googleapis.com
-# stitch.withgoogle.com now redirects here. No other hosts under google.com.
-# https://github.com/gemini-cli-extensions/stitch/blob/main/gemini-extension.json
 GEMINI,DOMAIN,stitch.google.com
-GEMINI,DOMAIN,stitch.googleapis.com
-GEMINI,DOMAIN,generativelanguage.googleapis.com
-GEMINI,DOMAIN-SUFFIX,aistudio.google.com
-GEMINI,DOMAIN-SUFFIX,ai.studio
-GEMINI,DOMAIN,cloudaicompanion.googleapis.com
-GEMINI,DOMAIN-SUFFIX,notebooklm.google.com
-# Shared Google login/Cloud APIs continue to follow the baseline geographic routes.
-# Reference: https://cloud.google.com/gemini/docs/codeassist/set-up-gemini
-# 2026-12-25: verified redirects and published Studio bootstrap configuration.
-# Only these exact hosts are pinned. Keep their parent suffix decisions separate.
 GEMINI,DOMAIN,ai.dev
-GEMINI,DOMAIN,alkalimakersuiteapplets.pa.clients6.google.com
+
+# Claude Academy 跳转及 Claude Code 可选错误报告，禁止扩大到供应商父域。
 CLAUDE,DOMAIN,claudeacademy.com
 CLAUDE,DOMAIN,www.claudeacademy.com
-# Claude Code network requirements; core anthropic.com/claude.ai covered by suffix.
-# Exact optional error reporting: never route the generic datadoghq.com suffix.
-# https://code.claude.com/docs/en/network-config
-CLAUDE,DOMAIN,api.anthropic.com
-CLAUDE,DOMAIN,platform.claude.com
-CLAUDE,DOMAIN,mcp-proxy.anthropic.com
-CLAUDE,DOMAIN,downloads.claude.ai
-CLAUDE,DOMAIN,assets-proxy.anthropic.com
-CLAUDE,DOMAIN,bridge.claudeusercontent.com
-# Claude Code optional error reports, Anthropic-documented exact host only.
 CLAUDE,DOMAIN,browser-intake-us5-datadoghq.com
-# Pinned Claude routing baseline independent of community-feed changes.
-# These do not authorize broad shared CDN, Datadog or Sentry suffixes.
-CLAUDE,DOMAIN-SUFFIX,anthropic.com
-CLAUDE,DOMAIN-SUFFIX,claude.ai
-CLAUDE,DOMAIN-SUFFIX,claude.com
-CLAUDE,DOMAIN-SUFFIX,claudeusercontent.com
-CLAUDE,DOMAIN-SUFFIX,claudemcpcontent.com
-# Anthropic documents this as OPTIONAL telemetry; pinned only to retain the chosen route.
-CLAUDE,DOMAIN,http-intake.logs.us5.datadoghq.com

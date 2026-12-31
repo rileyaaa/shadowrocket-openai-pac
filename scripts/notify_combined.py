@@ -222,6 +222,12 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
     alert_start = len(lines)
     lines += (['', '🔔 需关注'] if compact else ['', '━━━━━━━━━━━━━━', '🔔 异常与人工审核'])
     alert_body = len(lines)
+    if published:
+        for key, report in (('shadowrocket_ai', shadow_ai), ('v2rayn', v2)):
+            newly = report.get('newly_covered_patches', []) if valid[key] else []
+            if newly:
+                lines.append(f'{client_names[key]} 新增 {len(newly)} 条已被覆盖的补丁，可复核')
+                lines.extend('· ' + rule for rule in (newly[:3] if compact else newly))
     openai = status.get('openai_review')
     if openai:
         new, due = openai['new_candidates'], openai['due_candidates']

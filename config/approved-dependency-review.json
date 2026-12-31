@@ -332,6 +332,28 @@
       "reviewed_at": "2026-12-31",
       "evidence": "https://chromium.googlesource.com/chromium/src/+/HEAD/chrome/browser/resources/glic/extension/manifest.json ; https://github.com/v2fly/domain-list-community/blob/master/data/google-deepmind ; https://stitch.withgoogle.com/ ; https://github.com/gemini-cli-extensions/stitch/blob/main/gemini-extension.json",
       "note": "固定 Gemini Web 接口，并补齐 Stitch 跳转目的地与 MCP。共享登录、脚本和图片继续走原分流。"
+    },
+    {
+      "id": "muse-shared-and-pc",
+      "scope": "custom_ai",
+      "rules": [
+        "+.muse.ai",
+        "hatch.metaaivm.com"
+      ],
+      "reviewed_at": "2026-12-31",
+      "evidence": "config/custom-proxy.rules, https://github.com/v2fly/domain-list-community/blob/master/data/meta-ai",
+      "note": "两端仅保留 Muse 产品后缀，电脑另用一个精确 WebSocket 主机。不要扩大到整个 Meta AI 清单。"
+    },
+    {
+      "id": "gemini-pc-assets",
+      "scope": "custom_ai",
+      "rules": [
+        "www.gstatic.com",
+        "fonts.gstatic.com"
+      ],
+      "reviewed_at": "2026-12-31",
+      "evidence": "config/custom-proxy.rules, docs/ai-egress-validation.md",
+      "note": "仅电脑端，其他页面访问这两个主机时也会使用相同出口。复审时核对图标、字体及脚本是否仍需要例外。"
     }
   ]
 }

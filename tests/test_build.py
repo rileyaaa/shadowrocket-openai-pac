@@ -7,6 +7,7 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import build
+import review_queue
 
 
 class BuildTest(unittest.TestCase):
@@ -167,7 +168,7 @@ class BuildTest(unittest.TestCase):
         for rule in approved:
             with self.subTest(rule=rule):
                 self.assertTrue(build.is_openai_specific_rule(rule))
-                self.assertIn(rule, active)
+                self.assertNotIn(rule, active)
                 self.assertIn(rule, build.filter_auto_domains(
                     ["DOMAIN-SUFFIX,openai.com", "DOMAIN-SUFFIX,chatgpt.com",
                      "DOMAIN-SUFFIX,oaistatic.com", "DOMAIN-SUFFIX,oaiusercontent.com",
@@ -245,7 +246,8 @@ class BuildTest(unittest.TestCase):
     def test_official_chatgpt_network_allowlist_routes_to_dedicated_node(self):
         # OpenAI official ChatGPT network guidance, checked 2026-10-12.
         manual = build.parse_manual(build.ROOT / "config/manual-openai.rules")
-        rules = ["DOMAIN-SUFFIX,openai.com", "DOMAIN-SUFFIX,chatgpt.com"] + manual
+        rules = ["DOMAIN-SUFFIX," + host for host in (
+            "openai.com", "chatgpt.com", "oaistatic.com", "oaiusercontent.com", "oaistatsig.com")] + manual
         def covers(host):
             return any(
                 (kind == "DOMAIN" and host == name) or
@@ -350,17 +352,16 @@ class BuildTest(unittest.TestCase):
         self.assertIn("IP-CIDR6,2001:4860:4860::8888/128", result)
         self.assertEqual(len(result), 6)
 
-    def test_manual_full(self):
+    def test_manual_patches_only(self):
         rules = build.parse_manual(build.ROOT / "config/manual-openai.rules")
-        self.assertGreater(len(rules), 20)
-        self.assertIn("DOMAIN-SUFFIX,openai.com", rules)
-        self.assertIn("DOMAIN-SUFFIX,chatgpt.com", rules)
+        self.assertNotIn("DOMAIN-SUFFIX,openai.com", rules)
+        self.assertNotIn("DOMAIN-SUFFIX,chatgpt.com", rules)
         self.assertIn("DOMAIN,cdn.openaimerge.com", rules)
         self.assertNotIn("DOMAIN-SUFFIX,prodregistryv2.org", rules)
         self.assertNotIn("DOMAIN-SUFFIX,statsig.com", rules)
         self.assertNotIn("AND,((PROTOCOL,UDP),(DST-PORT,3478))", rules)
 
-    def test_independent_layers_with_internal_dedup_only(self):
+    def test_same_policy_prefers_approved_upstream(self):
         auto = [
             "DOMAIN-SUFFIX,openai.com",
             "DOMAIN,api.openai.com",
@@ -385,25 +386,20 @@ class BuildTest(unittest.TestCase):
         ]
         compact_auto, compact_manual = build.compact_openai_rules(auto, manual)
         self.assertIn("DOMAIN-SUFFIX,openai.com", compact_auto)
-        self.assertIn("DOMAIN-SUFFIX,openai.com", compact_manual)
         self.assertIn("DOMAIN-SUFFIX,openaiapi-site.azureedge.net", compact_auto)
-        self.assertIn("DOMAIN,openaiapi-site.azureedge.net", compact_manual)
         self.assertNotIn("DOMAIN,api.openai.com", compact_auto)
-        self.assertNotIn("DOMAIN,login.openai.com", compact_manual)
         self.assertNotIn("DOMAIN,openaiapi-site.azureedge.net", compact_auto)
         self.assertEqual(compact_manual, [
-            "DOMAIN-SUFFIX,openai.com",
-            "DOMAIN,openaiapi-site.azureedge.net",
             "DOMAIN,cdn.openaimerge.com",
             "DOMAIN-WILDCARD,chatgpt-async-webps-prod-*.webpubsub.azure.com",
         ])
-        # The manual layer is independent of upstream's additions/deletions.
-        upstream_without_openai = [r for r in auto
-                                   if r != "DOMAIN-SUFFIX,openai.com"]
-        _, manual_after_change = build.compact_openai_rules(
-            upstream_without_openai, manual
-        )
-        self.assertEqual(manual_after_change, compact_manual)
+        # A configured patch can still supply a missing suffix. An exact host cannot.
+        reduced = [r for r in auto if r != "DOMAIN-SUFFIX,openai.com"]
+        child, fallback = build.compact_openai_rules(reduced, manual)
+        self.assertIn("DOMAIN-SUFFIX,openai.com", fallback)
+        self.assertNotIn("DOMAIN,api.openai.com", child)
+        with self.assertRaisesRegex(ValueError, 'Missing core OpenAI suffix'):
+            build.compact_openai_rules(reduced, compact_manual)
         # Boundary-safe suffix semantics: a.com never matches nota.com.
         self.assertFalse(build.domain_rule_covers(
             "DOMAIN,openai.com", "DOMAIN,login.openai.com"
@@ -414,10 +410,11 @@ class BuildTest(unittest.TestCase):
 
     def test_manual_exact_third_party_hosts_no_generic_suffix(self):
         active = build.parse_manual(build.ROOT / "config/manual-openai.rules")
-        self.assertIn("DOMAIN,openai.qualtrics.com", active)
-        self.assertIn("DOMAIN,openai-api.arkoselabs.com", active)
+        for entry in ("DOMAIN,openai.qualtrics.com", "DOMAIN,openai-api.arkoselabs.com",
+                      "DOMAIN-WILDCARD,chatgpt-async-webps-prod-*.webpubsub.azure.com"):
+            self.assertTrue(build.is_openai_specific_rule(entry))
+            self.assertNotIn(entry, active)
         self.assertIn("DOMAIN,cdn.openaimerge.com", active)
-        self.assertIn("DOMAIN-WILDCARD,chatgpt-async-webps-prod-*.webpubsub.azure.com", active)
         for forbidden in ("DOMAIN-SUFFIX,workos.com",
                           "DOMAIN-SUFFIX,stripe.com",
                           "DOMAIN-SUFFIX,statsig.com",
@@ -493,26 +490,28 @@ class BuildTest(unittest.TestCase):
 
     def test_manual_coverage_invariant_and_two_sources(self):
         original = build.parse_manual(build.ROOT / "config/manual-openai.rules")
-        compacted = build.compact_rules_within_layer(original)
-        # A manual-only rule may disappear ONLY when an emitted manual rule
-        # provably covers exactly the same or more hostnames.
+        compacted = review_queue.compact_domains(original)
+        # A retained parent must cover the entire removed scope.
         for rule in original:
             with self.subTest(rule=rule):
                 self.assertTrue(any(
                     build.domain_rule_covers(kept, rule) for kept in compacted
                 ))
-        # The two routing inputs are a generated automatic source and
-        # the editable manual original; no third list is required.
-        code = (build.ROOT / "scripts/build.py").read_text(encoding="utf-8")
-        self.assertIn('ROOT / "rules/openai-auto.list"', code)
-        self.assertNotIn('ROOT / "rules/openai-auto-domains.list"', code)
-        self.assertNotIn('ROOT / "rules/openai-voice-ips.list"', code)
-        self.assertNotIn('ROOT / "rules/openai-manual-fallback.list"', code)
-        self.assertIn('ROOT / "config/manual-openai.rules"', code)
+        # Exercise both inputs without inspecting the builder's source code.
+        upstream = ["DOMAIN-SUFFIX," + h for h in (
+            "openai.com", "chatgpt.com", "oaistatic.com", "oaiusercontent.com",
+            "oaistatsig.com", "sora.com", "chat.com", "crixet.com", "chatgpt.site", "openai.fm")]
+        _, _, patches, primary, extra = build.openai_domains({"sample": upstream}, build.ROOT)
+        self.assertEqual(original, patches)
+        self.assertIn("DOMAIN-SUFFIX,openai.fm", primary)
+        self.assertNotIn("DOMAIN-SUFFIX,openai.fm", extra)
+        self.assertIn("DOMAIN,cdn.workos.com", extra)
+        self.assertEqual(review_queue.covered_patches('openai', primary, patches),
+                         ['openai: DOMAIN-SUFFIX,openai.fm'])
 
-    def test_every_original_hy_rule_preserved_as_active_or_archived(self):
+    def test_historical_hy_scopes_are_classified(self):
         # Independent original user HY ACL inventory (excluding geosite:openai).
-        # Never drop entries merely because another list overlaps them.
+        # This test keeps the historical inventory out of live patch inputs.
         expected = {
             "DOMAIN-SUFFIX,openai.com",
             "DOMAIN-SUFFIX,oaistatic.com",
@@ -559,19 +558,14 @@ class BuildTest(unittest.TestCase):
             "DOMAIN-SUFFIX,prodregistryv2.org",
         }
         self.assertEqual(len(expected), 43)
-        raw = (build.ROOT / "config/manual-openai.rules").read_text(
-            encoding="utf-8"
-        ).splitlines()
-        active = {line.strip() for line in raw
-                  if line.strip().startswith(("DOMAIN", "AND,"))}
-        archived = {line.strip()[2:] for line in raw
-                    if line.strip().startswith(("# DOMAIN", "# AND,"))}
-        self.assertFalse(expected - active - archived)
-        self.assertIn("DOMAIN-SUFFIX,openai.com", active)
-        self.assertIn("DOMAIN,cdn.workos.com", active)
-        self.assertIn(
-            "AND,((PROTOCOL,UDP),(DST-PORT,3478))", archived
-        )
+        patches = set(build.parse_manual(build.ROOT / "config/manual-openai.rules"))
+        archived = {"AND,((PROTOCOL,UDP),(DST-PORT,3478))", "DOMAIN,browser-intake-datadoghq.com",
+                    "DOMAIN-SUFFIX,statsig.com", "DOMAIN-SUFFIX,statsigapi.net",
+                    "DOMAIN-SUFFIX,featuregates.org", "DOMAIN-SUFFIX,featureassets.org",
+                    "DOMAIN-SUFFIX,prodregistryv2.org"}
+        self.assertFalse(archived & patches)
+        for rule in expected - archived:
+            self.assertTrue(rule in patches or build.is_openai_specific_rule(rule), rule)
         # HY geosite:openai is represented by maintained public sources.
         self.assertIn('"v2fly":', (
             build.ROOT / "scripts/build.py"
@@ -651,20 +645,20 @@ class BuildTest(unittest.TestCase):
             + build.JOHNSHALL_FOOTER + "\n"
         )
         settings = {"openai_node_name": "美国US-1", "johnshall_proxy_node_name": "新加坡SG-2"}
+        auto, manual = review_queue.merge_domains(
+            ["DOMAIN-SUFFIX,chatgpt.com"], ["DOMAIN-SUFFIX,openai.com", "DOMAIN-SUFFIX,chatgpt.com"])
         output, counts = build.generate(
             upstream,
-            ["IP-CIDR,8.8.4.0/24"],
-            ["DOMAIN-SUFFIX,chatgpt.com"],
-            ["DOMAIN-SUFFIX,openai.com", "DOMAIN-SUFFIX,chatgpt.com"],
+            ["IP-CIDR,8.8.4.0/24"], auto, manual,
             settings=settings,
         )
         self.assertNotIn("[Proxy Group]", output)
-        # Manual/automatic duplicate is intentional: independent layers.
+        # Only the automatic row survives.
         same_rule = "DOMAIN-SUFFIX,chatgpt.com,美国US-1,force-remote-dns"
-        self.assertEqual(output.count(same_rule), 2)
+        self.assertEqual(output.count(same_rule), 1)
         self.assertLess(
             output.index("# [1b] OpenAI automatic rules - public domain rules"),
-            output.index("# [2] Independent manual OpenAI fallback"),
+            output.index("# [2] OpenAI reviewed additions"),
         )
         self.assertIn("DOMAIN-SUFFIX,chatgpt.com,美国US-1,force-remote-dns", output)
         self.assertIn("IP-CIDR,8.8.4.0/24,美国US-1,no-resolve", output)

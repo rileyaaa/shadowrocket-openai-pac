@@ -94,19 +94,39 @@ class AIInputTests(unittest.TestCase):
                               'fonts.googleapis.com', 'fonts.gstatic.com',
                               'ssl.gstatic.com', 'play.google.com', 'ogs.google.com'):
             self.assertNotIn('DOMAIN,' + shared_google, parsed['gemini'])
-        self.assertIn('DOMAIN,api.anthropic.com',parsed['claude'])
+        self.assertNotIn('DOMAIN,api.anthropic.com',parsed['claude'])
         self.assertIn('DOMAIN,browser-intake-us5-datadoghq.com', parsed['claude'])
         self.assertNotIn('DOMAIN-SUFFIX,datadoghq.com', parsed['claude'])
         self.assertNotIn('DOMAIN-SUFFIX,sentry.io', parsed['claude'])
 
-    def test_gemini_core_is_pinned_against_feed_removal(self):
-        pinned = set(ai.load_manual(ai.MANUAL.read_text(encoding='utf-8'))['gemini'])
-        self.assertTrue(ai.MANDATORY['gemini'].issubset(pinned))
+    @staticmethod
+    def sources_without(missing=None):
+        samples = {
+            'gemini': ['gemini.google.com', 'generativelanguage.googleapis.com', 'aistudio.google.com',
+                       'ai.studio', 'cloudaicompanion.googleapis.com', 'notebooklm.google.com',
+                       'geminiweb-pa.clients.google.com', 'geminiweb-pa.clients6.google.com',
+                       'gemini.gstatic.com', 'stitch.googleapis.com', 'alkalimakersuiteapplets.pa.clients6.google.com',
+                       'unknown.cloudflare.com'] + [f'test{i}.gemini.google.com' for i in range(30)],
+            'claude': ['claude.ai', 'anthropic.com', 'claude.com', 'claudeusercontent.com',
+                       'claudemcpcontent.com', 'http-intake.logs.us5.datadoghq.com',
+                       'random.sentry.io'] + [f'c{i}.claude.ai' for i in range(12)],
+        }
+        return {key: '\n'.join(('+.' if fmt == 'meta' else '') + x
+                                for x in samples[svc] if x != missing).encode()
+                for key, (svc, fmt, _) in ai.SOURCES.items()}
 
-    def test_claude_core_is_pinned_against_feed_removal(self):
-        pinned = set(ai.load_manual(ai.MANUAL.read_text(encoding='utf-8'))['claude'])
-        self.assertTrue(ai.MANDATORY['claude'].issubset(pinned))
-        self.assertNotIn('DOMAIN-SUFFIX,datadoghq.com', pinned)
+    def test_core_failure_blocks_publication(self):
+        for host in ('gemini.google.com', 'claude.com'):
+            with self.subTest(host=host), self.assertRaisesRegex(ValueError, 'Missing mandatory'):
+                ai.collect(None, source_overrides=self.sources_without(host))
+
+    def test_parent_covers_child_and_patch_becomes_redundant(self):
+        feeds = self.sources_without()
+        feeds['gemini_v2fly'] += b'\nfull:geminiweb-pa.googleapis.com'
+        result = ai.collect(None, source_overrides=feeds)
+        self.assertEqual(result['covered_patches'], ['gemini: DOMAIN,geminiweb-pa.googleapis.com'])
+        self.assertEqual(result['rules']['gemini'].count('DOMAIN,geminiweb-pa.googleapis.com'), 1)
+        self.assertNotIn('DOMAIN-SUFFIX,c1.claude.ai', result['rules']['claude'])
 
     def test_rejected_under_approved_suffix_is_a_blocking_conflict(self):
         approved = {'gemini': {'DOMAIN,antigravity.google.com'},
@@ -155,13 +175,7 @@ class AIInputTests(unittest.TestCase):
         self.assertIn(('DOMAIN-SUFFIX','claude.ai'),b)
 
     def test_approved_candidate_queue_not_auto_approved(self):
-        gem=['gemini.google.com','generativelanguage.googleapis.com','unknown.cloudflare.com']
-        gem+= [f'test{i}.gemini.google.com' for i in range(30)]
-        cla=['claude.ai','anthropic.com','random.sentry.io'] + [f'c{i}.claude.ai' for i in range(12)]
-        blob={'gemini_v2fly': ('\n'.join(gem)).encode(),
-              'gemini_metacubex': ('\n'.join('+.'+x for x in gem)).encode(),
-              'claude_v2fly': ('\n'.join(cla)).encode(),
-              'claude_metacubex': ('\n'.join('+.'+x for x in cla)).encode()}
+        blob=self.sources_without()
         data=ai.collect(lambda url, minimum: (_ for _ in ()).throw(RuntimeError('unexpected fetch')),
                         source_overrides=blob)
         self.assertIn('DOMAIN-SUFFIX,claude.ai',data['rules']['claude'])
@@ -176,13 +190,9 @@ class AIInputTests(unittest.TestCase):
         self.assertFalse(ai.approved_rule_covers('DOMAIN,x.example', 'DOMAIN-SUFFIX,x.example'))
         self.assertTrue(ai.approved_rule_covers('DOMAIN-SUFFIX,x.example', 'DOMAIN,y.x.example'))
         self.assertFalse(ai.approved_rule_covers('DOMAIN-SUFFIX,x.example', 'DOMAIN-SUFFIX,example'))
-        gem = ['gemini.google.com', 'generativelanguage.googleapis.com', 'unknown.cloudflare.com']
-        gem += [f'test{i}.gemini.google.com' for i in range(30)]
-        cla = ['claude.ai', 'anthropic.com'] + [f'c{i}.claude.ai' for i in range(12)]
-        feeds = {'gemini_v2fly': ('\n'.join(gem)).encode(),
-                 'gemini_metacubex': ('\n'.join(gem)).encode(),
-                 'claude_v2fly': ('\n'.join(cla)).encode(),
-                 'claude_metacubex': ('\n'.join('+.' + x for x in cla)).encode()}
+        feeds = self.sources_without()
+        feeds['gemini_metacubex'] = feeds['gemini_metacubex'].replace(
+            b'+.unknown.cloudflare.com', b'unknown.cloudflare.com')
         with tempfile.TemporaryDirectory() as tmp:
             manual = Path(tmp) / 'manual.rules'
             manual.write_text(ai.MANUAL.read_text(encoding='utf-8') +

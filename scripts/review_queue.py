@@ -52,6 +52,26 @@ def domain_rule_covers(broad_rule: str, narrow_rule: str) -> bool:
     )
 
 
+def compact_domains(rules):
+    """Reduce a single policy, preserving first appearance and DNS label boundaries."""
+    candidates = list(dict.fromkeys(rules))
+    return [r for r in candidates
+            if not any(other != r and domain_rule_covers(other, r) for other in candidates)]
+
+
+def merge_domains(upstream, patches):
+    """Both inputs must already be approved for the same target and priority."""
+    source = set(upstream)
+    kept = compact_domains([*upstream, *patches])
+    return ([r for r in kept if r in source], [r for r in kept if r not in source])
+
+
+def covered_patches(service, upstream, patches):
+    """Never suggest deleting a patch based on a rejected or broader raw feed."""
+    return sorted({service + ': ' + r for r in patches
+                   if any(domain_rule_covers(active, r) for active in upstream)})
+
+
 def add_months(value: date, months: int) -> date:
     year, month = divmod(value.year * 12 + value.month - 1 + months, 12)
     month += 1

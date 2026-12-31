@@ -209,7 +209,7 @@ class VoiceAndBitBrowserTests(unittest.TestCase):
             [(name, 'unverified', note) for name, _, note in original]), [])
         fields = ('johnshall_lines', 'johnshall_proxy_rules', 'johnshall_block_rules',
                   'voice_prefixes', 'voice_ipv4_addresses', 'voice_ipv6_addresses',
-                  'auto_domains', 'manual_domains', 'bitbrowser_effective_domains',
+                  'auto_domains', 'openai_domains', 'bitbrowser_effective_domains',
                   'domain_rules', 'ip_rules', 'block_rules')
         good = {name: 1000 for name in fields}
         good['bitbrowser_effective_domains'] = 11

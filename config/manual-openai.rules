@@ -1,51 +1,14 @@
-# SOURCE 2/2: independent OpenAI manual fallback. Edit this file only.
-# SOURCE 1/2 (automatic): rules/openai-auto.list (Voice IP + public geosite).
-# Only remove an active manual rule if another ACTIVE rule INSIDE THIS FILE
-# provably covers all its destinations; never compare against automatic rules.
-# The generator adds the configured OpenAI node name; do NOT put it here.
-# Coverage-first policy: first-party hosts, LiveKit voice, and officially
-# listed shared ChatGPT dependencies are ACTIVE. These may also route traffic
-# from other apps using those exact/shared vendor hosts to the OpenAI node.
-# Unverified and overbroad third-party patterns remain archived for review.
-# HY's geosite:openai comes from the independently updated automatic source.
-# HY's broad udp/3478 catch-all remains archived, since it catches other apps.
-
-# OpenAI first-party and dedicated infrastructure
-# Verified OpenAI-operated showcase sites (do not include generic vercel.app)
+# OpenAI 补丁。上游已覆盖的专属域名无需在此重复，核心入口由发布校验保护。
+# 专属站点和精确租户
 DOMAIN-SUFFIX,openai.fm
 DOMAIN,chatkit.world
 DOMAIN,openai-photobooth-demo.vercel.app
 DOMAIN,openai-realtime-solar-system-demo.vercel.app
-DOMAIN-SUFFIX,openai.com
-DOMAIN-SUFFIX,oaistatic.com
-DOMAIN-SUFFIX,oaiusercontent.com
-DOMAIN-SUFFIX,oaistatsig.com
-DOMAIN-SUFFIX,sora.com
-DOMAIN-SUFFIX,chat.com
-DOMAIN-SUFFIX,crixet.com
-DOMAIN,openai.com.cdn.cloudflare.net
-DOMAIN,openaiapi-site.azureedge.net
-DOMAIN,openaiassets.blob.core.windows.net
-DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
-DOMAIN,openaicom.imgix.net
-DOMAIN,openaicomproductionae4b.blob.core.windows.net
-DOMAIN,production-openaicom-storage.azureedge.net
-DOMAIN-SUFFIX,chatgpt.com
-DOMAIN-SUFFIX,searchgpt.com
-DOMAIN-SUFFIX,chatgpt.site
-DOMAIN-WILDCARD,chatgpt-async-webps-prod-*.webpubsub.azure.com
-DOMAIN-SUFFIX,chatgpt.livekit.cloud
-# LiveKit TURN/UDP and TURN/TLS - intentionally shared, user-approved exception
-DOMAIN-SUFFIX,host.livekit.cloud
-DOMAIN-SUFFIX,turn.livekit.cloud
 DOMAIN,cdn.openaimerge.com
-DOMAIN,openai.qualtrics.com
-DOMAIN,chat.openai.com.cdn.cloudflare.net
-DOMAIN,openai-api.arkoselabs.com
 
-# Official ChatGPT web/app network dependencies - coverage-first exceptions
-# https://help.openai.com/en/articles/9247338-network-recommendations-for-chatgpt-errors-on-web-and-apps
-# Some shared vendor domains will carry unrelated traffic on the OpenAI node.
+# ChatGPT 官方网络依赖。共享服务也可能承载其他网站的请求。
+# https://help.openai.com/en/articles/9247338
+# Sentry 仅允许登记的租户，包含 Codex 反馈上传。
 DOMAIN-SUFFIX,ct.sendgrid.net
 DOMAIN-SUFFIX,intercom.io
 DOMAIN-SUFFIX,intercomcdn.com
@@ -59,20 +22,7 @@ DOMAIN,js.stripe.com
 DOMAIN,o207216.ingest.sentry.io
 DOMAIN,o207216.ingest.us.sentry.io
 DOMAIN,o33249.ingest.sentry.io
-# Codex feedback upload: exact Sentry tenant from the official OpenAI source.
-# https://github.com/openai/codex/blob/main/codex-rs/feedback/src/lib.rs
 DOMAIN,o33249.ingest.us.sentry.io
 DOMAIN,rum.browser-intake-datadoghq.com
 DOMAIN,setup.workos.com
 DOMAIN,workos.imgix.net
-
-# ---- Remaining historical HY references: NOT ACTIVE (not officially listed) ----
-# These broader/unconfirmed patterns are not automatically added to routing.
-# DOMAIN,browser-intake-datadoghq.com
-# DOMAIN-SUFFIX,statsig.com
-# DOMAIN-SUFFIX,statsigapi.net
-# DOMAIN-SUFFIX,featuregates.org
-# DOMAIN-SUFFIX,featureassets.org
-# DOMAIN-SUFFIX,prodregistryv2.org
-# DOMAIN-KEYWORD,openai
-# AND,((PROTOCOL,UDP),(DST-PORT,3478))

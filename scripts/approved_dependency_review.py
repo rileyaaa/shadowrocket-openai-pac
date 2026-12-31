@@ -29,7 +29,7 @@ def validate_policy(policy, on):
                 or set(item) != {'id', 'scope', 'rules', 'reviewed_at', 'evidence', 'note'}
                 or not isinstance(item['id'], str) or not re.fullmatch(r'[a-z0-9-]+', item['id'])
                 or item['id'] in ids
-                or item['scope'] not in ('openai', 'gemini', 'claude', 'v2rayn_openai', 'bitbrowser')
+                or item['scope'] not in ('openai', 'gemini', 'claude', 'v2rayn_openai', 'bitbrowser', 'custom_ai')
                 or not isinstance(item['rules'], list) or not item['rules']
                 or len(set(item['rules'])) != len(item['rules'])):
             raise ValueError('Invalid or duplicate dependency review group')

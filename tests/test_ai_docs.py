@@ -64,10 +64,34 @@ class OfficialDocsAuditTests(unittest.TestCase):
 
     def test_wildcard_scope_is_not_exact_host_coverage(self):
         self.assertIn('*.api.claude.com', doc.extract_hosts('claude.ai claude.com *.api.claude.com', 'claude'))
-        approved = {'shadowrocket_ai':{'claude':['DOMAIN,api.claude.com']},
-                    'v2rayn':{'claude':['DOMAIN-SUFFIX,claude.com']}}
-        uncovered = doc.coverage_for('claude', ['api.claude.com','*.api.claude.com'], approved)
+        rows = {'shadowrocket_ai':[(['full:api.claude.com'], 'ai')],
+                'v2rayn':[(['domain:claude.com'], 'ai')]}
+        uncovered = doc.coverage_for(['api.claude.com','*.api.claude.com'], rows)
         self.assertEqual(uncovered['shadowrocket_ai'], ['*.api.claude.com'])
         self.assertEqual(uncovered['v2rayn'], [])
+
+    def test_earlier_block_breaks_exact_and_wildcard_coverage(self):
+        rows = [(['full:ads.claude.com'], 'other'), (['domain:claude.com'], 'ai')]
+        self.assertFalse(doc.covered('ads.claude.com', rows))
+        self.assertFalse(doc.covered('*.claude.com', rows))
+        self.assertTrue(doc.covered('api.claude.com', rows))
+
+    def test_desktop_custom_coverage_and_labels(self):
+        import json
+        import tempfile
+        import release_integrity as release
+        def row(label, host, tag='proxy'):
+            return dict(remarks=label + ' / ' + tag, outboundTag=tag, domain=['full:' + host])
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / release.V2_FILES[0]).write_text(json.dumps([
+                row('Johnshall ads and tracking', 'blocked.test', 'block'),
+                row('Custom AI', 'blocked.test'), row('Custom AI', 'fonts.gstatic.com'),
+                row('Custom ordinary', 'ordinary.test'),
+                row('Johnshall original order', 'accounts.google.com')]))
+            rows = doc.published_overlay('v2rayn', root)
+        self.assertTrue(doc.covered('fonts.gstatic.com', rows))
+        for host in ('blocked.test', 'ordinary.test', 'accounts.google.com', 'sub.fonts.gstatic.com'):
+            self.assertFalse(doc.covered(host, rows))
 
 if __name__=='__main__': unittest.main()

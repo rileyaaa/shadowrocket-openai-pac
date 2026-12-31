@@ -14,7 +14,8 @@ import re
 # Business-entry witnesses only: do not infer additional routing permissions
 # from this list. Shared login/payment/CDN targets are not automatically AI-only.
 CORE_HOSTS = ('chatgpt.com', 'api.openai.com', 'auth.openai.com',
-              'chatgpt.site', 'auth0.openai.com', 'cdn.platform.openai.com',
+              'chatgpt.livekit.cloud', 'host.livekit.cloud', 'turn.livekit.cloud',
+              'events.oaistatsig.com', 'chatgpt.site', 'auth0.openai.com', 'cdn.platform.openai.com',
               'sso.claude.com', 'mcp-proxy.anthropic.com', 'files.frame.claudeusercontent.com',
               'ws.chatgpt.com', 'cdn.oaistatic.com', 'files.oaiusercontent.com',
               'sora.com', 'gemini.google.com', 'generativelanguage.googleapis.com',
@@ -69,11 +70,12 @@ PROTECTED_HOSTS = (
 )
 # These shared endpoints are explicit v2rayN-only user
 # exceptions. Do not silently remove them, or allow them to leak into SR.
-SHADOW_ONLY_PROTECTED = ('api.statsig.com', 'events.statsigapi.net',
-                         'featuregates.org', 'featureassets.org', 'prodregistryv2.org',
-                         'browser-intake-datadoghq.com', 'ip-api.com', 'todetect.net',
-                         'bitbrowser.cn', 'bitbrowser.net', 'bitbrowser.ru', 'todetect.cn',
-                         'ip123.in', 'ip234.in', 'chuhai2345.com', 'lumtest.com', 'brdtest.com')
+PC_SHARED_HOSTS = ('api.statsig.com', 'statsigapi.net', 'events.statsigapi.net',
+                   'featuregates.org', 'featureassets.org', 'prodregistryv2.org',
+                   'browser-intake-datadoghq.com')
+SHADOW_ONLY_PROTECTED = PC_SHARED_HOSTS + (
+    'ip-api.com', 'todetect.net', 'bitbrowser.cn', 'bitbrowser.net', 'bitbrowser.ru',
+    'todetect.cn', 'ip123.in', 'ip234.in', 'chuhai2345.com', 'lumtest.com', 'brdtest.com')
 
 def domain_match(value, host):
     kind, _, pattern = value.partition(':')
@@ -114,14 +116,14 @@ def require_isolation(overlay, baseline, hosts):
 SHADOW_LAYERS = (
     '# [1a] OpenAI automatic rules - official Voice destination IPs',
     '# [1b] OpenAI automatic rules - public domain rules',
-    '# [2] Independent manual OpenAI fallback (no cross-layer dedup)',
+    '# [2] OpenAI reviewed additions',
     '# GEMINI first-party and exact shared dependencies',
     '# CLAUDE first-party and exact shared dependencies',
 )
 
 
 def verify_shadow_layers(dedicated_body, expected_layers):
-    """Keep the two OpenAI layers independently complete, in original order."""
+    """Keep reviewed upstream and patch sections in original order."""
     observed = []
     for line in dedicated_body.splitlines():
         line = line.strip()
@@ -161,12 +163,9 @@ def reviewed_domain_sets(client, root, report):
     openai = reviewed_rules(report['openai_observation']['common_rules'])
     if not all(rule in manual or legacy.is_openai_specific_rule(rule) for rule in openai):
         raise ValueError('Unreviewed common OpenAI scope in build report')
-    if not manual <= openai:
-        # Shadowrocket compacts within each layer; coverage, not byte-identical
-        # redundant children, is the requirement for that manual fallback.
-        if not all(any(legacy.domain_rule_covers(active, rule) for active in openai)
-                   for rule in manual):
-            raise ValueError('Missing reviewed OpenAI manual coverage')
+    if not all(any(legacy.domain_rule_covers(active, rule) for active in openai)
+               for rule in manual):
+        raise ValueError('Missing reviewed OpenAI manual coverage')
     legacy.check_openai_rejections(sorted(openai), root)
     supplemental = ai_services.load_manual((root / 'config/ai-services.rules').read_text(encoding='utf-8'))
     approved = {}
@@ -178,7 +177,8 @@ def reviewed_domain_sets(client, root, report):
                     not ai_services.is_approved(service, kind, host)
                     or ai_services.normalize_approved(service, kind, host) != (kind, host)):
                 raise ValueError('Unreviewed or broadened ' + service + ' scope: ' + rule)
-        if not set(supplemental[service]) <= rules:
+        if not all(any(legacy.domain_rule_covers(active, r) for active in rules)
+                   for r in supplemental[service]):
             raise ValueError('Missing reviewed manual ' + service + ' coverage')
         approved[service] = rules
     policy = json.loads((root / 'config/ai-review-decisions.json').read_text(encoding='utf-8-sig'))
@@ -192,7 +192,8 @@ def reviewed_domain_sets(client, root, report):
     bit = core.load_bitbrowser_domains((root / 'data/bitbrowser_domains.txt').read_text(encoding='utf-8'))
     return {
         2: {'domain:' + name for name in selected_bitbrowser_domains(bit)},
-        4: converted(openai) | {value for field, value, _ in extras if field == 'domain'},
+        4: converted(openai) | converted(r for r in extras if not any(
+            legacy.domain_rule_covers(active, r) for active in openai)),
         5: converted(approved['gemini']),
         6: converted(approved['claude']),
     }
@@ -361,8 +362,10 @@ def verify_v2(rules, voice_rules, processes, *, expected_domains=None, custom=No
     require_hosts(domain_rows, 'proxy', RELEASE_HOSTS)
     require_isolation(overlay, [], ('statsig.com', 'www.statsig.com', 'docs.statsig.com',
                                     'console.statsig.com', 'cdn.console.statsig.com'))
-    if expected_domains is not None and actual_domains != expected_domains:
-        raise ValueError('Final v2rayN domains differ from reviewed inputs')
+    if expected_domains is not None:
+        if actual_domains != expected_domains:
+            raise ValueError('Final v2rayN domains differ from reviewed inputs')
+        require_hosts(ai_rows, 'proxy', PC_SHARED_HOSTS)
     require_isolation(overlay, [], PROTECTED_HOSTS)
 
 
@@ -378,8 +381,8 @@ def verify_release_routes(client, root, state, report):
         voice = [','.join(x.split(',')[:2]) for x in auto_rows
                  if x.startswith(('IP-CIDR,', 'IP-CIDR6,'))]
         auto = [x for x in auto_rows if not x.startswith(('IP-CIDR,', 'IP-CIDR6,'))]
-        manual = legacy.compact_rules_within_layer(
-            legacy.parse_manual(root / 'config/manual-openai.rules'))
+        auto, manual = legacy.compact_openai_rules(
+            auto, legacy.parse_manual(root / 'config/manual-openai.rules'))
         layers = [voice, auto, manual, report['ai_approved_rules']['gemini'],
                   report['ai_approved_rules']['claude']]
         from build_ai_shadowrocket import JOHNSHALL_MARKER

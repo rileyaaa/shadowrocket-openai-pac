@@ -64,4 +64,6 @@ api.example.com
 
 ## 维护与排查
 
+日常只需维护[上游遗漏的补丁和个人例外](docs/maintenance.md#日常只维护差异)。同一服务已覆盖的补丁自动去重，关键入口缺失会阻止发布。上游普通代理规则和 AI 专用规则分别保留，按优先级命中。
+
 [同步、审核和通知](docs/maintenance.md) · [客户端验收](docs/ai-egress-validation.md) · [域名与广告核查](docs/routing-audit-2026-12-25.md) · [来源与许可](NOTICE.md)

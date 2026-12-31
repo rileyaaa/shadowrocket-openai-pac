@@ -9,7 +9,7 @@ SHADOW_MODULES = {'test_hardening', 'test_sync_reporting', 'test_ai_shadowrocket
 # rendering. Keep client-specific rendering tests isolated.
 SHADOW_BUILD_TESTS = {
     'test_only_johnshall_policy_field_is_replaced',
-    'test_independent_layers_with_internal_dedup_only',
+    'test_same_policy_prefers_approved_upstream',
     'test_manual_coverage_invariant_and_two_sources',
     'test_only_two_user_variables', 'test_node_names_can_change_without_changing_tests',
     'test_exact_node_name_and_dns_escaping', 'test_settings_fail_closed',

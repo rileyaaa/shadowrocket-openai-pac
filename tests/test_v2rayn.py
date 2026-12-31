@@ -174,15 +174,13 @@ class ConversionTests(unittest.TestCase):
 
     def test_openai_explicit_user_extras(self):
         entries = builder.parse_user_extra(builder.OPENAI_EXTRA.read_text(encoding='utf-8'))
-        self.assertIn(('domain', 'full:challenges.cloudflare.com', 'proxy'), entries)
-        self.assertIn(('domain', 'full:js.stripe.com', 'proxy'), entries)
-        self.assertIn(('domain', 'domain:chatgpt.com', 'proxy'), entries)
-        for host in ('api.statsig.com', 'statsigapi.net', 'events.statsigapi.net',
-                     'featuregates.org', 'featureassets.org', 'prodregistryv2.org'):
-            self.assertIn(('domain', 'full:' + host, 'proxy'), entries)
-            self.assertNotIn(('domain', 'domain:' + host, 'proxy'), entries)
-        self.assertNotIn(('domain', 'domain:statsig.com', 'proxy'), entries)
-        self.assertTrue(any(x[1].startswith('regexp:^chatgpt-async') for x in entries))
+        from route_semantics import PC_SHARED_HOSTS
+        self.assertCountEqual(entries, ['DOMAIN,' + host for host in PC_SHARED_HOSTS])
+        for host in ('*.statsig.com', 'api..statsig.com', 'example.org:443'):
+            with self.assertRaises(ValueError):
+                builder.parse_user_extra('full:' + host)
+        with self.assertRaises(ValueError):
+            builder.parse_user_extra('domain:statsig.com')
         with self.assertRaises(ValueError):
             builder.parse_user_extra('regexp:bad.*')
 
@@ -225,12 +223,16 @@ class SafetyTests(unittest.TestCase):
         present = {name: 1000 for name in
                    ('johnshall_lines', 'johnshall_proxy_rules', 'johnshall_block_rules',
                     'voice_prefixes', 'voice_ipv4_addresses', 'voice_ipv6_addresses',
-                    'auto_domains', 'manual_domains', 'bitbrowser_domains',
+                    'auto_domains', 'openai_domains', 'bitbrowser_domains',
                     'bitbrowser_effective_domains',
                     'domain_rules', 'ip_rules', 'block_rules')}
         builder.safety_check(present, None)
         baseline = {'schema_version': 2, 'statistics': deepcopy(present)}
         builder.safety_check(present, baseline)
+        altered = deepcopy(present)
+        altered['openai_domains'] = 300
+        with self.assertRaisesRegex(ValueError, 'UPSTREAM ANOMALY'):
+            builder.safety_check(altered, baseline)
         altered = deepcopy(present)
         altered['johnshall_block_rules'] = 300
         with self.assertRaisesRegex(ValueError, 'UPSTREAM ANOMALY'):

@@ -363,36 +363,22 @@ def check_openai_rejections(rules: list[str], root: Path | None = None) -> None:
             raise ValueError(f'OpenAI approved/rejected rule conflict: {allowed} vs {raw}')
 
 
-def compact_rules_within_layer(rules: list[str]) -> list[str]:
-    """Remove only redundant rules within one self-contained rule layer.
-
-    A DOMAIN-SUFFIX parent supersedes its DOMAIN or DOMAIN-SUFFIX children.
-    Do not compare rules across upstream and manual sources: the manual list
-    is an independent, always-emitted safety net for future upstream changes.
-    """
-    candidates = list(dict.fromkeys(rules))
-    return [
-        rule for rule in candidates
-        if not any(
-            other != rule and domain_rule_covers(other, rule)
-            for other in candidates
-        )
-    ]
+def compact_openai_rules(auto, manual):
+    upstream, patches = review_queue.merge_domains(auto, manual)
+    for root in ('openai.com', 'chatgpt.com', 'oaistatic.com', 'oaiusercontent.com'):
+        if 'DOMAIN-SUFFIX,' + root not in upstream + patches:
+            raise ValueError('Missing core OpenAI suffix: ' + root)
+    return upstream, patches
 
 
-def compact_openai_rules(
-    auto: list[str], manual: list[str]
-) -> tuple[list[str], list[str]]:
-    """Optimize each OpenAI layer independently; never cross-deduplicate.
-
-    The final standalone .conf always contains two separate sections, even
-    when the same exact domain occurs in both auto and manual layers.
-    """
-    auto_kept = compact_rules_within_layer(auto)
-    manual_kept = compact_rules_within_layer(manual)
-    if not auto_kept or not manual_kept:
-        raise ValueError("Automatic or manual OpenAI rule layer is empty")
-    return auto_kept, manual_kept
+def openai_domains(source_lists, root):
+    """Apply the same approval, rejection and compaction policy on both clients."""
+    candidates = list(dict.fromkeys(r for rows in source_lists.values() for r in rows))
+    auto = filter_auto_domains(candidates)
+    manual = parse_manual(root / 'config/manual-openai.rules')
+    check_openai_rejections(auto + manual, root)
+    published, patches = compact_openai_rules(auto, manual)
+    return candidates, auto, manual, published, patches
 
 
 def parse_voice(raw: bytes) -> list[str]:
@@ -707,8 +693,6 @@ def parse_manual(path: Path) -> list[str]:
                 + normalized
             )
         result.append(normalized)
-    if len(result) < 20 or "DOMAIN-SUFFIX,openai.com" not in result or "DOMAIN-SUFFIX,chatgpt.com" not in result:
-        raise ValueError("Manual OpenAI fallback is incomplete")
     return list(dict.fromkeys(result))
 
 
@@ -832,7 +816,7 @@ def generate(base: str, ips: list[str], domains: list[str], manual: list[str], s
         + "[Rule]\n"
         + "# [1a] OpenAI automatic rules - official Voice destination IPs\n" + "\n".join(openai_ip_rules) + "\n\n"
         + "# [1b] OpenAI automatic rules - public domain rules\n" + "\n".join(openai_auto_domains) + "\n\n"
-        + "# [2] Independent manual OpenAI fallback (no cross-layer dedup)\n"
+        + "# [2] OpenAI reviewed additions\n"
         + "\n".join(openai_manual) + "\n\n"
         + "# [3] Johnshall full original rules, Proxy mapped to exact configured node\n"
         + "\n".join(changed) + "\n\n" + tail + "\n"
@@ -966,6 +950,26 @@ def make_sync_report(old_state: dict | None, current: dict, before_auto: str,
     }
 
 
+def load_sources(opt, download):
+    """Shared parsing, with each client retaining its own downloads and baseline."""
+    original = opt.upstream_file.read_bytes() if opt.upstream_file else download(BASE_URL, 1_000_000)
+    voice_raw = opt.voice_file.read_bytes() if opt.voice_file else download(VOICE_URL)
+    source_data = {"johnshall": (BASE_URL, original), "voice": (VOICE_URL, voice_raw)}
+    source_lists = {}
+    unparsed_sources = {}
+    for name, (url, fmt) in DOMAIN_SOURCES.items():
+        raw = (opt.domain_dir / f"{name}.txt").read_bytes() if opt.domain_dir else download(url)
+        source_data[name] = (url, raw)
+        unparsed_sources[name] = []
+        source_lists[name] = parse_domain_list(raw.decode("utf-8-sig"), fmt, unparsed=unparsed_sources[name])
+    rulesets = {}
+    for name, (url, _) in RULESET_SOURCES.items():
+        raw = (opt.ruleset_dir / f"{name}.txt").read_bytes() if opt.ruleset_dir else download(url)
+        source_data[name] = (url, raw)
+        rulesets[url] = parse_embedded_ruleset(raw.decode("utf-8-sig"))
+    return original, voice_raw, source_data, source_lists, unparsed_sources, rulesets
+
+
 def run():
     args = argparse.ArgumentParser()
     args.add_argument("--upstream-file", type=Path)
@@ -975,28 +979,10 @@ def run():
     args.add_argument("--report-file", type=Path)
     opt = args.parse_args()
     settings = load_settings()
-    original = opt.upstream_file.read_bytes() if opt.upstream_file else fetch(BASE_URL, 1_000_000)
-    voice_raw = opt.voice_file.read_bytes() if opt.voice_file else fetch(VOICE_URL)
-    source_data = {"johnshall": (BASE_URL, original), "voice": (VOICE_URL, voice_raw)}
-    source_lists = {}
-    unparsed_sources = {}
-    for name, (url, fmt) in DOMAIN_SOURCES.items():
-        raw = (opt.domain_dir / f"{name}.txt").read_bytes() if opt.domain_dir else fetch(url)
-        source_data[name] = (url, raw)
-        unparsed_sources[name] = []
-        source_lists[name] = parse_domain_list(raw.decode("utf-8-sig"), fmt, unparsed=unparsed_sources[name])
-    rulesets = {}
-    for name, (url, _) in RULESET_SOURCES.items():
-        raw = (opt.ruleset_dir / f"{name}.txt").read_bytes() if opt.ruleset_dir else fetch(url)
-        source_data[name] = (url, raw)
-        rulesets[url] = parse_embedded_ruleset(raw.decode("utf-8-sig"))
+    original, voice_raw, source_data, source_lists, unparsed_sources, rulesets = load_sources(opt, fetch)
     ips = parse_voice(voice_raw)
-    all_auto_domains = list(dict.fromkeys(rule for one in source_lists.values() for rule in one))
-    domains = filter_auto_domains(all_auto_domains)
+    all_auto_domains, domains, manual, emitted_auto, emitted_manual = openai_domains(source_lists, ROOT)
     excluded_candidates = excluded_auto_rule_sources(source_lists, domains, unparsed_sources)
-    manual = parse_manual(ROOT / "config/manual-openai.rules")
-    check_openai_rejections(domains + manual, ROOT)
-    emitted_auto, emitted_manual = compact_openai_rules(domains, manual)
     built, stats = generate(
         original.decode("utf-8-sig"), ips, emitted_auto, emitted_manual, settings=settings, rulesets=rulesets
     )

@@ -110,18 +110,55 @@ def scheduled_due(on, event, old):
     return last < on
 
 
-def coverage_for(service, hosts, approved):
-    import ai_services
-    result = {}
-    for client, rules in approved.items():
-        uncovered = []
-        for host in hosts:
-            candidate = ('DOMAIN-SUFFIX,' + host[2:]) if host.startswith('*.') else 'DOMAIN,' + host
-            if not any(ai_services.approved_rule_covers(rule, candidate)
-                       for rule in rules.get(service, [])):
-                uncovered.append(host)
-        result[client] = uncovered
-    return result
+def published_overlay(client, root):
+    """Read validated rules in priority order, stopping before ordinary PAC."""
+    import release_integrity as release
+    if client == 'v2rayn':
+        rows = []
+        for row in json.loads((root / release.V2_FILES[0]).read_bytes()):
+            label = row['remarks'].partition(' / ')[0]
+            if label == 'Johnshall original order':
+                break
+            if 'domain' in row:
+                ai = label in ('OpenAI reviewed and user extras', 'Gemini approved rules',
+                               'Claude approved rules', 'Custom AI') and row['outboundTag'] == 'proxy'
+                rows.append((row['domain'], 'ai' if ai else 'other'))
+        return rows
+    import build
+    import v2rayn_core as core
+    from build_ai_shadowrocket import JOHNSHALL_MARKER
+    ai = build.load_settings(root / 'config/user-settings.json')['openai_node_name']
+    body = (root / release.SHADOW_AI_FILES[0]).read_text(encoding='utf-8')
+    rows = []
+    for line in body.partition('[Rule]')[2].partition(JOHNSHALL_MARKER)[0].splitlines():
+        parts = [x.strip() for x in line.split(',')]
+        if len(parts) >= 3 and parts[0].upper() in core.DOMAIN_TYPES:
+            match = core.as_match(*parts[:2])[1]
+            rows.append(([match], 'ai' if parts[2] == ai else 'other'))
+    return rows
+
+
+def covered(host, rows):
+    from route_semantics import first_domain
+    if not host.startswith('*.'):
+        return first_domain(rows, host) == 'ai'
+    # An exact host cannot attest to the entire subtree. Treat competing
+    # explicit exceptions conservatively, including ads under a parent.
+    from routing_conflicts import domain_overlap, is_child
+    root = host[2:]
+    for matches, action in rows:
+        for match in matches:
+            if action == 'ai':
+                if match.startswith('domain:') and is_child(root, match[7:]):
+                    return True
+            elif match != 'full:' + root and domain_overlap('domain:' + root, match):
+                return False
+    return False
+
+
+def coverage_for(hosts, overlays):
+    return {client: [host for host in hosts if not covered(host, rows)]
+            for client, rows in overlays.items()}
 
 
 def validate_advisory(status, paths):
@@ -161,11 +198,12 @@ def run(argv: list[str] | None = None):
         print('Official AI documentation audit skipped; no daily audit due')
         return report
     from release_integrity import validate_release
-    approved = {}
+    overlays = {}
     for client, path in (('shadowrocket_ai', args.shadow_report), ('v2rayn', args.v2_report)):
         if path and path.is_file():
             try:
-                approved[client] = validate_release(client, {'reports': {client: str(path)}})['ai_approved_rules']
+                validate_release(client, {'reports': {client: str(path)}})
+                overlays[client] = published_overlay(client, ROOT)
             except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
                 print(f'::warning::Docs coverage unavailable for {client}: {type(exc).__name__}')
     current={}
@@ -180,7 +218,7 @@ def run(argv: list[str] | None = None):
         if len(other)>500:
             raise ValueError('Too many unclassified official-document hostnames')
         signature=hashlib.sha256(json.dumps([hosts,other]).encode()).hexdigest()
-        coverage = coverage_for(service, hosts, approved)
+        coverage = coverage_for(hosts, overlays)
         current[key]={'url':url,'sha256':signature,'hosts':hosts,'other_hosts':other,
                       'uncovered_by_client':coverage}
         previous_record=(old or {}).get('sources',{}).get(key,{})
@@ -220,7 +258,7 @@ def run(argv: list[str] | None = None):
                 if client not in coverage:
                     lines.append(f'- {client}：覆盖状态待核对（无有效建置报告）')
                 else:
-                    lines.append(f'- {client}：{len(coverage[client])} 项未由当前审核规则完整覆盖，仅供人工确认')
+                    lines.append(f'- {client}：{len(coverage[client])} 项未完整命中 AI 专用规则，仅供人工确认')
                     lines += [f'  - {host}' for host in coverage[client]]
         review_text = previous_review.rstrip() + '\n\n' + '\n'.join(lines) + '\n'
         atomically_write(REVIEW, review_text.encode('utf-8'))

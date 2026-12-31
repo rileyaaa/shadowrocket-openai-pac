@@ -65,18 +65,16 @@ class RoutingQualityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Non-target host'):
             sem.verify_v2(rows,['IP-CIDR,8.8.8.8/32'],['BitBrowser.exe'])
 
-    def test_shadow_fallback_cannot_disappear_or_move_between_layers(self):
+    def test_shadow_patch_cannot_disappear_or_move_between_layers(self):
         expected = [
             ['IP-CIDR,8.8.8.8/32'], ['DOMAIN-SUFFIX,openai.com'],
-            ['DOMAIN-SUFFIX,openai.com'], ['DOMAIN,gemini.google.com'],
+            ['DOMAIN,cdn.workos.com'], ['DOMAIN,gemini.google.com'],
             ['DOMAIN,claude.ai'],
         ]
         body = '\n'.join(marker + '\n' + '\n'.join(rule + ',AI' for rule in rows)
                          for marker, rows in zip(sem.SHADOW_LAYERS, expected))
         sem.verify_shadow_layers(body, expected)
-        # The same OpenAI domain still exists in auto; the independent manual
-        # fallback nevertheless must not vanish or change its position.
-        missing = body.replace(sem.SHADOW_LAYERS[2] + '\nDOMAIN-SUFFIX,openai.com,AI',
+        missing = body.replace(sem.SHADOW_LAYERS[2] + '\nDOMAIN,cdn.workos.com,AI',
                                sem.SHADOW_LAYERS[2])
         with self.assertRaisesRegex(ValueError, 'differs from reviewed inputs'):
             sem.verify_shadow_layers(missing, expected)
@@ -135,23 +133,9 @@ class RoutingQualityTests(unittest.TestCase):
                 (ROOT / 'data/bitbrowser_domains.txt').read_text(encoding='utf-8')):
             if confidence == 'user':
                 self.assertIn(host, tracked['bitbrowser'])
-        # All extra user-specified rules NOT covered by the common OpenAI
-        # allowlist must be tracked separately. Intentional duplicate regex
-        # for the already reviewed Azure host is not a separate vendor scope.
         from build_v2rayn import parse_user_extra
-        for field, value, action in parse_user_extra((ROOT/'config/v2rayn/openai-extra.rules').read_text(encoding='utf-8')):
-            if value.startswith('regexp:'):
-                # The existing one-label Azure WebPubSub pattern has a
-                # separately documented common rule; any new regex needs
-                # its own tracked review, not a silent exemption.
-                if value != 'regexp:^chatgpt-async-webps-prod-[^.]+[.]webpubsub[.]azure[.]com$':
-                    self.assertIn(value, tracked['v2rayn_openai'])
-                continue
-            kind,host = value.split(':',1)
-            rule = ('DOMAIN,' if kind=='full' else 'DOMAIN-SUFFIX,')+host
-            if not (build.is_openai_specific_rule(rule) or rule in build.OFFICIAL_CHATGPT_SHARED_RULES
-                    or rule in build.OFFICIAL_CODEX_SHARED_RULES):
-                self.assertIn(value,tracked['v2rayn_openai'])
+        for rule in parse_user_extra((ROOT/'config/v2rayn/openai-extra.rules').read_text()):
+            self.assertIn('full:' + rule.split(',')[1], tracked['v2rayn_openai'])
 
     def test_product_and_browser_reviews_include_current_permissions(self):
         ledger = json.loads((ROOT / dep.POLICY).read_text(encoding='utf-8'))

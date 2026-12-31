@@ -116,13 +116,18 @@ class ReleaseEndToEndTests(unittest.TestCase):
         self.write_json(p/'voice.json',{'prefixes':[{'ipv4Prefix':f'8.8.4.{i}/32'} for i in range(1,6)]})
         (p/'apple_news.txt').write_text('\ufeff# TOTAL: 2\n domain , gspe1-ssl.ls.apple.com \nDOMAIN,news-client-search.apple.com\n',encoding='utf-8')
         domains=['openai.com','chatgpt.com','oaistatic.com','oaiusercontent.com','oaistatsig.com',
-                 'sora.com','crixet.com','chat.com','chatgpt.site','openai.fm','fixture-vendor.example']
+                 'sora.com','crixet.com','chat.com','chatgpt.site','openai.fm','fixture-vendor.example',
+                 'chatgpt.livekit.cloud','host.livekit.cloud','turn.livekit.cloud']
         for name,(_,fmt) in build.DOMAIN_SOURCES.items():
             prefix={'meta':'+.','typed':'DOMAIN-SUFFIX,','v2fly':''}[fmt]
             (p/(name+'.txt')).write_text('\n'.join(prefix+x for x in domains)+'\n',encoding='utf-8')
-        gem=['gemini.google.com','generativelanguage.googleapis.com','fixture-ai.example']
+        gem=['gemini.google.com','generativelanguage.googleapis.com','fixture-ai.example',
+             'aistudio.google.com','ai.studio','cloudaicompanion.googleapis.com','notebooklm.google.com',
+             'geminiweb-pa.clients.google.com','geminiweb-pa.clients6.google.com','gemini.gstatic.com',
+             'stitch.googleapis.com','alkalimakersuiteapplets.pa.clients6.google.com']
         gem += [f'test{i}.gemini.google.com' for i in range(30)]
-        cla=['claude.ai','anthropic.com','fixture-claude.example']+[f'c{i}.claude.ai' for i in range(12)]
+        cla=['claude.ai','anthropic.com','fixture-claude.example','claude.com',
+             'claudeusercontent.com','claudemcpcontent.com','http-intake.logs.us5.datadoghq.com']+[f'c{i}.claude.ai' for i in range(12)]
         for key,(service,fmt,_) in ai_services.SOURCES.items():
             prefix='+.' if fmt=='meta' else ''
             (p/(key+'.txt')).write_text('\n'.join(prefix+x for x in (gem if service=='gemini' else cla))+'\n',encoding='utf-8')
@@ -295,6 +300,10 @@ class ReleaseEndToEndTests(unittest.TestCase):
         self.assertIn('data/ai-official-docs.json',status['publish']['changed_files'])
         shadow=self.remote_text('Shadowrocket_Johnshall_AI.conf')
         self.assertIn('DOMAIN-SUFFIX,openai.com,Fixture AI',shadow)
+        self.assertEqual(shadow.count('DOMAIN-SUFFIX,openai.fm,Fixture AI'), 1)
+        for client in ('shadowrocket_ai', 'v2rayn'):
+            report = self.read_json(Path(status['reports'][client]))
+            self.assertEqual(report['newly_covered_patches'], ['openai: DOMAIN-SUFFIX,openai.fm'])
         self.assertEqual(status['routing_review']['count'],1)
         self.assertEqual(len(status['openai_review']['new_candidates']),1)
         self.assertTrue(status['approved_dependency_review']['alerts'])
@@ -302,7 +311,7 @@ class ReleaseEndToEndTests(unittest.TestCase):
         self.assertNotEqual(self.command('git','--git-dir='+str(self.remote),'cat-file','-e',
                            'refs/heads/main:data/approved-dependency-notifications.json',ok=False).returncode,0)
         self.assertEqual(json.loads(self.remote_text('data/review-notifications.json'))['sent'],{})
-        self.notify(first)
+        self.assertIn('openai: DOMAIN-SUFFIX,openai.fm', self.notify(first))
         self.receipts(first)
         self.assertIn('DOMAIN-SUFFIX,fixture-vendor.example',
                       json.loads(self.remote_text('data/review-notifications.json'))['sent'])
@@ -317,7 +326,7 @@ class ReleaseEndToEndTests(unittest.TestCase):
         self.assertEqual(status['openai_review']['new_candidates'],[])
         self.assertEqual(status['ai_review']['alerts'],[])
         self.assertEqual(status['approved_dependency_review']['alerts'],[])
-        self.notify(repeat)
+        self.assertNotIn('openai: DOMAIN-SUFFIX,openai.fm', self.notify(repeat))
         self.receipts(repeat)
 
         partial=self.build_pair('partial',shadow_bad=True,v2_extra=True)
