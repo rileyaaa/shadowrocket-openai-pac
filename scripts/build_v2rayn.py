@@ -286,6 +286,9 @@ def run(argv: list[str] | None = None) -> dict:
              + core.compact(ai_entries['gemini'], 'Gemini approved rules')
              + core.compact(ai_entries['claude'], 'Claude approved rules'))
     requested = custom_routes.load(ROOT)
+    muse_records = {}
+    if not args.ai_dir:
+        requested, muse_records = custom_routes.sync_muse(requested, legacy.fetch, old, 'v2rayN')
     active = custom_routes.remaining(requested, (x for row in rules for x in row.get('domain', [])))
     rules += (custom_routes.v2_rows(active)
              + core.compact(ordinary, 'Johnshall original order')
@@ -344,6 +347,7 @@ def run(argv: list[str] | None = None) -> dict:
     upstream_integrity.record_counts(next_sources, sources, rulesets, legacy.RULESET_SOURCES)
     upstream_integrity.validate_counts(next_sources, old, legacy.DOMAIN_SOURCES, legacy.RULESET_SOURCES)
     next_sources.update(ai['records'])
+    next_sources.update(muse_records)
     state = {'schema_version': 2, 'output_sha256': hashlib.sha256(output).hexdigest(),
              'voice_rules': sorted(current_voice),
              'sources': next_sources, 'statistics': stats,

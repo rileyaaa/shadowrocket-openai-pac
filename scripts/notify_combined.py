@@ -303,7 +303,7 @@ def emit_message(status: dict, shadow_ai: dict | None, v2: dict | None,
     elif official_docs and official_docs.get('checked') and (not compact or official_docs.get('changed')):
         lines.append('🗓 官方网络文档：' +
                      ('发现变化，待人工核实' if official_docs.get('changed')
-                      else '每周检查完成，域名无变化'))
+                      else '每日检查完成，域名无变化'))
     routing = status.get('routing_review')
     if status.get('routing_review_error'):
         lines.append('⚠️ 冲突审核状态更新失败：' + str(status['routing_review_error'])[:140])
@@ -418,7 +418,7 @@ def main() -> int:
                                 f.write(f'  上次审核：{item.get("reviewed_at")}；到期：{item.get("review_due_on")}；'
                                         f'此前原因：{item.get("reason")}\n')
             if official_docs and official_docs.get('changes'):
-                f.write('\n### 每周官方文件变化（未自动批准）\n\n')
+                f.write('\n### 每日官方文件变化（未自动批准）\n\n')
                 for change in official_docs['changes']:
                     f.write(f'- {change["service"]}: +{len(change["added"])} / -{len(change["removed"])} 主机；'
                             f'未分类 +{len(change.get("other_added", []))} / -{len(change.get("other_removed", []))}\n')

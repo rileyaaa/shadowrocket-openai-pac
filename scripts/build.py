@@ -180,7 +180,7 @@ def render_dns(settings: dict[str, str]) -> str:
     return DNS.replace("#proxy=JOHNSHALL_PROXY_NODE", f"#proxy={encoded}")
 
 
-def fetch(url: str, minimum: int = 50, *, user_agent: str = "shadowrocket-openai-pac/1.0") -> bytes:
+def fetch(url: str, minimum: int = 50, *, timeout: int = 75, user_agent: str = "shadowrocket-openai-pac/1.0") -> bytes:
     """Download an upstream; one retry for network, HTTP or truncated responses.
 
     Both failed attempts abort publication. Never fall back to incomplete data.
@@ -193,7 +193,7 @@ def fetch(url: str, minimum: int = 50, *, user_agent: str = "shadowrocket-openai
     )
     for attempt in range(2):  # initial request + exactly one retry
         try:
-            with open_https(request, timeout=75) as response:
+            with open_https(request, timeout=timeout) as response:
                 if response.status != 200 or response.headers.get('Content-Range'):
                     raise ValueError(f"Unexpected partial/non-200 response for {url}: {response.status}")
                 declared = response.headers.get("Content-Length")

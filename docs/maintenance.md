@@ -14,6 +14,12 @@
 
 推送触发范围包括 `scripts/**`、`config/**`、`tests/**`、`data/bitbrowser_domains.txt` 和工作流本身。发布后客户端仍需刷新配置或重新导入路由。
 
+## 每日同步范围
+
+每日任务重新拉取 Johnshall、Apple News、OpenAI（含 Voice）、Gemini、Claude 和 Muse 路由源，同时核对 Gemini 与 Claude 官方网络文档。文档变化只供审核。双节点版复用当天的 v2rayN 单节点结果。
+
+Muse 使用 [V2Fly](https://github.com/v2fly/domain-list-community/blob/master/data/meta-ai) 和 [MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/blob/meta/geo/geosite/meta-ai.list) 的 Meta AI 清单，只接受与 `[ai]` 下 `+.muse.ai` 相符的整行。两个客户端分别记录来源摘要。源不可用或移除该项时，Actions 提示并保留本地规则。删除该配置行即可停用 Muse 同步。其他 Meta 产品不随清单扩展。
+
 ## 自定义规则的边界
 
 主机名每行一条，国际化域名用 Punycode。用 `#` 注释或停用规则。没有区名时默认走普通代理。支持的等价写法见[配置文件注释](../config/custom-proxy.rules)。

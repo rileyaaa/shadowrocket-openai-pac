@@ -56,9 +56,10 @@ class OfficialDocsAuditTests(unittest.TestCase):
         with patch.object(doc,'open_https',return_value=Response({})):
             self.assertEqual(doc.fetch_doc('https://example.invalid/doc'), 'x'*1200)
 
-    def test_weekly_failure_catches_up_on_monday(self):
+    def test_daily_check_once_per_taipei_date(self):
         self.assertTrue(doc.scheduled_due(date(2027,5,24),'schedule',{'checked_on':'2027-05-16'}))
-        self.assertFalse(doc.scheduled_due(date(2027,5,25),'schedule',{'checked_on':'2027-05-24'}))
+        self.assertTrue(doc.scheduled_due(date(2027,5,25),'schedule',{'checked_on':'2027-05-24'}))
+        self.assertFalse(doc.scheduled_due(date(2027,5,25),'schedule',{'checked_on':'2027-05-25'}))
         self.assertFalse(doc.scheduled_due(date(2027,5,24),'push',None))
 
     def test_wildcard_scope_is_not_exact_host_coverage(self):

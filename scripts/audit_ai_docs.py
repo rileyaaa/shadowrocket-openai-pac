@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Weekly *advisory* comparison of official Gemini/Claude network documents.
+"""Daily *advisory* comparison of official Gemini/Claude network documents.
 
 Never auto-approves domains and never blocks the daily rule builders. Cloudflare
 or anti-bot failures leave the last reviewed snapshot untouched and raise a
@@ -8,7 +8,7 @@ warning in the single combined Telegram report instead of freezing releases.
 from __future__ import annotations
 
 import argparse
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -101,14 +101,13 @@ def fetch_doc(url: str) -> str:
 def scheduled_due(on, event, old):
     if event != 'schedule':
         return False
-    sunday = on - timedelta(days=(on.weekday()+1) % 7)
     stamp = (old or {}).get('checked_on')
     if stamp is None:
         return True
     last = date.fromisoformat(stamp)
     if last > on:
         raise ValueError('Future official documentation baseline date')
-    return last < sunday
+    return last < on
 
 
 def coverage_for(service, hosts, approved):
@@ -154,12 +153,12 @@ def run(argv: list[str] | None = None):
     args=p.parse_args(argv)
     on = datetime.now(ZoneInfo('Asia/Taipei')).date()
     old=json.loads(STATE.read_text(encoding='utf-8')) if STATE.exists() else None
-    weekly = scheduled_due(on, os.environ.get('GITHUB_EVENT_NAME'), old)
-    if not (args.force or weekly):
-        report={'checked': False, 'changed': False, 'detail': 'No weekly audit due (catch-up follows failed/missed Sunday)'}
+    due = scheduled_due(on, os.environ.get('GITHUB_EVENT_NAME'), old)
+    if not (args.force or due):
+        report={'checked': False, 'changed': False, 'detail': 'No daily audit due'}
         if args.report_file:
             args.report_file.write_text(json.dumps(report,ensure_ascii=False)+'\n',encoding='utf-8')
-        print('Official AI documentation audit skipped; not weekly schedule')
+        print('Official AI documentation audit skipped; no daily audit due')
         return report
     from release_integrity import validate_release
     approved = {}

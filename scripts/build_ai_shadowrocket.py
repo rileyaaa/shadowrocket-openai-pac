@@ -245,6 +245,9 @@ def run(argv: list[str] | None = None) -> dict:
     ai_services.validate_safety(ai['counts'], old)
     enhanced = insert_ai_rules(original, ai, settings['openai_node_name'])
     requested = custom_routes.load(ROOT)
+    muse_records = {}
+    if not args.ai_dir:
+        requested, muse_records = custom_routes.sync_muse(requested, legacy.fetch, old, 'Shadowrocket')
     before, after = enhanced.split(JOHNSHALL_MARKER)
     ordinary = after.split('[URL Rewrite]', 1)[0]
     active = custom_routes.remaining(requested, custom_routes.shadow_matches(
@@ -262,6 +265,7 @@ def run(argv: list[str] | None = None) -> dict:
     upstream_integrity.record_counts(outputs, source_lists, rulesets, legacy.RULESET_SOURCES)
     upstream_integrity.validate_counts(outputs, old, legacy.DOMAIN_SOURCES, legacy.RULESET_SOURCES)
     outputs.update(ai['records'])
+    outputs.update(muse_records)
     state = {'schema_version': 2, 'sources': outputs, 'ai_counts': ai['counts'],
              'statistics': {**stats, **custom_routes.counts(requested, active)},
              'build_inputs_sha256': release_integrity.build_inputs_fingerprint('shadowrocket_ai'),

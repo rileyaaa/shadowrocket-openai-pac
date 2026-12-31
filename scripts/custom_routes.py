@@ -153,3 +153,45 @@ def v2_rows(hosts):
 def counts(requested, active):
     return {'custom_' + role: sum(target == role for target in active.values())
             for role in LABELS} | {'custom_skipped': len(requested) - len(active)}
+
+
+MUSE_SOURCES = {
+    'muse_v2fly': ('https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/meta-ai', 'muse.ai'),
+    'muse_metacubex': ('https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta-ai.list', '+.muse.ai'),
+}
+
+
+def sync_muse(requested, fetch, previous, client):
+    """Intersect live Meta AI feeds with the configured Muse scope, retaining the local fallback."""
+    import hashlib
+    import http.client
+    import os
+
+    records = {}
+    if requested.get('+.muse.ai') != 'ai':
+        return requested, records
+    notes = []
+    approved = {}
+    for key, (url, token) in MUSE_SOURCES.items():
+        try:
+            raw = fetch(url, minimum=7, timeout=6)
+            lines = {line.partition('#')[0].strip().lower()
+                     for line in raw.decode('utf-8-sig').splitlines()}
+            if token not in lines:
+                raise ValueError('Muse suffix absent')
+            rule = '+.' + token.removeprefix('+.')
+            approved[rule] = 'ai'
+            records[key] = {'url': url, 'sha256': hashlib.sha256(raw).hexdigest(),
+                            'rule_count': 1, 'rules': [rule]}
+            notes.append(key + ' ✓')
+        except (OSError, ValueError, http.client.HTTPException) as exc:
+            prior = (previous or {}).get('sources', {}).get(key)
+            if prior:
+                records[key] = prior
+            print(f'::warning::{client} {key}: {type(exc).__name__}; keeping pinned Muse scope')
+            notes.append(key + ' 未验证，保留本地规则')
+    if path := os.environ.get('GITHUB_STEP_SUMMARY'):
+        with open(path, 'a', encoding='utf-8') as summary:
+            summary.write(f'- {client} Muse · ' + ' · '.join(notes) + '\n')
+    # Both formats describe the same suffix. Never import sibling Meta services.
+    return requested | approved, records

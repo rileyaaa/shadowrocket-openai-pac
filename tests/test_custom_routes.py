@@ -141,3 +141,27 @@ class CustomRoutesTests(unittest.TestCase):
         path.write_text('changed.example')
         with self.assertRaisesRegex(ValueError,'current build inputs'):
             release.validate_release('v2rayn',state,f.work)
+
+
+class MuseSyncTests(unittest.TestCase):
+    def test_only_configured_muse_is_accepted(self):
+        hosts = custom.parse('[ai]\n+.muse.ai\n[proxy]\nsite.example')
+        def fetch(url, **kwargs):
+            prefix = '+.' if url.endswith('.list') else ''
+            return ''.join(prefix + h + '\n' for h in (
+                'muse.ai', 'meta.ai', 'facebook.com', 'instagram.com', 'vibes.ai')).encode()
+        synced, records = custom.sync_muse(hosts, fetch, None, 'test')
+        self.assertEqual(synced, hosts)
+        self.assertEqual(set(records), set(custom.MUSE_SOURCES))
+        for record in records.values():
+            self.assertEqual(record['rules'], ['+.muse.ai'])
+        self.assertEqual(custom.sync_muse({}, self.fail, None, 'test'), ({}, {}))
+
+    def test_outage_and_lookalikes_preserve_last_good(self):
+        def fetch(url, **kwargs):
+            if url.endswith('.list'):
+                raise TimeoutError()
+            return b'notmuse.ai\nmuse.ai.example\n# muse.ai\n'
+        hosts = {'+.muse.ai': 'ai'}
+        old = {'muse_v2fly': {'sha256': 'last-good'}}
+        self.assertEqual(custom.sync_muse(hosts, fetch, {'sources': old}, 'test'), (hosts, old))

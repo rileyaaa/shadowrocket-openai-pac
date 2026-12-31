@@ -162,7 +162,7 @@ def main() -> int:
         status['official_docs'] = {'exit_code': tests['docs']['exit_code'],
                                    'error': 'Official documentation regression failed: ' + tests['docs']['error']}
     else:
-        status['official_docs'] = execute('Weekly official Gemini / Claude doc advisory',
+        status['official_docs'] = execute('Daily official Gemini / Claude doc advisory',
             [sys.executable, 'scripts/audit_ai_docs.py', '--report-file', str(docs_report),
              '--shadow-report', str(ai_report), '--v2-report', str(v2_report)], timeout=60)
     checkpoint()
