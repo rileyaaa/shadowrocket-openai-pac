@@ -54,12 +54,12 @@
 | DOMAIN-KEYWORD,openai | 未由专用规则覆盖（按审核决定保留） | 未由专用规则覆盖（按审核决定保留） |
 | DOMAIN-SUFFIX,ai.com | 未由专用规则覆盖（按审核决定保留） | 未由专用规则覆盖（按审核决定保留） |
 | DOMAIN-SUFFIX,algolia.net | 未由专用规则覆盖（按审核决定保留） | 未由专用规则覆盖（按审核决定保留） |
-| DOMAIN-SUFFIX,api.statsig.com | 未由专用规则覆盖（按审核决定保留） | 客户端专属例外覆盖（不等于共用批准） |
+| DOMAIN-SUFFIX,api.statsig.com | 未由专用规则覆盖（按审核决定保留） | 未由专用规则覆盖（按审核决定保留） |
 | DOMAIN-SUFFIX,auth0.com | 未由专用规则覆盖（按审核决定保留） | 未由专用规则覆盖（按审核决定保留） |
 | DOMAIN-SUFFIX,challenges.cloudflare.com | 未由专用规则覆盖（按审核决定保留） | 未由专用规则覆盖（按审核决定保留） |
 | DOMAIN-SUFFIX,client-api.arkoselabs.com | 未由专用规则覆盖（按审核决定保留） | 未由专用规则覆盖（按审核决定保留） |
-| DOMAIN-SUFFIX,events.statsigapi.net | 未由专用规则覆盖（按审核决定保留） | 客户端专属例外覆盖（不等于共用批准） |
-| DOMAIN-SUFFIX,featuregates.org | 未由专用规则覆盖（按审核决定保留） | 客户端专属例外覆盖（不等于共用批准） |
+| DOMAIN-SUFFIX,events.statsigapi.net | 未由专用规则覆盖（按审核决定保留） | 未由专用规则覆盖（按审核决定保留） |
+| DOMAIN-SUFFIX,featuregates.org | 未由专用规则覆盖（按审核决定保留） | 未由专用规则覆盖（按审核决定保留） |
 | DOMAIN-SUFFIX,identrust.com | 未由专用规则覆盖（按审核决定保留） | 未由专用规则覆盖（按审核决定保留） |
 | DOMAIN-SUFFIX,intercom.io | 共用规则覆盖 | 共用规则覆盖 |
 | DOMAIN-SUFFIX,intercomcdn.com | 共用规则覆盖 | 共用规则覆盖 |

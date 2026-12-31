@@ -1,16 +1,8 @@
 {
   "sent": {
-    "gemini|DOMAIN,stitch.googleapis.com": {
-      "cycle": "53ec299f1992ea276a8b21de3a91175189996236ce62097d77b66793c8cac0d5",
-      "notified_at": "2026-12-28"
-    },
     "gemini|DOMAIN-SUFFIX,google.ai": {
       "cycle": "d88c20e24b05b388fc6f898c1c39bed8bd1cac7948604f965b94145ca5ab86ad",
       "notified_at": "2026-12-29"
-    },
-    "gemini|DOMAIN-SUFFIX,stitch.google.com": {
-      "cycle": "5b482a1ab42118d7df02cdf10bb7611efe5df0fd13c5478a4b1493a0d8c79d38",
-      "notified_at": "2026-12-28"
     }
   },
   "snapshots": {
@@ -89,14 +81,6 @@
       },
       {
         "rule": "DOMAIN,proactivebackend-pa.googleapis.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,stitch.googleapis.com",
         "service": "gemini",
         "sources": [
           "gemini_metacubex",
@@ -227,14 +211,6 @@
       },
       {
         "rule": "DOMAIN,proactivebackend-pa.googleapis.com",
-        "service": "gemini",
-        "sources": [
-          "gemini_metacubex",
-          "gemini_v2fly"
-        ]
-      },
-      {
-        "rule": "DOMAIN,stitch.googleapis.com",
         "service": "gemini",
         "sources": [
           "gemini_metacubex",

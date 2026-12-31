@@ -3,14 +3,14 @@
     "claude_domains": 22,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
-    "gemini_domains": 70,
+    "gemini_domains": 73,
     "gemini_metacubex": 64,
     "gemini_v2fly": 64
   },
-  "build_inputs_sha256": "b6bd95dc520d0c54b34bfa80a513b1d2398929981de408231c973a662cff7138",
+  "build_inputs_sha256": "c91fd49f80b745382c7ba909abb2b95307a44f1e57be3a6be69b24590d7164a2",
   "legacy_state_sha256": "c41f15baab9f6ca59dc8faaa32a23a60b7d88007ea4e808f72b5af8913350804",
-  "manual_ai_sha256": "d11d66bb546994630908fe3cec70ad2abc709c7ce479692a2d3de651c5264860",
-  "output_sha256": "1e7b8c9d4cc102302eaacb63b122d227d4e7f0dd74b6275fe37277bd443b27f4",
+  "manual_ai_sha256": "119dbb75272c81098c86434669dcbadd948338bdd979268231601ce596ebdba1",
+  "output_sha256": "2b619b36190b12d623b112f68e6aed1c13e5c033cd751a1cb5ed0db78616049e",
   "review_candidates": [
     {
       "reason": "社区条目未获官方生产网络表支持，未核实所有子域都是必需入口，拒绝整个后缀。",
@@ -133,18 +133,6 @@
       "status": "cooling"
     },
     {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
-      "rule": "DOMAIN,stitch.googleapis.com",
-      "service": "gemini",
-      "sources": [
-        "gemini_metacubex",
-        "gemini_v2fly"
-      ],
-      "status": "pending"
-    },
-    {
       "reason": "只批准跳转 AI Studio 的 ai.dev 本身，无证据支持全部子域。",
       "review_due_on": "2027-06-26",
       "reviewed_at": "2026-12-26",
@@ -205,24 +193,24 @@
       "status": "pending"
     },
     {
-      "reason": "Unverified shared host or unapproved domain; not automatically routed",
-      "review_due_on": null,
-      "reviewed_at": null,
+      "reason": "已精确覆盖 Stitch 跳转目的地，未确认需要覆盖所有子域。",
+      "review_due_on": "2027-06-30",
+      "reviewed_at": "2026-12-31",
       "rule": "DOMAIN-SUFFIX,stitch.google.com",
       "service": "gemini",
       "sources": [
         "gemini_metacubex",
         "gemini_v2fly"
       ],
-      "status": "pending"
+      "status": "cooling"
     }
   ],
   "review_counts": {
-    "cooling": 14,
+    "cooling": 15,
     "due": 0,
-    "pending": 3
+    "pending": 1
   },
-  "review_decisions_sha256": "549c467b9af3c0a8bc41aef50e27d9d82eaf1b18a18601740f4e81887cecea53",
+  "review_decisions_sha256": "be75d45126f814ed63367b70d4d7115a9297aed819df19e9e235f19471f17881",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
