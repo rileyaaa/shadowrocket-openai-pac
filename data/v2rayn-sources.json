@@ -7,7 +7,7 @@
     "gemini_metacubex": 64,
     "gemini_v2fly": 64
   },
-  "build_inputs_sha256": "eb7f7f3ccf42f13e68921708a40fedeb3b31b6621d22e0ca96177f3376073bf8",
+  "build_inputs_sha256": "b05410b254d0d9605c2329ee133bf3ef47262c034df301758ccb7db1532667f3",
   "inputs_sha256": {
     "ai_review_decisions": "be75d45126f814ed63367b70d4d7115a9297aed819df19e9e235f19471f17881",
     "bitbrowser": "2bd9ce38ec3bffbb047332b75ea75bbd09eb857937268ffaa3da2243d19caa29",
@@ -16,7 +16,7 @@
     "manual_openai": "eb79f1b71ca3d9eda483eac615bf7610d42d1ac802dd8057b19e588065f598f2",
     "verified_processes": "0c8e90d93dc0339dfe723ec971066236ba703a23b9532a5aa095ce08085c8413"
   },
-  "output_sha256": "c19d822479d22c1484167115df4f804d47e0434df4691877c30e8e775ac1afb1",
+  "output_sha256": "96ff573a85a07cd1be4d5b83ee2d4e7c28e7b63d3df7b0b4a9f3e766b5688119",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
@@ -100,11 +100,11 @@
     "claude_domains": 22,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
-    "custom_ai": 1,
+    "custom_ai": 4,
     "custom_proxy": 0,
     "custom_skipped": 0,
     "direct_rules": 6,
-    "domain_rules": 92755,
+    "domain_rules": 92758,
     "external_lists_embedded": 1,
     "gemini_domains": 73,
     "gemini_metacubex": 64,
@@ -113,12 +113,12 @@
     "johnshall_block_rules": 62458,
     "johnshall_lines": 92836,
     "johnshall_proxy_rules": 30292,
-    "json_bytes": 2490182,
+    "json_bytes": 2490256,
     "manual_domains": 46,
     "official_bitbrowser_domains": 3,
     "openai_user_extras": 44,
     "process_rules": 1,
-    "proxy_rules": 31314,
+    "proxy_rules": 31317,
     "routing_objects": 140,
     "unparsed_community_rules_review_only": 3,
     "unsupported_rules": 0,
