@@ -9,9 +9,9 @@
   },
   "build_inputs_sha256": "fab4ca7755072a612959a9e2a082fb2c5083c6bf131586aee1f43e4eb74b108f",
   "covered_patches": [],
-  "legacy_state_sha256": "c352b98becffd57281a3d37e657aefe157880fa551c922be9f6f3930b3f13178",
+  "legacy_state_sha256": "c10bf72455d52bad59342089b3b91a7b2d085ce220bb7bea2949e5fa85d24f9b",
   "manual_ai_sha256": "d4e1a8d36c0aacdbfca3ebf76d45b094e884338297c1fbc99c5d56358e4868f6",
-  "output_sha256": "183b59889e717b9747942ead0f215a68d5b04a74ea021ad6db876daee861b966",
+  "output_sha256": "ef8706534fed62d4026dfe9e01825f6d975fb1ee31b5e4dc62d014b85269fb64",
   "review_candidates": [
     {
       "reason": "社区条目未获官方生产网络表支持，未核实所有子域都是必需入口，拒绝整个后缀。",
@@ -250,7 +250,7 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "8040442a3edb39f48b806edf40c80a3c7294eeea15c5a28384b9e21dcb31a5a2",
+      "sha256": "6a74c2d425112b1701dd9fa85580aa9b6096b5deeba84b5a49a5f687daddd78d",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -294,11 +294,11 @@
     "custom_skipped": 0,
     "embedded_ruleset_rules": 2,
     "excluded_shared_auto_domains": 28,
-    "johnshall_lines": 92836,
+    "johnshall_lines": 93214,
     "manual_backup_rules": 22,
     "manual_openai_rules": 22,
     "mapped_proxy_to_johnshall_node": 30291,
-    "retained_ad_rules": 62458,
+    "retained_ad_rules": 62836,
     "suppressed_redundant_auto_rules": 1,
     "suppressed_redundant_manual_rules": 0,
     "unparsed_upstream_rules": 3,

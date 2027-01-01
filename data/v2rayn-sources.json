@@ -17,7 +17,7 @@
     "manual_openai": "15d0a537cd424c8a1e15123beccddd08c97b4b6ebaa1934f4e5cda32316380f9",
     "verified_processes": "0c8e90d93dc0339dfe723ec971066236ba703a23b9532a5aa095ce08085c8413"
   },
-  "output_sha256": "1bb796672d56058dd420da0badfa3eb11ff65c5bb78dd4a05e3deb035f5f4346",
+  "output_sha256": "d72bb35cf666bdf715925f920d46cdefdc48b8e3617f64c78f6c825b7f0bc1a2",
   "schema_version": 2,
   "sources": {
     "acl4ssr": {
@@ -56,7 +56,7 @@
       "url": "https://raw.githubusercontent.com/v2fly/domain-list-community/master/data/google-deepmind"
     },
     "johnshall": {
-      "sha256": "8040442a3edb39f48b806edf40c80a3c7294eeea15c5a28384b9e21dcb31a5a2",
+      "sha256": "6a74c2d425112b1701dd9fa85580aa9b6096b5deeba84b5a49a5f687daddd78d",
       "url": "https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_top500_banlist_ad.conf"
     },
     "metacubex": {
@@ -97,7 +97,7 @@
     "bitbrowser_domains": 11,
     "bitbrowser_effective_domains": 11,
     "bitbrowser_input_domains": 11,
-    "block_rules": 62458,
+    "block_rules": 62836,
     "claude_domains": 16,
     "claude_metacubex": 21,
     "claude_v2fly": 21,
@@ -105,23 +105,23 @@
     "custom_proxy": 0,
     "custom_skipped": 0,
     "direct_rules": 6,
-    "domain_rules": 92749,
+    "domain_rules": 93127,
     "external_lists_embedded": 1,
     "gemini_domains": 73,
     "gemini_metacubex": 64,
     "gemini_v2fly": 64,
     "ip_rules": 1021,
-    "johnshall_block_rules": 62458,
-    "johnshall_lines": 92836,
+    "johnshall_block_rules": 62836,
+    "johnshall_lines": 93214,
     "johnshall_proxy_rules": 30292,
-    "json_bytes": 2489929,
+    "json_bytes": 2500737,
     "manual_domains": 22,
     "official_bitbrowser_domains": 3,
     "openai_domains": 52,
     "openai_user_extras": 7,
     "process_rules": 1,
     "proxy_rules": 31308,
-    "routing_objects": 140,
+    "routing_objects": 141,
     "unparsed_community_rules_review_only": 3,
     "unsupported_rules": 0,
     "unverified_bitbrowser_domains": 0,
