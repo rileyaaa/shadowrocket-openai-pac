@@ -1,5 +1,5 @@
 {
-  "checked_on": "2027-01-01",
+  "checked_on": "2027-01-02",
   "schema_version": 1,
   "sources": {
     "claude_code_network": {
@@ -21,7 +21,6 @@
         "fonts.googleapis.com",
         "http-intake.logs.us5.datadoghq.com",
         "mcp-proxy.anthropic.com",
-        "mintlify.b-cdn.net",
         "platform.claude.com",
         "sso.claude.com",
         "status.anthropic.com",
@@ -61,13 +60,11 @@
         "apple-touch-icon.png",
         "browserconfig.xml",
         "button.css",
-        "caret-down.svg",
         "cdn.jsdelivr.net",
         "cdn.plot.ly",
         "cdn.tailwindcss.com",
         "cdnjs.cloudflare.com",
         "challenges.cloudflare.com",
-        "check.svg",
         "claude-code.mintlify.site",
         "claude.dev",
         "code.jquery.com",
@@ -106,7 +103,6 @@
         "light.svg",
         "llms.txt",
         "localstorage.getitem",
-        "magnifying-glass.svg",
         "main.log",
         "mintcdn.com",
         "mintlify.com",
@@ -143,16 +139,14 @@
         "www.linkedin.com",
         "x.com"
       ],
-      "sha256": "efe90ce8e62ec2d824f53b2a1de0a3e6145cce2427d5045d811671efd4ea9e0c",
+      "sha256": "469131c3b466286555317f7ea324e39b767ea2c26e8df6a15ebeb26ec361a0cc",
       "uncovered_by_client": {
         "shadowrocket_ai": [
           "fonts.googleapis.com",
-          "mintlify.b-cdn.net",
           "storage.googleapis.com"
         ],
         "v2rayn": [
           "fonts.googleapis.com",
-          "mintlify.b-cdn.net",
           "storage.googleapis.com"
         ]
       },

@@ -310,3 +310,17 @@
   - fonts.googleapis.com
   - mintlify.b-cdn.net
   - storage.googleapis.com
+
+## 2027-01-02 — 官方文件變更
+
+### claude — claude_code_network
+- 移除：`mintlify.b-cdn.net`
+- 未分类主机移除：`caret-down.svg`
+- 未分类主机移除：`check.svg`
+- 未分类主机移除：`magnifying-glass.svg`
+- shadowrocket_ai：2 项未完整命中 AI 专用规则，仅供人工确认
+  - fonts.googleapis.com
+  - storage.googleapis.com
+- v2rayn：2 项未完整命中 AI 专用规则，仅供人工确认
+  - fonts.googleapis.com
+  - storage.googleapis.com
